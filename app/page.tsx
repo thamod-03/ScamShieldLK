@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -11,25 +11,44 @@ import {
   SearchCheck,
   Sparkles,
 } from "lucide-react";
+import { analyzeMessage, type AnalysisResponse } from "../lib/api/analyses";
+import { detectorCopy } from "../messages/detector";
 import { useLocale } from "../components/localization/locale-provider";
 import { TranslationNotice } from "../components/localization/translation-notice";
 import type { MessageKey } from "../messages/en";
 
 type CheckMode = "message" | "link" | "screenshot";
+type AnalysisState = "idle" | "loading" | "success" | "error";
 
 export default function HomePage() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const copy = detectorCopy[locale];
   const [mode, setMode] = useState<CheckMode>("message");
   const [input, setInput] = useState("");
-  const [checked, setChecked] = useState(false);
+  const [analysisState, setAnalysisState] = useState<AnalysisState>("idle");
+  const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
 
   useEffect(() => {
-    if (checked) document.getElementById("analysis-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [checked]);
+    if (analysisState === "success" || analysisState === "error") {
+      document.getElementById("analysis-feedback")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [analysisState]);
 
-  function analyze() {
-    if (input.trim()) {
-      setChecked(true);
+  function resetAnalysis() {
+    setAnalysisState("idle");
+    setAnalysis(null);
+  }
+
+  async function analyze() {
+    if (mode !== "message" || !input.trim() || analysisState === "loading") return;
+    setAnalysisState("loading");
+    setAnalysis(null);
+    try {
+      const result = await analyzeMessage(input, locale);
+      setAnalysis(result);
+      setAnalysisState("success");
+    } catch {
+      setAnalysisState("error");
     }
   }
 
@@ -42,7 +61,7 @@ export default function HomePage() {
           <h1>{t("homeTitle")}</h1>
           <p>{t("homeIntro")}</p>
           <div className="checker" id="checker">
-            <p className="local-demo-note" role="note">{t("localDemoNotice")}</p>
+            <p className="local-demo-note" role="note">{copy.privacyNotice}</p>
             <div className="tab-list" role="tablist" aria-label={t("checkerTabs")}>
               {(["message", "link", "screenshot"] as const).map((option) => (
                 <button
@@ -53,52 +72,70 @@ export default function HomePage() {
                   aria-selected={mode === option}
                   aria-controls="checker-input"
                   id={"tab-" + option}
-                  onClick={() => { setMode(option); setChecked(false); setInput(""); }}
+                  onClick={() => { setMode(option); setInput(""); resetAnalysis(); }}
                 >
                   {t(option)}
                 </button>
               ))}
             </div>
             <div id="checker-input" role="tabpanel" aria-labelledby={"tab-" + mode}>
-            {mode === "screenshot" ? (
-              <p className="screenshot-note">{t("screenshotUnavailable")}</p>
-            ) : (
-              <textarea
-                className="textarea"
-                aria-label={t(mode)}
-                value={input}
-                onChange={(event) => { setInput(event.target.value); setChecked(false); }}
-                placeholder={t(mode === "link" ? "linkPlaceholder" : "messagePlaceholder")}
-              />
-            )}
+              {mode === "screenshot" ? (
+                <p className="screenshot-note">{t("screenshotUnavailable")}</p>
+              ) : mode === "link" ? (
+                <p className="screenshot-note">{copy.linkUnavailable}</p>
+              ) : (
+                <textarea
+                  className="textarea"
+                  aria-label={t("message")}
+                  value={input}
+                  maxLength={5000}
+                  onChange={(event) => { setInput(event.target.value); resetAnalysis(); }}
+                  placeholder={t("messagePlaceholder")}
+                />
+              )}
+            </div>
             <button
               type="button"
               className="sample"
-              onClick={() => { setMode("message"); setInput(t("exampleMessage")); setChecked(false); }}
+              onClick={() => { setMode("message"); setInput(t("exampleMessage")); resetAnalysis(); }}
             >
               {t("sample")}
             </button>
             <div className="checker-bottom">
               <span className="privacy"><LockKeyhole size={15} aria-hidden="true" />{t("neverShare")}</span>
-              <button className="button" type="button" onClick={analyze} disabled={!input.trim() || mode === "screenshot"}>
-                <SearchCheck size={17} aria-hidden="true" />{t("analyze")}
+              <button
+                className="button"
+                type="button"
+                onClick={analyze}
+                disabled={!input.trim() || mode !== "message" || analysisState === "loading"}
+                aria-busy={analysisState === "loading"}
+              >
+                <SearchCheck size={17} aria-hidden="true" />
+                {analysisState === "loading" ? copy.loading : t("analyze")}
               </button>
             </div>
-            {checked && (
-              <div className="result" id="analysis-result" role="status" aria-live="polite">
-                <h2>{t("demoResultTitle")}</h2>
-                <p>{t("demoResultIntro")}</p>
-                <ul>
-                  <li>{t("nextStepFee")}</li>
-                  <li>{t("nextStepCodes")}</li>
-                  <li>{t("nextStepVerify")}</li>
-                </ul>
-                <div className="result-actions">
-                  <Link className="button button-soft" href="/assistant">{t("askAssistantAction")}</Link>
-                  <Link className="button button-outline" href="/academy">{t("learnScamAction")}</Link>
+
+            <div id="analysis-feedback">
+              {analysisState === "error" && <p className="analysis-error" role="alert">{copy.unavailable}</p>}
+              {analysisState === "loading" && <p className="analysis-loading" role="status" aria-live="polite">{copy.loading}</p>}
+              {analysis && (
+                <div className={"result result-" + analysis.risk} role="status" aria-live="polite">
+                  <h2>{copy.risk[analysis.risk]}</h2>
+                  <p>{copy.advisoryDisclaimer}</p>
+                  {analysis.signals.length > 0 && (
+                    <>
+                      <h3>{copy.signalsTitle}</h3>
+                      <ul>{analysis.signals.map(({ code }) => <li key={code}>{copy.signals[code]}</li>)}</ul>
+                    </>
+                  )}
+                  <h3>{copy.nextStepsTitle}</h3>
+                  <ul>{analysis.safe_next_steps.map((step) => <li key={step}>{copy.nextSteps[step]}</li>)}</ul>
+                  <h3>{copy.limitationsTitle}</h3>
+                  <ul>{analysis.limitations.map((limitation) => <li key={limitation}>{copy.limitations[limitation]}</li>)}</ul>
+                  <p className="result-retention">{copy.resultNotStored}</p>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </section>

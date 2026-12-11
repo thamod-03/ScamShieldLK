@@ -4,7 +4,8 @@
 
 - Shared responsive site header and footer; navigation routes to Home, checker, Assistant, Learn, and ScamRadar.
 - English/Sinhala/Tamil switching remembers the locale in local storage. Sinhala and Tamil copy is draft and visibly awaiting fluent review.
-- The home analysis is a local demo, with example-only ScamRadar cards. User input is not transmitted or saved.
+- The home message checker submits text to the versioned FastAPI endpoint only after Analyze is pressed. It uses deterministic advisory rules, does not persist or log submitted text, and does not call an AI provider. URL and screenshot checks remain unavailable.
+- Detector outputs are localized in English, Sinhala, and Tamil. Sinhala/Tamil wording and matching rules remain drafts awaiting fluent review.
 - Sign-in is email/password only. Self-service sign-up and passwordless flows are excluded by the product owner's direction. Authentication is not connected and no values are transmitted or saved.
 - Assistant, Academy, and ScamRadar routes clearly state that the services are not connected yet.
 
@@ -13,13 +14,13 @@
 - FastAPI app factory and versioned router are scaffolded in backend/app.
 - GET /api/v1/health reports process liveness only.
 - CORS is limited to configured origins; API documentation is disabled in production mode.
-- Direct dependencies are pinned in backend/pyproject.toml. A resolved transitive lockfile and CI workflow remain pending because this environment lacks Python and uv and no Git hosting provider is selected.
+- Direct dependencies are pinned in backend/pyproject.toml. A resolved transitive lockfile and CI workflow remain pending. A GitHub origin is configured; changes remain local until explicitly pushed.
 
 ## Not implemented yet
 
-- FastAPI feature routes, API auth/JWT verification, frontend-to-API connection, and domain contracts.
+- API auth/JWT verification and user accounts.
 - Supabase project/client/auth, database schema, RLS, storage, retention, or deletion operations.
-- Actual scam detector, URL reputation checks, OCR, trained ML classifier, or external model calls.
+- URL reputation checks, OCR, a trained ML classifier, or external model calls. The current text checker is a limited deterministic rules engine, not an AI system.
 - Grounded assistant and reviewed source retrieval.
 - Academy content/progress persistence and actual quiz behavior.
 - ScamRadar intake, moderation, publication, or real alerts.
