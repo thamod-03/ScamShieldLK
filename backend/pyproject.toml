@@ -1,0 +1,17 @@
+﻿[project]
+name = "scamshield-api"
+version = "0.1.0"
+description = "ScamShield LK domain API"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "fastapi==0.166.0",
+  "pydantic-settings==2.16.4",
+  "uvicorn[standard]==0.56.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
