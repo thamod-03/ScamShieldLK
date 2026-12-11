@@ -6,7 +6,7 @@ Build the complete proposal-aligned ScamShield LK product through small, end-to-
 
 ## Current baseline
 
-- The repository has a Next.js UI for public home, message and URL checkers, and sign-in, plus status route shells for assistant, academy, and ScamRadar.
+- The repository has a Next.js UI for public home, message and URL checkers, sign-in, and a session-only Scam Academy journey. Assistant and ScamRadar remain status route shells.
 - FastAPI provides health, deterministic message analysis, structural URL analysis, and an optional Groq explanation path behind explicit consent. Supabase is not connected.
 - The plan and safety constraints are in `scamshield-plan.md` and `docs/`.
 - The project has a configured GitHub origin and feature branches. Keep changes local until the user asks to push or open a PR.
@@ -64,7 +64,7 @@ This ordering reflects dependencies and risk; it does not split the product into
 | F-05 LLM explanation provider | FastAPI provider interface, Groq adapter, configured baseline model candidate, bounded evidence explanation, schema validation and fallback behavior. | F-03 |
 | F-06 Grounded assistant | Reviewed Sri Lankan source catalog, retrieval, citations validated against retrieved sources, abstention and urgent-response guidance. | F-00, F-01, F-05 |
 | F-07 Screenshot/OCR check | Secure upload limits, OCR quality review for three languages, extracted-text analysis and OCR limitations. | F-03; can use F-05 only for explanation |
-| F-08 Scam Academy | Reviewed catalogue, fictional scenarios, quizzes, explanations, optional private progress and lesson recommendations. | F-01; F-02 for cross-device progress |
+| F-08 Scam Academy | Draft searchable catalogue, fictional scenarios, quizzes, feedback, optional private progress and lesson recommendations. Editorial/fluent review and cross-device progress remain follow-ups. | F-01; F-02 for cross-device progress |
 | F-09 ScamRadar intake and public feed | Anonymous-first intake, consent separation, private report storage, approved alert schema, public filters and count disclaimer. | F-00, F-01, F-02 optional for follow-up |
 | F-10 Moderation and pattern grouping | Role-gated queue, redaction tools, duplicate/category suggestions, decision audit, explicit human publication approval. | F-09 |
 | F-11 Operational readiness | Language review, accessibility review, privacy retention/deletion, rate limits, dependency/security scanning, backup/restore and deployment runbooks. | Cross-cutting across all features |
