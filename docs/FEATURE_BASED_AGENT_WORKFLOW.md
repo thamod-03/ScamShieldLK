@@ -6,8 +6,8 @@ Build the complete proposal-aligned ScamShield LK product through small, end-to-
 
 ## Current baseline
 
-- The repository has a Next.js UI prototype for `/` and `/sign-in`.
-- FastAPI is selected but not scaffolded. Supabase is not connected. There is no working AI provider integration.
+- The repository has a Next.js UI prototype for public home and sign-in, plus status route shells for assistant, academy, and ScamRadar.
+- FastAPI app foundation and versioned process-health route are scaffolded. Supabase is not connected. There is no working AI provider integration.
 - The plan and safety constraints are in `scamshield-plan.md` and `docs/`.
 - The project now has a local Git repository on `main` with a baseline commit. No remote hosting service is configured yet; add one only after the user selects/creates the hosting project.
 
@@ -58,7 +58,7 @@ This ordering reflects dependencies and risk; it does not split the product into
 |---|---|---|
 | F-00 Git and delivery foundation | Local Git repo on `main`, remote-host decision, branch/PR standards, CI skeleton, secret-safe config, FastAPI app skeleton, API versioning and health endpoint. | None |
 | F-01 Shared frontend shell and localization | Responsive navigation, route structure, shared ScamShield tokens/components, real language switching, accessible mobile/desktop states. | F-00 |
-| F-02 Accounts and consent | Supabase Auth sign-in/create-account, cookie/session handling, optional account boundaries, consent and deletion UX. | F-00, F-01 |
+| F-02 Accounts and consent | Supabase Auth sign-in for provisioned accounts, cookie/session handling, optional account boundaries, consent and deletion UX. No self-service sign-up. | F-00, F-01 |
 | F-03 Text scam detector | Message input, privacy processing, explainable rule catalog, structured advisory outcomes, safe next steps, retention defaults. | F-00, F-01 |
 | F-04 URL checker | Safe URL parsing and explainable indicators without arbitrary server-side fetching; limitations and safe next steps. | F-03 |
 | F-05 LLM explanation provider | FastAPI provider interface, Groq adapter, configured baseline model candidate, bounded evidence explanation, schema validation and fallback behavior. | F-03 |

@@ -114,7 +114,7 @@ Design a privacy-first report form. Collect only necessary fields: scam type, wh
 
 ### 10. Sign in / account
 
-Design a simple accessible ScamShield LK sign-in page. Explain that an account is optional for checking a message and viewing public learning material; it enables saved learning progress and report follow-up. Provide Sign in and Create account tabs. Use email and password to sign in; use optional name, email, password, and confirm password for sign-up, with an email verification note. Do not show passwordless sign-in. Keep clear privacy links, a language switch, and no social-login clutter. Never request banking credentials, OTPs, or payment details. Include calm error, loading and success states.
+Design a simple accessible ScamShield LK sign-in page. Explain that an account is optional for checking a message and viewing public learning material; it enables saved learning progress and report follow-up. Provide one email-and-password Sign in form. Do not provide self-service sign-up or passwordless sign-in. Keep clear privacy links, a language switch, and no social-login clutter. Never request banking credentials, OTPs, or payment details. Include calm error, loading and success states.
 
 ### 11. Moderator review queue
 
@@ -134,7 +134,3 @@ These are workflow slices through one integrated build, not project phases or re
 ## Repo setup decisions to settle during implementation
 
 Keep first release web-only and responsive. Use seeded/demo data to make all four modules navigable before external integrations. Choose an LLM vendor only after checking API availability and data terms. Source URLs and emergency contacts must be verified before launch. Do not claim measurable reduction in fraud without evidence.
-
-
-
-

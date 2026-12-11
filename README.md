@@ -1,4 +1,4 @@
-﻿# ScamShield LK
+# ScamShield LK
 
 ScamShield LK is an integrated digital-safety product for Sri Lanka: advisory scam checks, grounded cybersecurity guidance, interactive learning, and moderated community trends.
 
@@ -8,7 +8,7 @@ ScamShield LK is an integrated digital-safety product for Sri Lanka: advisory sc
 2. Run `npm install`.
 3. Run `npm run dev` and open the local URL printed by Next.js.
 
-Current screens are early UI prototypes. The home analysis is a local demo; sign-in/create-account forms are not wired to authentication. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
+Current screens are early UI prototypes. The home analysis is a local demo; the sign-in-only form is not wired to authentication. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
 
 ## Run the API locally
 
