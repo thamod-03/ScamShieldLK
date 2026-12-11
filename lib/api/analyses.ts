@@ -28,7 +28,13 @@ export type AnalysisResponse = {
   limitations: LimitationCode[];
   rules_version: string;
   retention: "not_stored";
+  explanation?: {
+    summary: string;
+    signal_explanations: { code: SignalCode; explanation: string }[];
+  } | null;
 };
+
+export type AnalysisCapabilities = { llm_explanations_available: boolean };
 
 const risks: AnalysisRisk[] = ["high_risk", "suspicious", "low_risk", "inconclusive"];
 const signalCodes: SignalCode[] = [
@@ -62,11 +68,24 @@ function isAnalysisResponse(value: unknown): value is AnalysisResponse {
     Array.isArray(result.limitations) &&
     result.limitations.every((code) => isOneOf(code, limitationCodes)) &&
     typeof result.rules_version === "string" &&
-    result.retention === "not_stored"
+    result.retention === "not_stored" &&
+    (result.explanation === undefined || result.explanation === null || (
+      typeof result.explanation === "object" &&
+      typeof (result.explanation as Record<string, unknown>).summary === "string" &&
+      ((result.explanation as Record<string, unknown>).summary as string).length <= 400 &&
+      Array.isArray((result.explanation as Record<string, unknown>).signal_explanations) &&
+      ((result.explanation as Record<string, unknown>).signal_explanations as unknown[]).length <= 9 &&
+      ((result.explanation as Record<string, unknown>).signal_explanations as unknown[]).every(
+        (item) => !!item && typeof item === "object" &&
+          isOneOf((item as Record<string, unknown>).code, signalCodes) &&
+          typeof (item as Record<string, unknown>).explanation === "string" &&
+          ((item as Record<string, unknown>).explanation as string).length <= 300,
+      )
+    ))
   );
 }
 
-async function postAnalysis(path: string, body: Record<string, string>): Promise<AnalysisResponse> {
+async function postAnalysis(path: string, body: Record<string, string | boolean>): Promise<AnalysisResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!baseUrl) throw new Error("analysis_unavailable");
 
@@ -96,10 +115,39 @@ async function postAnalysis(path: string, body: Record<string, string>): Promise
   return payload;
 }
 
-export function analyzeMessage(text: string, language: "en" | "si" | "ta"): Promise<AnalysisResponse> {
-  return postAnalysis("/api/v1/analyses", { input_type: "message", text, language_hint: language });
+export function analyzeMessage(
+  text: string,
+  language: "en" | "si" | "ta",
+  explanationConsent: boolean,
+): Promise<AnalysisResponse> {
+  return postAnalysis("/api/v1/analyses", {
+    input_type: "message", text, language_hint: language, explanation_consent: explanationConsent,
+  });
 }
 
-export function analyzeUrl(url: string, language: "en" | "si" | "ta"): Promise<AnalysisResponse> {
-  return postAnalysis("/api/v1/analyses/url", { input_type: "url", url, language_hint: language });
+export function analyzeUrl(
+  url: string,
+  language: "en" | "si" | "ta",
+  explanationConsent: boolean,
+): Promise<AnalysisResponse> {
+  return postAnalysis("/api/v1/analyses/url", {
+    input_type: "url", url, language_hint: language, explanation_consent: explanationConsent,
+  });
+}
+
+export async function getAnalysisCapabilities(): Promise<AnalysisCapabilities> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!baseUrl) return { llm_explanations_available: false };
+  try {
+    const response = await fetch(baseUrl.replace(/\/+$/, "") + "/api/v1/analysis-capabilities", {
+      cache: "no-store",
+    });
+    if (!response.ok) return { llm_explanations_available: false };
+    const result: unknown = await response.json();
+    if (!result || typeof result !== "object") return { llm_explanations_available: false };
+    const available = (result as Record<string, unknown>).llm_explanations_available;
+    return { llm_explanations_available: available === true };
+  } catch {
+    return { llm_explanations_available: false };
+  }
 }

@@ -1,8 +1,7 @@
-﻿from enum import StrEnum
 import ipaddress
 import re
+from enum import StrEnum
 from typing import Annotated, Literal
-
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
@@ -48,6 +47,7 @@ class AnalysisRequest(BaseModel):
     input_type: Literal["message"]
     text: Annotated[str, StringConstraints(min_length=1, max_length=5000)]
     language_hint: Literal["en", "si", "ta"] = "en"
+    explanation_consent: bool = False
 
 
 class UrlAnalysisRequest(BaseModel):
@@ -56,6 +56,7 @@ class UrlAnalysisRequest(BaseModel):
     input_type: Literal["url"]
     url: Annotated[str, StringConstraints(min_length=1, max_length=2048)]
     language_hint: Literal["en", "si", "ta"] = "en"
+    explanation_consent: bool = False
 
     @field_validator("url")
     @classmethod
@@ -92,6 +93,20 @@ class AnalysisSignal(BaseModel):
     code: SignalCode
 
 
+class SignalExplanation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: SignalCode
+    explanation: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+
+
+class GeneratedExplanation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    summary: Annotated[str, StringConstraints(min_length=1, max_length=400)]
+    signal_explanations: Annotated[list[SignalExplanation], Field(max_length=9)]
+
+
 class AnalysisResponse(BaseModel):
     risk: RiskLevel
     signals: list[AnalysisSignal]
@@ -99,3 +114,8 @@ class AnalysisResponse(BaseModel):
     limitations: list[LimitationCode]
     rules_version: str = Field(min_length=1)
     retention: Literal["not_stored"] = "not_stored"
+    explanation: GeneratedExplanation | None = None
+
+
+class AnalysisCapabilities(BaseModel):
+    llm_explanations_available: bool

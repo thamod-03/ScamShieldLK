@@ -16,6 +16,12 @@ class Settings(BaseSettings):
         le=20.0,
         validation_alias="GROQ_TIMEOUT_SECONDS",
     )
+    groq_requests_per_minute: int = Field(
+        default=5,
+        ge=1,
+        le=60,
+        validation_alias="GROQ_REQUESTS_PER_MINUTE",
+    )
 
     model_config = SettingsConfigDict(
         env_prefix="SCAMSHIELD_",

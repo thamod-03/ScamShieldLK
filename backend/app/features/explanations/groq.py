@@ -1,32 +1,19 @@
 import asyncio
 import json
 import re
+from http.client import HTTPException
 from typing import Literal
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 
 from app.core.config import Settings
-from app.schemas.analysis import RiskLevel, SignalCode
+from app.schemas.analysis import GeneratedExplanation, RiskLevel, SignalCode
 
 Locale = Literal["en", "si", "ta"]
 _MAX_RESPONSE_BYTES = 8_192
 _UNSAFE_OUTPUT = re.compile(r"(?:https?://|www\.|(?:\+?\d[\s().-]*){7,})", re.IGNORECASE)
-
-
-class SignalExplanation(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    code: SignalCode
-    explanation: str = Field(min_length=1, max_length=300)
-
-
-class ExplanationOutput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    summary: str = Field(min_length=1, max_length=400)
-    signal_explanations: list[SignalExplanation] = Field(max_length=9)
 
 
 async def explain_signals(
@@ -35,7 +22,7 @@ async def explain_signals(
     signals: list[SignalCode],
     language: Locale,
     settings: Settings,
-) -> ExplanationOutput | None:
+) -> GeneratedExplanation | None:
     """Explain existing codes only. Disabled unless an explicit opt-in path enables it."""
     if not settings.llm_enabled or not settings.groq_api_key or not signals:
         return None
@@ -109,12 +96,13 @@ async def explain_signals(
         raw = await asyncio.to_thread(_post_json, request, settings.groq_timeout_seconds)
         response = json.loads(raw)
         content = response["choices"][0]["message"]["content"]
-        output = ExplanationOutput.model_validate_json(content)
+        output = GeneratedExplanation.model_validate_json(content)
     except (
         HTTPError,
         URLError,
         TimeoutError,
         OSError,
+        HTTPException,
         ValueError,
         KeyError,
         IndexError,

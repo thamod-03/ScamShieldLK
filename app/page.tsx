@@ -11,7 +11,12 @@ import {
   SearchCheck,
   Sparkles,
 } from "lucide-react";
-import { analyzeMessage, analyzeUrl, type AnalysisResponse } from "../lib/api/analyses";
+import {
+  analyzeMessage,
+  analyzeUrl,
+  getAnalysisCapabilities,
+  type AnalysisResponse,
+} from "../lib/api/analyses";
 import { detectorCopy } from "../messages/detector";
 import { useLocale } from "../components/localization/locale-provider";
 import { TranslationNotice } from "../components/localization/translation-notice";
@@ -28,6 +33,15 @@ export default function HomePage() {
   const [analysisState, setAnalysisState] = useState<AnalysisState>("idle");
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
+  const [aiExplanationAvailable, setAiExplanationAvailable] = useState(false);
+  const [aiConsentLocale, setAiConsentLocale] = useState<"en" | "si" | "ta" | null>(null);
+  const [submittedWithAiConsent, setSubmittedWithAiConsent] = useState(false);
+
+  useEffect(() => {
+    void getAnalysisCapabilities().then((capabilities) => {
+      setAiExplanationAvailable(capabilities.llm_explanations_available);
+    });
+  }, []);
 
   useEffect(() => {
     if (analysisState === "success" || analysisState === "error") {
@@ -39,16 +53,20 @@ export default function HomePage() {
     setAnalysisState("idle");
     setAnalysis(null);
     setAnalysisError(null);
+    setSubmittedWithAiConsent(false);
   }
 
   async function analyze() {
     if (mode === "screenshot" || !input.trim() || analysisState === "loading") return;
+    const includeAiExplanation = aiExplanationAvailable && aiConsentLocale === locale;
     setAnalysisState("loading");
     setAnalysis(null);
+    setSubmittedWithAiConsent(includeAiExplanation);
+    setAiConsentLocale(null);
     try {
       const result = mode === "message"
-        ? await analyzeMessage(input, locale)
-        : await analyzeUrl(input, locale);
+        ? await analyzeMessage(input, locale, includeAiExplanation)
+        : await analyzeUrl(input, locale, includeAiExplanation);
       setAnalysis(result);
       setAnalysisState("success");
     } catch (error) {
@@ -69,6 +87,20 @@ export default function HomePage() {
           <p>{t("homeIntro")}</p>
           <div className="checker" id="checker">
             <p className="local-demo-note" role="note">{mode === "link" ? copy.urlPrivacyNotice : copy.privacyNotice}</p>
+            {aiExplanationAvailable && (
+              <div className="ai-consent">
+                <p>{copy.aiDisclosure}</p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={aiConsentLocale === locale}
+                    disabled={analysisState === "loading"}
+                    onChange={(event) => setAiConsentLocale(event.target.checked ? locale : null)}
+                  />
+                  <span>{copy.aiConsentLabel}</span>
+                </label>
+              </div>
+            )}
             <div className="tab-list" role="tablist" aria-label={t("checkerTabs")}>
               {(["message", "link", "screenshot"] as const).map((option) => (
                 <button
@@ -79,7 +111,8 @@ export default function HomePage() {
                   aria-selected={mode === option}
                   aria-controls="checker-input"
                   id={"tab-" + option}
-                  onClick={() => { setMode(option); setInput(""); resetAnalysis(); }}
+                  disabled={analysisState === "loading"}
+                  onClick={() => { setMode(option); setInput(""); setAiConsentLocale(null); resetAnalysis(); }}
                 >
                   {t(option)}
                 </button>
@@ -93,8 +126,9 @@ export default function HomePage() {
                   className="textarea"
                   aria-label={t("link")}
                   value={input}
+                  disabled={analysisState === "loading"}
                   maxLength={2048}
-                  onChange={(event) => { setInput(event.target.value); resetAnalysis(); }}
+                  onChange={(event) => { setInput(event.target.value); setAiConsentLocale(null); resetAnalysis(); }}
                   placeholder={t("linkPlaceholder")}
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -105,8 +139,9 @@ export default function HomePage() {
                   className="textarea"
                   aria-label={t("message")}
                   value={input}
+                  disabled={analysisState === "loading"}
                   maxLength={5000}
-                  onChange={(event) => { setInput(event.target.value); resetAnalysis(); }}
+                  onChange={(event) => { setInput(event.target.value); setAiConsentLocale(null); resetAnalysis(); }}
                   placeholder={t("messagePlaceholder")}
                 />
               )}
@@ -114,7 +149,8 @@ export default function HomePage() {
             <button
               type="button"
               className="sample"
-              onClick={() => { setMode("message"); setInput(t("exampleMessage")); resetAnalysis(); }}
+              disabled={analysisState === "loading"}
+              onClick={() => { setMode("message"); setInput(t("exampleMessage")); setAiConsentLocale(null); resetAnalysis(); }}
             >
               {t("sample")}
             </button>
@@ -139,6 +175,15 @@ export default function HomePage() {
                 <div className={"result result-" + analysis.risk} role="status" aria-live="polite">
                   <h2>{copy.risk[analysis.risk]}</h2>
                   <p>{copy.advisoryDisclaimer}</p>
+                  {analysis.explanation && (
+                    <section className="ai-explanation" aria-label={copy.aiExplanationTitle}>
+                      <h3>{copy.aiExplanationTitle}</h3>
+                      <p>{analysis.explanation.summary}</p>
+                      <ul>{analysis.explanation.signal_explanations.map((item) => (
+                        <li key={item.code}>{item.explanation}</li>
+                      ))}</ul>
+                    </section>
+                  )}
                   {analysis.signals.length > 0 && (
                     <>
                       <h3>{copy.signalsTitle}</h3>
@@ -149,7 +194,9 @@ export default function HomePage() {
                   <ul>{analysis.safe_next_steps.map((step) => <li key={step}>{copy.nextSteps[step]}</li>)}</ul>
                   <h3>{copy.limitationsTitle}</h3>
                   <ul>{analysis.limitations.map((limitation) => <li key={limitation}>{copy.limitations[limitation]}</li>)}</ul>
-                  <p className="result-retention">{copy.resultNotStored}</p>
+                  <p className="result-retention">
+                    {submittedWithAiConsent ? copy.resultWithAi : copy.resultNotStored}
+                  </p>
                 </div>
               )}
             </div>
