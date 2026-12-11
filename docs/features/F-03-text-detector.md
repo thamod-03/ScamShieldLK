@@ -8,7 +8,7 @@ A visitor can submit one suspicious text message and receive an explainable, adv
 - Return signal codes, an advisory risk label, safe next-step codes, and limitations.
 - Localize result presentation in English, Sinhala, and Tamil.
 - Send data only after the user presses Analyze. Do not persist input, log its content, or call an LLM/provider.
-- Keep URL and screenshot tabs visible but unavailable until their own slices.
+- Keep screenshot analysis unavailable until its own slice. URL checks are delivered separately in F-04.
 
 ## Out of scope
 - URL reputation lookups, URL-only analysis, OCR, machine-learning classification, LLM explanations, accounts, or saved history.
@@ -20,7 +20,7 @@ A visitor can submit one suspicious text message and receive an explainable, adv
 - Responses use stable signal/limitation/next-step codes and one of high_risk, suspicious, low_risk, or inconclusive; no confidence percentage.
 - No matching rule yields inconclusive, never low_risk.
 - The UI has loading, result, and generic failure states and never reports success when the API is unreachable.
-- URL and screenshot tabs remain visible but disabled as capabilities, with clear unavailable copy.
+- Screenshot analysis remains unavailable with clear copy. URL checks use the separate F-04 endpoint.
 - UI states plainly where the text is processed and that it is not stored; warns against submitting credentials.
 - Sinhala/Tamil output remains marked draft pending fluent review.
 - Docs/status describe actual behavior and remaining limitations.

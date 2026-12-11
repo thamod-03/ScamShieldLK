@@ -66,22 +66,23 @@ function isAnalysisResponse(value: unknown): value is AnalysisResponse {
   );
 }
 
-export async function analyzeMessage(text: string, language: "en" | "si" | "ta"): Promise<AnalysisResponse> {
+async function postAnalysis(path: string, body: Record<string, string>): Promise<AnalysisResponse> {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!baseUrl) throw new Error("analysis_unavailable");
 
   let response: Response;
   try {
-    response = await fetch(baseUrl.replace(/\/+$/, "") + "/api/v1/analyses", {
+    response = await fetch(baseUrl.replace(/\/+$/, "") + path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ input_type: "message", text, language_hint: language }),
+      body: JSON.stringify(body),
       cache: "no-store",
     });
   } catch {
     throw new Error("analysis_unavailable");
   }
 
+  if (response.status === 422 && path === "/api/v1/analyses/url") throw new Error("invalid_url");
   if (!response.ok) throw new Error("analysis_unavailable");
 
   let payload: unknown;
@@ -93,4 +94,12 @@ export async function analyzeMessage(text: string, language: "en" | "si" | "ta")
 
   if (!isAnalysisResponse(payload)) throw new Error("analysis_unavailable");
   return payload;
+}
+
+export function analyzeMessage(text: string, language: "en" | "si" | "ta"): Promise<AnalysisResponse> {
+  return postAnalysis("/api/v1/analyses", { input_type: "message", text, language_hint: language });
+}
+
+export function analyzeUrl(url: string, language: "en" | "si" | "ta"): Promise<AnalysisResponse> {
+  return postAnalysis("/api/v1/analyses/url", { input_type: "url", url, language_hint: language });
 }
