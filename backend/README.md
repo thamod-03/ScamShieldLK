@@ -18,3 +18,5 @@ Set `SCAMSHIELD_ENV` and `SCAMSHIELD_CORS_ORIGINS` in a local `.env` file when n
 ## Scope and safety
 
 The health endpoint reports process liveness only; it does not claim Supabase, AI, or other dependencies are ready. Text and URL checkers use deterministic rules in memory and do not persist or log submissions, resolve or fetch URLs, or call an external AI provider. Results are not proof that a message or URL is fraudulent or safe. Sinhala and Tamil rules are unreviewed drafts.
+
+The optional Groq explanation adapter is disabled by default. Its server-only configuration is `GROQ_API_KEY`, `GROQ_MODEL`, and `SCAMSHIELD_LLM_ENABLED`. Do not enable it for user traffic until explicit consent and the provider disclosure are implemented. The adapter is designed to send only risk and signal codes, never raw user input.

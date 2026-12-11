@@ -15,6 +15,7 @@
 - FastAPI app factory and versioned router are scaffolded in backend/app.
 - GET /api/v1/health reports process liveness only.
 - POST /api/v1/analyses handles message analysis; POST /api/v1/analyses/url handles URL structure analysis. Both are advisory, in-memory, and do not make external requests.
+- A server-only Groq adapter for code-only explanations is being developed but remains disabled by default; no user-facing provider call or consent flow is connected.
 - CORS is limited to configured origins; API documentation is disabled in production mode.
 - Direct dependencies are pinned in backend/pyproject.toml. A resolved transitive lockfile and CI workflow remain pending. A GitHub origin is configured; changes remain local until explicitly pushed.
 
@@ -22,7 +23,7 @@
 
 - API auth/JWT verification and user accounts.
 - Supabase project/client/auth, database schema, RLS, storage, retention, or deletion operations.
-- URL reputation checks, OCR, a trained ML classifier, or external model calls. Text and URL checks are limited deterministic rules engines, not AI systems.
+- URL reputation checks, OCR, a trained ML classifier, or user-facing external model calls. Text and URL checks are limited deterministic rules engines, not AI systems.
 - Grounded assistant and reviewed source retrieval.
 - Academy content/progress persistence and actual quiz behavior.
 - ScamRadar intake, moderation, publication, or real alerts.
