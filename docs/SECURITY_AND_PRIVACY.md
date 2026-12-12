@@ -33,6 +33,7 @@ ScamShield LK receives content that may include private communications and finan
 - Use secure cookies and framework-recommended auth/session handling. Never store credentials in localStorage.
 - The only non-auth cookie is `scamshield-locale`, a functional preference holding `en`, `si` or `ta`. It carries no identifier, is not sent to FastAPI or third parties, and is mirrored in localStorage. Any new cookie or browser storage needs the same justification recorded here.
 - Scam Academy keeps anonymous progress in `localStorage` under `scamshield-academy-progress` (decision D3): a version number, the IDs of completed lessons and the last opened lesson ID, used for lesson status and "Continue learning". It never holds quiz answers, scores, account IDs or typed text, is never sent to the API, and is validated against a lesson-ID pattern when read. The catalogue states that progress is saved on the device and offers "Clear progress on this device". It is device-level, so it is not cleared on sign-out; account sync remains separate and opt-in.
+- Academy lessons keep the text-size choice in `localStorage` under `scamshield-lesson-text-size` (`sm` or `lg`; removed for the default). It is a display preference with no personal data and is never sent to the API.
 
 ## Public ScamRadar safety
 
