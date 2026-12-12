@@ -40,7 +40,9 @@ _PAYMENT_CONTEXT = re.compile(
 _GUARANTEED_INCOME = re.compile(
     (
         r"\b(?:guaranteed (?:income|profit|return)|daily income|"
-        r"earn\s+(?:rs\.?|lkr)?\s*[\d,]+\s+per day)\b"
+        # The currency and its trailing spaces form one optional group so no two
+        # whitespace runs are adjacent (avoids polynomial backtracking).
+        r"earn\s+(?:(?:rs\.?|lkr)\s*)?[\d,]+\s+per day)\b"
     ),
     re.IGNORECASE,
 )
