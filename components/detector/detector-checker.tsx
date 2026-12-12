@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Image as ImageIcon, Lightbulb, Link2, LockKeyhole, MessageSquareText, SearchCheck } from "lucide-react";
+import { ArrowRight, Image as ImageIcon, Lightbulb, Link2, LockKeyhole, MessageSquareText, SearchCheck } from "lucide-react";
 import { clearAnalysisResult, createAnalysisResult } from "../../lib/analysis-result-session";
 import {
   analyzeImage,
@@ -23,6 +23,8 @@ type AnalysisState = "idle" | "loading" | "error";
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MODES: CheckMode[] = ["message", "link", "screenshot"];
 const TAB_ID = "checker";
+const INPUT_ID = "checker-input";
+const HEADING_ID = "checker-mode-heading";
 
 /**
  * Message / link / screenshot checker shared by the home page and /detector.
@@ -66,6 +68,19 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   function switchMode(next: CheckMode) {
     setMode(next);
     setInput("");
+    setImageFile(null);
+    resetForEdit();
+  }
+
+  // Helper cards switch mode from outside the tab list, so move focus to the new field.
+  function switchModeAndFocus(next: CheckMode) {
+    switchMode(next);
+    window.requestAnimationFrame(() => document.getElementById(INPUT_ID)?.focus());
+  }
+
+  function loadExample() {
+    setMode("message");
+    setInput(t("exampleMessage"));
     setImageFile(null);
     resetForEdit();
   }
@@ -116,24 +131,51 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
     screenshot: <ImageIcon size={18} />,
   };
   const privacyNotice = mode === "link" ? copy.urlPrivacyNotice : mode === "screenshot" ? copy.imagePrivacyNotice : copy.privacyNotice;
+  const isPage = variant === "page";
+  const modeHeading = mode === "link" ? copy.modeHeadingLink : mode === "screenshot" ? copy.modeHeadingScreenshot : copy.modeHeadingMessage;
+  // On /detector the per-mode heading labels the field; the home card keeps a short accessible name.
+  const fieldLabel = (name: string) => (isPage ? { "aria-labelledby": HEADING_ID } : { "aria-label": name });
 
-  return (
-    <Card padding="lg" className={cn("shadow-sm", className)}>
+  const exampleChip = (
+    <button
+      type="button"
+      disabled={loading}
+      onClick={loadExample}
+      className="inline-flex min-h-touch items-center gap-2 self-start rounded-full bg-surface-container-low px-4 font-label text-label-md text-primary hover:bg-surface-container disabled:opacity-60 sm:self-auto"
+    >
+      <Lightbulb size={16} aria-hidden="true" />{t("sample")}
+    </button>
+  );
+  const analyzeButton = (
+    <Button size="lg" icon={<SearchCheck size={18} aria-hidden="true" />} loading={loading} disabled={!canSubmit} onClick={() => void analyze()}>
+      {loading ? copy.loading : t("analyze")}
+    </Button>
+  );
+
+  const checker = (
+    <Card padding="lg" className={cn("shadow-sm", !isPage && className)}>
       <Tabs
         idBase={TAB_ID}
         label={t("checkerTabs")}
-        variant={variant === "home" ? "soft" : "filled"}
+        variant={isPage ? "filled" : "soft"}
         value={mode}
         onChange={switchMode}
         items={MODES.map((option) => ({ id: option, label: t(option), icon: tabIcons[option], disabled: loading }))}
       />
 
+      {isPage && (
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 id={HEADING_ID} className="m-0 text-title-lg text-on-surface">{modeHeading}</h2>
+          {mode === "message" && exampleChip}
+        </div>
+      )}
+
       {MODES.map((option) => (
-        <TabPanel key={option} idBase={TAB_ID} id={option} value={mode} className="mt-5">
+        <TabPanel key={option} idBase={TAB_ID} id={option} value={mode} className={isPage ? "mt-4" : "mt-5"}>
           {option === mode && (
             option === "screenshot" ? (
               <FileDrop
-                id="screenshot-file"
+                id={INPUT_ID}
                 accept="image/jpeg,image/png,image/webp"
                 chooseLabel={copy.imageSelect}
                 hint={copy.imageUploadHint}
@@ -144,7 +186,8 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
               />
             ) : option === "link" ? (
               <Input
-                aria-label={t("link")}
+                id={INPUT_ID}
+                {...fieldLabel(t("link"))}
                 value={input}
                 disabled={loading}
                 maxLength={2048}
@@ -157,7 +200,8 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
               />
             ) : (
               <Textarea
-                aria-label={t("message")}
+                id={INPUT_ID}
+                {...fieldLabel(t("message"))}
                 value={input}
                 disabled={loading}
                 maxLength={5000}
@@ -182,19 +226,17 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
         />
       )}
 
-      <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => { setMode("message"); setInput(t("exampleMessage")); setImageFile(null); resetForEdit(); }}
-          className="inline-flex min-h-touch items-center gap-2 self-start rounded-full bg-surface-container-low px-4 font-label text-label-md text-primary hover:bg-surface-container disabled:opacity-60 sm:self-auto"
-        >
-          <Lightbulb size={16} aria-hidden="true" />{t("sample")}
-        </button>
-        <Button size="lg" icon={<SearchCheck size={18} aria-hidden="true" />} loading={loading} disabled={!canSubmit} onClick={() => void analyze()}>
-          {loading ? copy.loading : t("analyze")}
-        </Button>
-      </div>
+      {isPage ? (
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          {analyzeButton}
+          <p className="m-0 text-body-md text-on-surface-variant">{copy.advisoryNote}</p>
+        </div>
+      ) : (
+        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {exampleChip}
+          {analyzeButton}
+        </div>
+      )}
 
       <div id="analysis-feedback" className="empty:hidden mt-4">
         {analysisState === "error" && <StatusMessage state="error">{analysisError ?? copy.unavailable}</StatusMessage>}
@@ -202,11 +244,60 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
       </div>
 
       <div className="mt-5 grid gap-1.5 border-t border-outline-variant pt-4 text-body-md text-on-surface-variant">
-        <p className="m-0 flex items-start gap-2 font-medium text-on-surface">
-          <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary" />{t("neverShare")}
-        </p>
-        <p className="m-0 pl-6">{privacyNotice}</p>
+        {isPage ? (
+          // The page-level privacy callout already carries the "never share" warning.
+          <p className="m-0 flex items-start gap-2">
+            <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary" />{privacyNotice}
+          </p>
+        ) : (
+          <>
+            <p className="m-0 flex items-start gap-2 font-medium text-on-surface">
+              <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary" />{t("neverShare")}
+            </p>
+            <p className="m-0 pl-6">{privacyNotice}</p>
+          </>
+        )}
       </div>
     </Card>
+  );
+
+  if (!isPage) return checker;
+
+  const helpers: Array<{ target: CheckMode; icon: React.ReactNode; title: string; body: string; action: string }> = [
+    { target: "link", icon: <Link2 size={20} />, title: copy.helperLinkTitle, body: copy.helperLinkBody, action: copy.helperLinkAction },
+    { target: "screenshot", icon: <ImageIcon size={20} />, title: copy.helperScreenshotTitle, body: copy.helperScreenshotBody, action: copy.helperScreenshotAction },
+  ];
+
+  return (
+    <div className={className}>
+      {checker}
+      {mode === "message" && (
+        <ul className="m-0 mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
+          {helpers.map((helper) => (
+            <li key={helper.target}>
+              <Card tone="muted" className="flex h-full flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 shrink-0 text-primary-container" aria-hidden="true">{helper.icon}</span>
+                  <div className="min-w-0">
+                    <h3 className="m-0 text-title-lg text-on-surface">{helper.title}</h3>
+                    <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{helper.body}</p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-auto self-start"
+                  disabled={loading}
+                  trailingIcon={<ArrowRight size={16} aria-hidden="true" />}
+                  onClick={() => switchModeAndFocus(helper.target)}
+                >
+                  {helper.action}
+                </Button>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

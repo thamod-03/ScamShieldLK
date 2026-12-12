@@ -185,7 +185,7 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - **Shared checker:** the checker card is now `components/detector/detector-checker.tsx` (`variant="home"` uses soft tabs, `variant="page"` filled tabs), built from `Tabs`/`TabPanel`, `Textarea`, `Input` (link mode), `FileDrop` (screenshot mode), `Checkbox` (AI consent, unchanged rules), `Button` and `StatusMessage`. The analysis logic, consent reset rules, 5 MiB check and result handoff are unchanged. The mode-specific privacy notice stays visible under the "never share" line; the screen omits it, but it is a required disclosure.
 - **Home page:** `app/(public)/page.tsx` has the centred `PageHeader` hero, the four feature cards with tinted icon tiles, `CommunityAlerts` and the safety-tip card.
 - **Community alerts:** `components/home/community-alerts.tsx` requests the four most recent published alerts (`getPublicAlerts({}, { limit: 4 })`). It shows the category badge, localized district, relative date (`lib/i18n/relative-day.ts`, Sri Lanka time), report count and summary (with its own `lang`), plus loading, empty and unavailable states and the count disclaimer. No sample alerts are rendered.
-- **`/detector` page:** it already uses the new checker card under a `PageHeader`; UI-05 adds the rest of that screen.
+- **`/detector` page:** it already used the new checker card under a `PageHeader`; UI-05 added the rest of that screen.
 - **Strings:** removed the unused demo-alert strings (`recentAlerts`, `examplePattern`, `alertJob`, and others); added the `homeAlerts*` strings and `imageRemove` in en/si/ta.
 - **Legacy CSS:** removed 57 hero, checker, feature, panel, tip and screenshot rules.
 
@@ -198,6 +198,16 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Action row: "Analyze safely" + advisory sentence. AI consent checkbox stays.
 - In Message mode, "Checking a link?" and "Have a screenshot?" helper cards that switch tabs.
 - "Need more help?" cards: AI Safety Assistant, Official Help & Reporting (generic channel names only until FX-06 verifies contacts).
+
+**Implemented (UI-05):**
+
+- **Page body:** `components/detector-tool.tsx` has the "Free & private check" eyebrow, the screen's h1 and intro, and a privacy `Callout` ("Never submit OTPs, passwords, PINs, full card numbers, or bank account details"; content is not stored). The screen's optional-retention sentence is left out.
+- **Checker, page variant:** `DetectorChecker variant="page"` adds a per-mode h2 that also labels the field (`aria-labelledby`), puts the example chip beside the heading in Message mode, and pairs "Analyze safely" with the advisory sentence. The AI consent checkbox and its reset rules are unchanged. The mode-specific privacy notice stays under the field; the "never share" line moves to the page callout. The home variant is unchanged.
+- **Helper cards:** in Message mode, "Checking a link?" and "Have a screenshot?" cards switch the tab and move focus to the new field.
+- **Need more help?:** a Safety Assistant card linking to `/assistant` ("AI" is dropped from the title because the assistant is often unavailable) and an Official help card that names the bank fraud line, Sri Lanka CERT and the Police cyber crime unit generically, with no numbers or links until FX-06.
+- **Upload limit wording:** the existing hint ("JPEG, PNG, or WebP up to 5 MiB", plus the OCR-quality caveat) is kept instead of the screen's shorter line, because it matches the enforced limit and the caveat is required.
+- **Strings:** `modeHeading*`, `advisoryNote` and `helper*` in `messages/detector.ts`, and the page copy in `detector-tool.tsx`, in en/si/ta (Sinhala and Tamil are draft).
+- **Legacy CSS:** `.detector-page` and `.detector-intro` are still used by the result page; UI-06 removes them.
 
 ### UI-06 Analysis result
 
