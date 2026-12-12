@@ -9,6 +9,18 @@ import type { Locale } from "../lib/i18n/catalog";
 export type DetectorCopy = {
   privacyNotice: string;
   urlPrivacyNotice: string;
+  imagePrivacyNotice: string;
+  imageUploadHint: string;
+  imageSelect: string;
+  imageSelected: string;
+  imageTooLarge: string;
+  imageInvalid: string;
+  imageRateLimited: string;
+  imageBusy: string;
+  ocrUnavailable: string;
+  ocrUnsupported: string;
+  ocrUnreadable: string;
+  ocrCompleted: string;
   aiConsentLabel: string;
   aiDisclosure: string;
   aiExplanationTitle: string;
@@ -24,6 +36,7 @@ export type DetectorCopy = {
   limitationsTitle: string;
   limitations: Record<LimitationCode, string>;
   resultNotStored: string;
+  imageResultNotStored: string;
   resultWithAi: string;
 };
 
@@ -31,6 +44,18 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
   en: {
     privacyNotice: "Your text is sent to ScamShield for rules-only analysis and is not stored. Never paste OTPs, passwords, or PINs.",
     urlPrivacyNotice: "The URL is sent to ScamShield for structural checks only. We do not open it, look it up online, or store it. Do not submit private or authenticated links.",
+    imagePrivacyNotice: "Your screenshot is sent to the ScamShield API for local OCR and advisory rules only. We do not store it or send it to an external AI provider. Crop or redact personal details first.",
+    imageUploadHint: "Choose one JPEG, PNG, or WebP image up to 5 MiB. OCR quality has not yet been validated across languages; do not rely on this check alone.",
+    imageSelect: "Choose screenshot",
+    imageSelected: "Screenshot selected. It will be sent only after you choose Analyze safely.",
+    imageTooLarge: "This image is larger than 5 MiB. Choose a smaller image.",
+    imageInvalid: "This image could not be read. Choose a valid, single-page JPEG, PNG, or WebP image.",
+    imageRateLimited: "Too many image checks were requested. Wait a minute and try again.",
+    imageBusy: "Screenshot analysis is busy or unavailable. No result was produced; please try again later.",
+    ocrUnavailable: "Local OCR is not configured on this server. No screenshot text was analyzed.",
+    ocrUnsupported: "The server does not have the selected language data. No screenshot text was analyzed.",
+    ocrUnreadable: "No readable text was extracted. This is inconclusive, not a low-risk result.",
+    ocrCompleted: "Text was extracted locally. OCR quality has not been validated, so review the advisory result carefully.",
     aiConsentLabel: "Also request an optional AI explanation",
     aiDisclosure: "If selected, only the risk category, detected signal codes, and language are sent to Groq (United States), not your message or URL. Groq may temporarily retain inputs and outputs for up to 30 days for reliability or abuse monitoring unless Zero Data Retention is enabled for this account. This choice applies to this check only. If AI is unavailable, you will still get the rules-only result.",
     aiExplanationTitle: "Optional AI explanation",
@@ -70,13 +95,31 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       no_live_reputation_check: "No live website or domain reputation check was performed.",
       no_ml_classifier: "No trained classifier or AI model was used.",
       non_english_rules_unreviewed: "Sinhala and Tamil rules are drafts awaiting fluent review.",
+      ocr_quality_unvalidated: "Screenshot text extraction quality has not been validated for every language and image type.",
+      ocr_text_truncated: "Only the first 5,000 extracted characters were checked.",
+      ocr_engine_unavailable: "Local OCR could not run, so screenshot text was not analyzed.",
+      ocr_language_unsupported: "OCR language data for this selection is unavailable, so screenshot text was not analyzed.",
+      ocr_no_text_extracted: "OCR extracted no readable text; the result is inconclusive.",
     },
     resultNotStored: "Your submitted text or URL was processed for this result and is not stored.",
+    imageResultNotStored: "Your screenshot and extracted text were processed by the ScamShield API and are not stored or sent to an external AI provider.",
     resultWithAi: "Your submitted text or URL was not sent to Groq. The optional explanation uses only the risk category, detected signal codes, and language.",
   },
   si: {
     privacyNotice: "ඔබේ පෙළ නීතිමය පරීක්ෂාව සඳහා ScamShield වෙත යවනු ලබන අතර සුරැකෙන්නේ නැත. OTP, මුරපද හෝ PIN අලවන්න එපා.",
     urlPrivacyNotice: "URL ව්‍යුහය පමණක් පරීක්ෂා කිරීමට එය ScamShield වෙත යවනු ලැබේ. අපි එය විවෘත කිරීමක්, මාර්ගගතව සෙවීමක් හෝ සුරැකීමක් සිදු නොකරමු. පුද්ගලික හෝ පිවිසුම් අවශ්‍ය සබැඳි යවන්න එපා.",
+    imagePrivacyNotice: "ඔබේ තිර රුව දේශීය OCR සහ උපදෙස්මය නීති පරීක්ෂාව සඳහා පමණක් ScamShield API වෙත යවනු ලැබේ. එය සුරැකීමක් හෝ බාහිර AI සේවාවකට යැවීමක් සිදු නොවේ. පෞද්ගලික තොරතුරු කලින් කපා හෝ වසා දමන්න.",
+    imageUploadHint: "5 MiB දක්වා JPEG, PNG හෝ WebP රූපයක් තෝරන්න. භාෂා අනුව OCR ගුණාත්මකභාවය තවම තහවුරු කර නැත; මෙම පරීක්ෂාව පමණක් විශ්වාස නොකරන්න.",
+    imageSelect: "තිර රුව තෝරන්න",
+    imageSelected: "තිර රුව තෝරා ඇත. ආරක්ෂිතව විශ්ලේෂණය කරන්න තෝරාගත් පසුව පමණක් එය යවනු ලැබේ.",
+    imageTooLarge: "මෙම රූපය 5 MiB සීමාවට වඩා විශාලයි. කුඩා රූපයක් තෝරන්න.",
+    imageInvalid: "මෙම රූපය කියවිය නොහැක. වලංගු තනි JPEG, PNG හෝ WebP රූපයක් තෝරන්න.",
+    imageRateLimited: "රූප පරීක්ෂා බොහොමයක් ඉල්ලා ඇත. මිනිත්තුවක් රැඳී නැවත උත්සාහ කරන්න.",
+    imageBusy: "තිර රූ විශ්ලේෂණය කාර්යබහුල හෝ ලබාගත නොහැක. ප්‍රතිඵලයක් ලබා දී නැත; පසුව උත්සාහ කරන්න.",
+    ocrUnavailable: "මෙම සේවාදායකයේ දේශීය OCR සකසා නැත. තිර රුවෙන් පෙළ විශ්ලේෂණය කළේ නැත.",
+    ocrUnsupported: "සේවාදායකයේ තෝරාගත් භාෂා දත්ත නොමැත. තිර රුවෙන් පෙළ විශ්ලේෂණය කළේ නැත.",
+    ocrUnreadable: "කියවිය හැකි පෙළක් ලබාගත නොහැකි විය. මෙය නිශ්චිත නොවන ප්‍රතිඵලයකි; අඩු අවදානමක් නොවේ.",
+    ocrCompleted: "පෙළ දේශීයව ලබාගත්තා. OCR ගුණාත්මකභාවය තවම තහවුරු කර නැති නිසා උපදෙස්මය ප්‍රතිඵලය සැලකිල්ලෙන් බලන්න.",
     aiConsentLabel: "විකල්ප AI පැහැදිලි කිරීමක්ද ඉල්ලන්න",
     aiDisclosure: "තෝරාගතහොත්, අවදානම් කාණ්ඩය, හඳුනාගත් සංඥා කේත සහ භාෂාව පමණක් එක්සත් ජනපදයේ Groq වෙත යවනු ලැබේ; ඔබේ පණිවිඩය හෝ URL නොවේ. මෙම ගිණුමට Zero Data Retention සක්‍රිය කර නොමැති නම්, විශ්වසනීයත්වය හෝ අනිසි භාවිත පරීක්ෂාව සඳහා Groq විසින් දත්ත දින 30ක් දක්වා තාවකාලිකව රඳවාගත හැක. මෙම තේරීම මෙම පරීක්ෂාවට පමණි.",
     aiExplanationTitle: "විකල්ප AI පැහැදිලි කිරීම",
@@ -89,6 +132,7 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       low_risk: "මෙම පරීක්ෂාවලින් ප්‍රබල අනතුරු ලකුණු හමු නොවීය",
       inconclusive: "නිශ්චිත නොවේ — ගැළපෙන අනතුරු ලකුණු හමු නොවීය",
     },
+    advisoryDisclaimer: "මෙම උපදෙස්මය නීති මත පදනම් වූ ප්‍රතිඵලය සාක්ෂියක් නොවේ. වංචා මෙම පරීක්ෂාවන් මඟ හැරිය හැක.",
     signalsTitle: "හඳුනාගත් අනතුරු ලකුණු",
     signals: {
       credential_request: "පණිවිඩයෙන් මුරපදයක්, PIN, OTP හෝ බැංකු කේතයක් ඉල්ලා සිටින බව පෙනේ.",
@@ -115,13 +159,31 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       no_live_reputation_check: "සජීවී වෙබ් අඩවි හෝ වසම් කීර්තිය පරීක්ෂා කළේ නැත.",
       no_ml_classifier: "පුහුණු වර්ගීකාරකයක් හෝ AI ආකෘතියක් භාවිත කළේ නැත.",
       non_english_rules_unreviewed: "සිංහල සහ දෙමළ නීති භාෂා විශාරද සමාලෝචනය බලාපොරොත්තුවෙන් ඇති කෙටුම්පත් වේ.",
+      ocr_quality_unvalidated: "සියලු භාෂා සහ රූප වර්ග සඳහා තිර රූ පෙළ ලබාගැනීමේ ගුණාත්මකභාවය තවම තහවුරු කර නැත.",
+      ocr_text_truncated: "ලබාගත් පළමු අක්ෂර 5,000 පමණක් පරීක්ෂා කළා.",
+      ocr_engine_unavailable: "දේශීය OCR ක්‍රියාත්මක කළ නොහැකි වූ නිසා තිර රුවේ පෙළ විශ්ලේෂණය කළේ නැත.",
+      ocr_language_unsupported: "තෝරාගත් භාෂාව සඳහා OCR දත්ත නොමැති නිසා තිර රුවේ පෙළ විශ්ලේෂණය කළේ නැත.",
+      ocr_no_text_extracted: "කියවිය හැකි පෙළක් OCR මඟින් ලබාගත නොහැකි විය; ප්‍රතිඵලය නිශ්චිත නොවේ.",
     },
     resultNotStored: "ඔබේ පෙළ හෝ URL මෙම ප්‍රතිඵලය සඳහා සැකසූ අතර සුරැකෙන්නේ නැත.",
+    imageResultNotStored: "ඔබේ තිර රුව සහ ලබාගත් පෙළ ScamShield API මඟින් සැකසූ අතර සුරැකීමක් හෝ බාහිර AI සේවාවකට යැවීමක් සිදු නොවේ.",
     resultWithAi: "ඔබේ පෙළ හෝ URL Groq වෙත යවන්නේ නැත. විකල්ප පැහැදිලි කිරීම සඳහා අවදානම් කාණ්ඩය, හඳුනාගත් සංඥා කේත සහ භාෂාව පමණක් භාවිත කරයි.",
   },
   ta: {
     privacyNotice: "விதி அடிப்படையிலான ஆய்வுக்காக உங்கள் உரை ScamShield-க்கு அனுப்பப்படும்; அது சேமிக்கப்படாது. OTP, கடவுச்சொல் அல்லது PIN-ஐ ஒட்ட வேண்டாம்.",
     urlPrivacyNotice: "URL அமைப்பை மட்டும் ஆய்வு செய்ய அது ScamShield-க்கு அனுப்பப்படும். அதைத் திறக்கவோ இணையத்தில் தேடவோ சேமிக்கவோ மாட்டோம். தனிப்பட்ட அல்லது உள்நுழைவு தேவைப்படும் இணைப்புகளைச் சமர்ப்பிக்க வேண்டாம்.",
+    imagePrivacyNotice: "உங்கள் திரைப்பிடிப்பு உள்ளூர் OCR மற்றும் ஆலோசனை விதிகளுக்காக மட்டும் ScamShield API-க்கு அனுப்பப்படும். அது சேமிக்கப்படாது; வெளிப்புற AI வழங்குநருக்கும் அனுப்பப்படாது. தனிப்பட்ட விவரங்களை முன்பே வெட்டவோ மறைக்கவோ செய்யவும்.",
+    imageUploadHint: "5 MiB வரை JPEG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும். மொழிகளுக்கிடையிலான OCR தரம் இன்னும் சரிபார்க்கப்படவில்லை; இதை மட்டும் நம்ப வேண்டாம்.",
+    imageSelect: "திரைப்பிடிப்பைத் தேர்ந்தெடுக்கவும்",
+    imageSelected: "திரைப்பிடிப்பு தேர்ந்தெடுக்கப்பட்டது. பாதுகாப்பாகப் பகுப்பாய்வு என்பதைத் தேர்ந்தெடுத்த பிறகே அது அனுப்பப்படும்.",
+    imageTooLarge: "இந்தப் படம் 5 MiB வரம்பை விடப் பெரியது. சிறிய படத்தைத் தேர்ந்தெடுக்கவும்.",
+    imageInvalid: "இந்தப் படத்தைப் படிக்க முடியவில்லை. சரியான ஒற்றை JPEG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும்.",
+    imageRateLimited: "பல படச் சரிபார்ப்புகள் கோரப்பட்டுள்ளன. ஒரு நிமிடம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
+    imageBusy: "திரைப்பிடிப்பு பகுப்பாய்வு இப்போது கிடைக்கவில்லை. முடிவு உருவாக்கப்படவில்லை; பின்னர் மீண்டும் முயற்சிக்கவும்.",
+    ocrUnavailable: "இந்தச் சேவையகத்தில் உள்ளூர் OCR அமைக்கப்படவில்லை. திரைப்பிடிப்பு உரை ஆய்வு செய்யப்படவில்லை.",
+    ocrUnsupported: "தேர்ந்தெடுத்த மொழிக்கான தரவு சேவையகத்தில் இல்லை. திரைப்பிடிப்பு உரை ஆய்வு செய்யப்படவில்லை.",
+    ocrUnreadable: "படிக்கக்கூடிய உரை எதுவும் எடுக்கப்படவில்லை. இது தெளிவற்ற முடிவு; குறைந்த அபாய முடிவு அல்ல.",
+    ocrCompleted: "உரை உள்ளூரில் எடுக்கப்பட்டது. OCR தரம் இன்னும் சரிபார்க்கப்படவில்லை; ஆலோசனை முடிவை கவனமாகப் பார்க்கவும்.",
     aiConsentLabel: "விருப்ப AI விளக்கத்தையும் கோரவும்",
     aiDisclosure: "தேர்ந்தெடுத்தால், ஆபத்து வகை, கண்டறியப்பட்ட அறிகுறிக் குறியீடுகள் மற்றும் மொழி மட்டும் அமெரிக்காவில் உள்ள Groq-க்கு அனுப்பப்படும்; உங்கள் செய்தி அல்லது URL அனுப்பப்படாது. இந்தக் கணக்கில் Zero Data Retention இயக்கப்படாவிட்டால், நம்பகத்தன்மை அல்லது தவறான பயன்பாட்டைக் கண்காணிக்க Groq உள்ளீடுகளையும் வெளியீடுகளையும் 30 நாட்கள் வரை தற்காலிகமாக வைத்திருக்கலாம். இந்தத் தேர்வு இந்தச் சரிபார்ப்புக்கு மட்டும்.",
     aiExplanationTitle: "விருப்ப AI விளக்கம்",
@@ -134,6 +196,7 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       low_risk: "இந்தச் சரிபார்ப்பில் வலுவான எச்சரிக்கை அறிகுறிகள் இல்லை",
       inconclusive: "தெளிவற்ற முடிவு — பொருந்தும் எச்சரிக்கை அறிகுறிகள் இல்லை",
     },
+    advisoryDisclaimer: "இந்த விதி அடிப்படையிலான ஆலோசனை முடிவு ஆதாரம் அல்ல. மோசடிகள் இந்தச் சோதனைகளைத் தாண்டிச் செல்லலாம்.",
     signalsTitle: "கண்டறியப்பட்ட எச்சரிக்கை அறிகுறிகள்",
     signals: {
       credential_request: "செய்தி கடவுச்சொல், PIN, OTP அல்லது வங்கி குறியீட்டைக் கேட்பதாகத் தெரிகிறது.",
@@ -160,8 +223,14 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       no_live_reputation_check: "நேரடி இணையதள அல்லது டொமைன் நற்பெயர் சரிபார்ப்பு செய்யப்படவில்லை.",
       no_ml_classifier: "பயிற்றுவிக்கப்பட்ட வகைப்படுத்தி அல்லது AI மாதிரி பயன்படுத்தப்படவில்லை.",
       non_english_rules_unreviewed: "சிங்களம் மற்றும் தமிழ் விதிகள் மொழி நிபுணர் மதிப்பாய்வுக்காகக் காத்திருக்கும் வரைவு.",
+      ocr_quality_unvalidated: "எல்லா மொழிகளிலும் பட வகைகளிலும் திரைப்பிடிப்பு உரை எடுக்கும் தரம் இன்னும் சரிபார்க்கப்படவில்லை.",
+      ocr_text_truncated: "எடுக்கப்பட்ட முதல் 5,000 எழுத்துகள் மட்டும் சரிபார்க்கப்பட்டன.",
+      ocr_engine_unavailable: "உள்ளூர் OCR இயங்க முடியாததால் திரைப்பிடிப்பு உரை ஆய்வு செய்யப்படவில்லை.",
+      ocr_language_unsupported: "தேர்ந்தெடுத்த மொழிக்கான OCR தரவு இல்லாததால் திரைப்பிடிப்பு உரை ஆய்வு செய்யப்படவில்லை.",
+      ocr_no_text_extracted: "OCR-ல் படிக்கக்கூடிய உரை எதுவும் கிடைக்கவில்லை; முடிவு தெளிவற்றது.",
     },
     resultNotStored: "உங்கள் உரை அல்லது URL இந்த முடிவுக்காகச் செயலாக்கப்பட்டது; அது சேமிக்கப்படவில்லை.",
+    imageResultNotStored: "உங்கள் திரைப்பிடிப்பும் எடுக்கப்பட்ட உரையும் ScamShield API-யால் செயலாக்கப்பட்டன; அவை சேமிக்கப்படவோ வெளிப்புற AI வழங்குநருக்கு அனுப்பப்படவோ இல்லை.",
     resultWithAi: "உங்கள் உரை அல்லது URL Groq-க்கு அனுப்பப்படாது. விருப்ப விளக்கத்திற்கு ஆபத்து வகை, அறிகுறிக் குறியீடுகள் மற்றும் மொழி மட்டும் பயன்படுத்தப்படும்.",
   },
 };

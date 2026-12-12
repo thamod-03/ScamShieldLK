@@ -39,6 +39,11 @@ class LimitationCode(StrEnum):
     NO_LIVE_REPUTATION_CHECK = "no_live_reputation_check"
     NO_ML_CLASSIFIER = "no_ml_classifier"
     NON_ENGLISH_RULES_UNREVIEWED = "non_english_rules_unreviewed"
+    OCR_QUALITY_UNVALIDATED = "ocr_quality_unvalidated"
+    OCR_TEXT_TRUNCATED = "ocr_text_truncated"
+    OCR_ENGINE_UNAVAILABLE = "ocr_engine_unavailable"
+    OCR_LANGUAGE_UNSUPPORTED = "ocr_language_unsupported"
+    OCR_NO_TEXT_EXTRACTED = "ocr_no_text_extracted"
 
 
 class AnalysisRequest(BaseModel):
@@ -85,7 +90,7 @@ class UrlAnalysisRequest(BaseModel):
                 and re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?", label)
                 for label in labels
             ):
-                raise ValueError("unsupported URL")
+                raise ValueError("unsupported URL") from None
         return value
 
 
@@ -115,6 +120,11 @@ class AnalysisResponse(BaseModel):
     rules_version: str = Field(min_length=1)
     retention: Literal["not_stored"] = "not_stored"
     explanation: GeneratedExplanation | None = None
+
+
+class ImageAnalysisResponse(BaseModel):
+    ocr_status: Literal["completed", "unreadable", "unsupported_language", "unavailable"]
+    analysis: AnalysisResponse
 
 
 class AnalysisCapabilities(BaseModel):

@@ -19,7 +19,15 @@ export type LimitationCode =
   | "rules_are_not_proof"
   | "no_live_reputation_check"
   | "no_ml_classifier"
-  | "non_english_rules_unreviewed";
+  | "non_english_rules_unreviewed"
+  | "ocr_quality_unvalidated"
+  | "ocr_text_truncated"
+  | "ocr_engine_unavailable"
+  | "ocr_language_unsupported"
+  | "ocr_no_text_extracted";
+
+export type OcrStatus = "completed" | "unreadable" | "unsupported_language" | "unavailable";
+export type ImageAnalysisResponse = { ocr_status: OcrStatus; analysis: AnalysisResponse };
 
 export type AnalysisResponse = {
   risk: AnalysisRisk;
@@ -47,6 +55,8 @@ const nextStepCodes: NextStepCode[] = [
 ];
 const limitationCodes: LimitationCode[] = [
   "rules_are_not_proof", "no_live_reputation_check", "no_ml_classifier", "non_english_rules_unreviewed",
+  "ocr_quality_unvalidated", "ocr_text_truncated", "ocr_engine_unavailable",
+  "ocr_language_unsupported", "ocr_no_text_extracted",
 ];
 
 function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
@@ -133,6 +143,47 @@ export function analyzeUrl(
   return postAnalysis("/api/v1/analyses/url", {
     input_type: "url", url, language_hint: language, explanation_consent: explanationConsent,
   });
+}
+
+export async function analyzeImage(
+  image: File,
+  language: "en" | "si" | "ta",
+): Promise<ImageAnalysisResponse> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!baseUrl) throw new Error("analysis_unavailable");
+
+  let response: Response;
+  try {
+    response = await fetch(
+      `${baseUrl.replace(/\/+$/, "")}/api/v1/analyses/image?language_hint=${language}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": image.type },
+        body: image,
+        cache: "no-store",
+      },
+    );
+  } catch {
+    throw new Error("analysis_unavailable");
+  }
+  if (response.status === 413) throw new Error("image_too_large");
+  if (response.status === 415 || response.status === 422) throw new Error("image_invalid");
+  if (response.status === 429) throw new Error("image_rate_limited");
+  if (response.status === 503) throw new Error("image_busy");
+  if (!response.ok) throw new Error("analysis_unavailable");
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error("analysis_unavailable");
+  }
+  if (!payload || typeof payload !== "object") throw new Error("analysis_unavailable");
+  const result = payload as Record<string, unknown>;
+  const statuses: readonly string[] = ["completed", "unreadable", "unsupported_language", "unavailable"];
+  if (!statuses.includes(String(result.ocr_status)) || !isAnalysisResponse(result.analysis)) {
+    throw new Error("analysis_unavailable");
+  }
+  return result as ImageAnalysisResponse;
 }
 
 export async function getAnalysisCapabilities(): Promise<AnalysisCapabilities> {

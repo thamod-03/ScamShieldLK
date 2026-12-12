@@ -1,7 +1,14 @@
-﻿from typing import Literal
+﻿import asyncio
+from typing import Literal
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 
+from app.core.shared_rate_limit import SharedRateLimitUnavailable, allow_request
+from app.features.detector.image_ocr import (
+    InvalidScreenshot,
+    ScreenshotTooLarge,
+    analyze_screenshot,
+)
 from app.features.detector.service import analyze_message, analyze_url
 from app.features.explanations.groq import explain_signals
 from app.schemas.analysis import (
@@ -9,10 +16,61 @@ from app.schemas.analysis import (
     AnalysisRequest,
     AnalysisResponse,
     GeneratedExplanation,
+    ImageAnalysisResponse,
     UrlAnalysisRequest,
 )
 
 router = APIRouter(tags=["analysis"])
+
+
+@router.post(
+    "/analyses/image",
+    response_model=ImageAnalysisResponse,
+    summary="Extract text from one screenshot and analyze it with advisory rules",
+)
+async def create_image_analysis(
+    request: Request,
+    response: Response,
+    language_hint: Literal["en", "si", "ta"],
+) -> ImageAnalysisResponse:
+    response.headers["Cache-Control"] = "no-store"
+    client_host = request.client.host if request.client else "unknown"
+    settings = request.app.state.settings
+    try:
+        allowed, retry_after = await allow_request(
+            settings=settings,
+            local_limiter=request.app.state.ocr_limiter,
+            scope="screenshot",
+            identity=client_host,
+            limit=settings.ocr_requests_per_minute,
+        )
+    except SharedRateLimitUnavailable:
+        raise HTTPException(status_code=503, detail="image_analysis_unavailable") from None
+    if not allowed:
+        response.headers["Retry-After"] = str(retry_after)
+        raise HTTPException(status_code=429, detail="image_analysis_rate_limited")
+
+    content_type = (
+        request.headers.get("content-type", "")
+        .split(";", maxsplit=1)[0]
+        .strip()
+        .casefold()
+    )
+    if content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=415, detail="unsupported_image_type")
+    raw = await request.body()
+    try:
+        return await asyncio.to_thread(
+            analyze_screenshot,
+            raw,
+            content_type,
+            language_hint,
+            settings,
+        )
+    except ScreenshotTooLarge:
+        raise HTTPException(status_code=413, detail="image_too_large") from None
+    except InvalidScreenshot:
+        raise HTTPException(status_code=422, detail="invalid_image") from None
 
 
 @router.post(
@@ -77,7 +135,17 @@ async def _request_explanation(
     if not settings.llm_enabled or not settings.groq_api_key or not result.signals:
         return None
     client_host = request.client.host if request.client else "unknown"
-    if not request.app.state.llm_limiter.allow(client_host):
+    try:
+        allowed, _retry_after = await allow_request(
+            settings=settings,
+            local_limiter=request.app.state.llm_limiter,
+            scope="analysis_llm",
+            identity=client_host,
+            limit=settings.groq_requests_per_minute,
+        )
+    except SharedRateLimitUnavailable:
+        return None
+    if not allowed:
         return None
     return await explain_signals(
         risk=result.risk,

@@ -38,7 +38,10 @@ _PAYMENT_CONTEXT = re.compile(
     re.IGNORECASE,
 )
 _GUARANTEED_INCOME = re.compile(
-    r"\b(?:guaranteed (?:income|profit|return)|daily income|earn\s+(?:rs\.?|lkr)?\s*[\d,]+\s+per day)\b",
+    (
+        r"\b(?:guaranteed (?:income|profit|return)|daily income|"
+        r"earn\s+(?:rs\.?|lkr)?\s*[\d,]+\s+per day)\b"
+    ),
     re.IGNORECASE,
 )
 _URGENCY = re.compile(
@@ -46,12 +49,20 @@ _URGENCY = re.compile(
     re.IGNORECASE,
 )
 _URL = re.compile(r"(?i)(?:https?://|www\.)[^\s<>]+")
-_NEGATION = re.compile(r"\b(?:never|do not|don.t|dont|no one should|without|not required|not needed)\b", re.IGNORECASE)
+_NEGATION = re.compile(
+    r"\b(?:never|do not|don.t|dont|no one should|without|not required|not needed)\b",
+    re.IGNORECASE,
+)
 _CLAUSE_BOUNDARY = re.compile(r"[.!?;\n]")
 _SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "shorturl.at", "is.gd", "cutt.ly"}
 
 _SI_CREDENTIAL_REQUESTS = ("otp එවන්න", "otp ලබා දෙන්න", "pin අංකය එවන්න", "මුරපදය ලබා දෙන්න")
-_TA_CREDENTIAL_REQUESTS = ("otp அனுப்புங்கள்", "otp வழங்கவும்", "pin எண்ணை அனுப்புங்கள்", "கடவுச்சொல்லை வழங்கவும்")
+_TA_CREDENTIAL_REQUESTS = (
+    "otp அனுப்புங்கள்",
+    "otp வழங்கவும்",
+    "pin எண்ணை அனுப்புங்கள்",
+    "கடவுச்சொல்லை வழங்கவும்",
+)
 _SI_PAYMENT = ("ලියාපදිංචි ගාස්තුව", "ගාස්තුව ගෙවන්න", "මුදල් තැන්පත් කරන්න", "පෙර ගෙවීම")
 _TA_PAYMENT = ("பதிவு கட்டணம்", "கட்டணம் செலுத்துங்கள்", "பணத்தை அனுப்புங்கள்", "முன்பணம்")
 _SI_INCOME = ("දිනකට රු.", "දිනපතා ආදායම", "සහතික කළ ලාභය")
@@ -161,7 +172,10 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
 
     return AnalysisResponse(
         risk=risk,
-        signals=[AnalysisSignal(code=code) for code in sorted(signals, key=lambda item: item.value)],
+        signals=[
+            AnalysisSignal(code=code)
+            for code in sorted(signals, key=lambda item: item.value)
+        ],
         safe_next_steps=sorted(next_steps, key=lambda item: item.value),
         limitations=sorted(limitations, key=lambda item: item.value),
         rules_version=RULES_VERSION,
@@ -219,7 +233,10 @@ def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
         next_steps.add(NextStepCode.TREAT_AS_INCONCLUSIVE)
     return AnalysisResponse(
         risk=risk,
-        signals=[AnalysisSignal(code=code) for code in sorted(signals, key=lambda item: item.value)],
+        signals=[
+            AnalysisSignal(code=code)
+            for code in sorted(signals, key=lambda item: item.value)
+        ],
         safe_next_steps=sorted(next_steps, key=lambda item: item.value),
         limitations=sorted({
             LimitationCode.RULES_ARE_NOT_PROOF,
