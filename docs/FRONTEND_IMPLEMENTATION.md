@@ -4,9 +4,9 @@ This is the working checklist for completing the frontend that is still missing 
 
 ## Current frontend baseline
 
-- `/` has the public landing page and a local demo checker result.
+- `/` has the public landing page, FastAPI-backed deterministic message/URL checks, and optional consent-gated LLM explanations.
 - `/sign-in` has email/password sign-in-only UI; account creation is excluded by product direction. Authentication is not connected.
-- The shared header/footer and English/Sinhala/Tamil locale switch are implemented. Assistant, Academy, and ScamRadar route shells identify themselves as in development; they are not integrations.
+- The shared header/footer and English/Sinhala/Tamil locale switch are implemented. Scam Academy has a local catalogue, fictional scenario practice, quiz, and feedback. Assistant and ScamRadar remain status shells.
 - The approved screen designs live in [the ScamShield LK Stitch project](https://stitch.withgoogle.com/projects/5801247247229699441). `scamshield-plan.md` contains copy-ready prompts for every planned screen.
 
 See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implementation status.
@@ -19,7 +19,7 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/detector` | Message, link, and screenshot input; privacy warning, limits, and advisory copy. |
 | `/detector/[analysisId]` | Result, evidence signals, limitations, next steps, and retention state. Do not echo secrets. |
 | `/assistant` | Trilingual safety chat with reviewed citations, feedback, and already-scammed help. |
-| `/academy` | Searchable/filterable catalogue and private progress state. |
+| `/academy` | Searchable/filterable catalogue and page-session-only progress state. |
 | `/academy/[lessonSlug]` | Safe, clearly fictional scenario and interactive warning-sign activity. |
 | `/academy/[lessonSlug]/quiz` | Quiz, answer explanations, completion state, and educational disclaimer. |
 | `/radar` | Approved anonymized alerts, category/district/date filters, and aggregate-count caveat. |
