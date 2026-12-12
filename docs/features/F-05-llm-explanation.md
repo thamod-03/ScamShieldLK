@@ -14,7 +14,7 @@ When explicitly enabled and separately consented to, ScamShield can turn already
 - The disclosure identifies Groq and the United States processing location, explains that Groq may temporarily retain inputs/outputs for up to 30 days for reliability or abuse monitoring unless account-level Zero Data Retention is enabled, and names the exact derived fields sent.
 - Never allow model output to change risk classification, provide URLs/phone numbers, or assert certainty.
 - Validate structured output, bound time/output size, avoid logging prompts/responses, and fall back to deterministic UI copy on failures.
-- Apply a per-IP rate limit before provider calls; replace the process-local prototype limiter with shared storage before multi-worker deployment.
+- Apply a per-IP shared database rate limit before provider calls. Local development uses the in-process fallback only when Supabase storage is not configured; production fails closed if shared limiting is unavailable.
 - No browsing, tools, or server side effects are available to the model.
 
 ## Current slice

@@ -7,9 +7,13 @@ ScamShield LK receives content that may include private communications and finan
 - Never ask for OTPs, passwords, PINs, card security codes, full card numbers, or bank account credentials.
 - Warn users before message, screenshot, URL, or report submission. Encourage cropping/redaction of names, phone numbers, account details, addresses, and unrelated conversation content.
 - Keep raw analysis input ephemeral by default. Persist only the minimum metadata needed for an explicitly requested feature.
+- Academy cross-device sync stores only completed lesson IDs and consent/completion timestamps after an explicit choice; users can withdraw sync and delete saved progress. Quiz answers and scores remain in memory only.
 - Separate consent to retain analysis/report data from consent to contact a user. Both are optional and specific.
 - Define deletion and retention behavior before enabling storage. Provide deletion for user-associated records where applicable.
+- Signed-in users can delete their account from `/account`. FastAPI authenticates the caller and deletes only the matching Supabase Auth subject; account-owned records must use `ON DELETE CASCADE`. Already-issued access JWTs can remain valid until expiry, so future sensitive endpoints need an explicit live-session check or suitably short token lifetime.
+- Minimal moderation and source-review audit records may retain the deleted account's UUID and fixed action metadata to preserve accountability; they do not contain account credentials or private report/source text.
 - Do not put submissions, prompts, screenshots, secrets, or sensitive model output in application logs, analytics, error tracking, or support tooling.
+- Shared API rate-limit buckets store only a scope and an HMAC pseudonym of the client IP or authenticated user ID. The HMAC uses the server-only service-role key; entries expire shortly after their fixed window and a scheduled job removes expired rows. Never add raw IP addresses or request content to the rate-limit table.
 
 ## Trust boundaries
 
@@ -24,6 +28,7 @@ ScamShield LK receives content that may include private communications and finan
 - Keep service-role and model/OCR keys server-only; only publish intentionally public configuration to the browser.
 - Check authentication, role, and record ownership in every route/action. Hiding a button is not authorization.
 - Apply RLS for user-owned data and explicit moderator roles for report evidence, decisions, and audit logs.
+- Assistant source records are managed through a separate database-provisioned reviewer allowlist and audited RPCs. The FastAPI service role cannot directly write source metadata or excerpts.
 - Protect moderation actions from CSRF/replay where relevant; audit reviewer, decision, time, and changes without copying sensitive evidence into the audit record.
 - Use secure cookies and framework-recommended auth/session handling. Never store credentials in localStorage.
 
@@ -34,6 +39,7 @@ ScamShield LK receives content that may include private communications and finan
 - Remove names, direct identifiers, personal phone numbers, bank/account details, exact addresses, and allegations identifying private people.
 - Group and aggregate with clear thresholds to reduce re-identification. Label counts as community reports, not verified victim totals.
 - Maintain report-removal and correction workflows; keep reasons and audit history.
+- ScamRadar private report details are deleted from the active database after 90 days unless they back a moderator-approved published summary. The scheduled cleanup defers deletion only while the linked summary remains published; withdrawal makes expired details eligible for the next cleanup. Database backups may retain prior copies until their separately configured expiry, which is disclosed in the intake consent. The anonymized summary is stored separately and never copies raw report text, contact details, or evidence.
 
 ## User-facing language
 

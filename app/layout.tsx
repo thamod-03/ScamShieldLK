@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import "./globals.css";
 import { LocaleProvider } from "../components/localization/locale-provider";
 import { SiteFooter } from "../components/layout/site-footer";
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   description: "Understand suspicious messages and learn safer digital habits in Sri Lanka.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  await connection();
   return (
     <html lang="en">
       <body>

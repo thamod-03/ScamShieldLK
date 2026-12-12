@@ -1,5 +1,5 @@
-import { FeatureStatusPage } from "../../components/features/feature-status-page";
+import { RadarPage } from "../../components/radar/radar-page";
 
-export default function RadarPage() {
-  return <FeatureStatusPage titleKey="radarUnavailableTitle" />;
+export default function ScamRadarRoute() {
+  return <RadarPage />;
 }

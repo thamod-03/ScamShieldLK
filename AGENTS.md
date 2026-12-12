@@ -50,7 +50,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - `docs/TECH_STACK.md` is the source of truth for the selected Next.js frontend, FastAPI domain API, and Supabase data/auth stack.
 - `docs/FRONTEND_IMPLEMENTATION.md` is the checklist for the remaining user-facing routes and shared UI behavior.
 - Keep Next.js focused on rendering/session integration and FastAPI focused on domain APIs; do not introduce more services without a concrete reason.
-- The FastAPI service has been selected but is not scaffolded yet; update `docs/DEVELOPMENT_STATUS.md` when it is started or integrated.
+- FastAPI is scaffolded under `backend/` and owns domain APIs. Keep `docs/DEVELOPMENT_STATUS.md` current as each endpoint and integration becomes available.
 
 
 - Read `docs/AI_ENGINE_IMPLEMENTATION.md` before changing detector, assistant, OCR, retrieval, or AI-assisted ScamRadar behavior.

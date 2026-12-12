@@ -1,6 +1,6 @@
 ﻿from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +22,97 @@ class Settings(BaseSettings):
         le=60,
         validation_alias="GROQ_REQUESTS_PER_MINUTE",
     )
+    supabase_url: str | None = Field(default=None, validation_alias="SUPABASE_URL")
+    supabase_service_role_key: str | None = Field(
+        default=None,
+        validation_alias="SUPABASE_SERVICE_ROLE_KEY",
+    )
+    supabase_publishable_key: str | None = Field(
+        default=None,
+        validation_alias="SUPABASE_PUBLISHABLE_KEY",
+    )
+    auth_verification_timeout_seconds: float = Field(
+        default=5.0,
+        ge=1.0,
+        le=15.0,
+        validation_alias="AUTH_VERIFICATION_TIMEOUT_SECONDS",
+    )
+    report_requests_per_minute: int = Field(
+        default=3,
+        ge=1,
+        le=30,
+        validation_alias="REPORT_REQUESTS_PER_MINUTE",
+    )
+    radar_intake_enabled: bool = Field(
+        default=False,
+        validation_alias="SCAMSHIELD_RADAR_INTAKE_ENABLED",
+    )
+    retention_job_token: SecretStr | None = Field(
+        default=None,
+        validation_alias="SCAMSHIELD_RETENTION_JOB_TOKEN",
+    )
+    report_storage_timeout_seconds: float = Field(
+        default=5.0,
+        ge=1.0,
+        le=15.0,
+        validation_alias="REPORT_STORAGE_TIMEOUT_SECONDS",
+    )
+    shared_rate_limit_timeout_seconds: float = Field(
+        default=3.0,
+        ge=1.0,
+        le=10.0,
+        validation_alias="SHARED_RATE_LIMIT_TIMEOUT_SECONDS",
+    )
+    academy_progress_timeout_seconds: float = Field(
+        default=5.0,
+        ge=1.0,
+        le=15.0,
+        validation_alias="ACADEMY_PROGRESS_TIMEOUT_SECONDS",
+    )
+    academy_progress_requests_per_minute: int = Field(
+        default=30,
+        ge=1,
+        le=120,
+        validation_alias="ACADEMY_PROGRESS_REQUESTS_PER_MINUTE",
+    )
+    assistant_requests_per_minute: int = Field(
+        default=10,
+        ge=1,
+        le=60,
+        validation_alias="ASSISTANT_REQUESTS_PER_MINUTE",
+    )
+    assistant_search_timeout_seconds: float = Field(
+        default=5.0,
+        ge=1.0,
+        le=15.0,
+        validation_alias="ASSISTANT_SEARCH_TIMEOUT_SECONDS",
+    )
+    assistant_enabled: bool = Field(default=False, validation_alias="SCAMSHIELD_ASSISTANT_ENABLED")
+    ocr_enabled: bool = Field(default=False, validation_alias="SCAMSHIELD_OCR_ENABLED")
+    tesseract_cmd: str | None = Field(default=None, validation_alias="TESSERACT_CMD")
+    ocr_timeout_seconds: float = Field(
+        default=8.0,
+        ge=1.0,
+        le=20.0,
+        validation_alias="OCR_TIMEOUT_SECONDS",
+    )
+    ocr_requests_per_minute: int = Field(
+        default=3,
+        ge=1,
+        le=20,
+        validation_alias="OCR_REQUESTS_PER_MINUTE",
+    )
+    ocr_concurrency: int = Field(default=2, ge=1, le=8, validation_alias="OCR_CONCURRENCY")
+
+    @property
+    def radar_intake_ready(self) -> bool:
+        token = self.retention_job_token.get_secret_value() if self.retention_job_token else ""
+        return bool(
+            self.radar_intake_enabled
+            and self.supabase_url
+            and self.supabase_service_role_key
+            and len(token) >= 32
+        )
 
     model_config = SettingsConfigDict(
         env_prefix="SCAMSHIELD_",

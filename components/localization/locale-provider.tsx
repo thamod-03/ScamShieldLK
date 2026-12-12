@@ -17,12 +17,15 @@ export function LocaleProvider({ children }: Readonly<{ children: React.ReactNod
   const [locale, setLocale] = useState<Locale>("en");
 
   useEffect(() => {
+    let saved: string | null = null;
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "en" || saved === "si" || saved === "ta") setLocale(saved);
+      saved = window.localStorage.getItem(STORAGE_KEY);
     } catch {
       // Language preference is optional when browser storage is unavailable.
     }
+    void Promise.resolve(saved).then((stored) => {
+      if (stored === "en" || stored === "si" || stored === "ta") setLocale(stored);
+    });
   }, []);
 
   useEffect(() => {

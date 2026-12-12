@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { LanguageSwitcher } from "../localization/language-switcher";
 import { useLocale } from "../localization/locale-provider";
+import { AccountControl } from "../auth/account-control";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { t } = useLocale();
   const items = [
     { key: "dashboard" as const, href: "/", isActive: pathname === "/" },
-    { key: "checkMessage" as const, href: pathname === "/" ? "#checker" : "/#checker", isActive: false },
+    { key: "checkMessage" as const, href: "/detector", isActive: pathname.startsWith("/detector") },
     { key: "askAssistant" as const, href: "/assistant", isActive: pathname.startsWith("/assistant") },
     { key: "learn" as const, href: "/academy", isActive: pathname.startsWith("/academy") },
     { key: "scamRadar" as const, href: "/radar", isActive: pathname.startsWith("/radar") },
@@ -35,7 +36,7 @@ export function SiteHeader() {
         </nav>
         <div className="header-actions">
           <LanguageSwitcher />
-          <Link className="button button-outline" href="/sign-in">{t("signIn")}</Link>
+          <AccountControl />
         </div>
       </div>
     </header>

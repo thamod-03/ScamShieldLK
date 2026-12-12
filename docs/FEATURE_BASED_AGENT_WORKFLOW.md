@@ -6,8 +6,8 @@ Build the complete proposal-aligned ScamShield LK product through small, end-to-
 
 ## Current baseline
 
-- The repository has a Next.js UI for public home, message and URL checkers, sign-in, and a session-only Scam Academy journey. Assistant and ScamRadar remain status route shells.
-- FastAPI provides health, deterministic message analysis, structural URL analysis, and an optional Groq explanation path behind explicit consent. Supabase is not connected.
+- The repository has a Next.js UI for public home, message and URL checkers, provisioned-account sign-in, interactive Scam Academy with opt-in progress sync, an Assistant source-review gate, ScamRadar feed/intake screens, and a moderator workspace.
+- FastAPI provides health, Supabase token verification, deterministic message/URL analysis, optional Groq explanation behind explicit consent, Assistant availability, ScamRadar APIs, role-checked moderation, and opt-in Academy progress endpoints. Supabase Auth uses SSR sessions; database-backed features need credentials and ordered migrations.
 - The plan and safety constraints are in `scamshield-plan.md` and `docs/`.
 - The project has a configured GitHub origin and feature branches. Keep changes local until the user asks to push or open a PR.
 
@@ -64,10 +64,12 @@ This ordering reflects dependencies and risk; it does not split the product into
 | F-05 LLM explanation provider | FastAPI provider interface, Groq adapter, configured baseline model candidate, bounded evidence explanation, schema validation and fallback behavior. | F-03 |
 | F-06 Grounded assistant | Reviewed Sri Lankan source catalog, retrieval, citations validated against retrieved sources, abstention and urgent-response guidance. | F-00, F-01, F-05 |
 | F-07 Screenshot/OCR check | Secure upload limits, OCR quality review for three languages, extracted-text analysis and OCR limitations. | F-03; can use F-05 only for explanation |
-| F-08 Scam Academy | Draft searchable catalogue, fictional scenarios, quizzes, feedback, optional private progress and lesson recommendations. Editorial/fluent review and cross-device progress remain follow-ups. | F-01; F-02 for cross-device progress |
+| F-08 Scam Academy | Searchable catalogue, fictional scenarios, quizzes, feedback, explicit-consent private completion sync, deletion, and lesson recommendations. Editorial/fluent review and content expansion remain follow-ups. | F-01; F-02 |
 | F-09 ScamRadar intake and public feed | Anonymous-first intake, consent separation, private report storage, approved alert schema, public filters and count disclaimer. | F-00, F-01, F-02 optional for follow-up |
 | F-10 Moderation and pattern grouping | Role-gated queue, redaction tools, duplicate/category suggestions, decision audit, explicit human publication approval. | F-09 |
 | F-11 Operational readiness | Language review, accessibility review, privacy retention/deletion, rate limits, dependency/security scanning, backup/restore and deployment runbooks. | Cross-cutting across all features |
+
+See [`docs/features/F-11-operational-readiness.md`](features/F-11-operational-readiness.md) for the current delivery/security-check slice and remaining host/deployment requirements.
 
 Move a feature earlier only when its prerequisite exists and doing so does not bypass security or privacy requirements. Feature owners can split large slices into smaller PRs only when each remains reviewable and does not create a misleading incomplete user flow.
 
@@ -77,7 +79,7 @@ Move a feature earlier only when its prerequisite exists and doing so does not b
 
 - Initialize the repository with `main` as the default branch. Add a remote only after the user selects/creates the hosting project; never push to an unconfirmed remote.
 - Protect `main`: no direct pushes, require pull requests and required CI checks; require at least one human review for security, auth, data, and AI policy changes.
-- Commit `package-lock.json` and, when FastAPI is scaffolded, commit its dependency lockfile. Pin runtime versions and avoid floating production dependencies.
+- Commit `package-lock.json` and `backend/uv.lock`. Pin runtime versions and avoid floating production dependencies; CI must install the locked set and fail when the manifest and lockfile disagree.
 - Keep `.env`, API keys, user submissions, screenshots, generated datasets, `.next`, `node_modules`, build artifacts, and local database volumes out of Git. Commit only sanitized `.env.example` files.
 - Enable secret scanning and dependency alerts on the chosen host. Rotate any secret that is ever committed; removing it from a later commit is not sufficient.
 
@@ -96,6 +98,8 @@ Each PR includes: linked feature brief; user-visible change; screenshots for UI 
 ## CI and quality standards
 
 Establish a GitHub Actions (or equivalent host CI) pipeline after the remote is selected. For relevant changes, CI should run formatting/lint, type checks, unit tests, API/schema checks, and integration/e2e checks for the critical user journey. Add dependency and secret scanning. Tests use synthetic fixtures, not real messages or bank data. Require the relevant checks to pass before merge; do not mark a feature complete if its required checks are skipped or failing.
+
+The initial pipeline is in `.github/workflows/ci.yml`; it runs frontend lint/type/build and npm audit checks plus Python lint, pip-audit, compile, and import checks. `.github/workflows/codeql.yml` scans JavaScript/TypeScript and Python on pull requests, main-branch updates, and a weekly schedule. Dependabot is configured in `.github/dependabot.yml`. Unit and integration tests will be added with their feature contracts; configure GitHub branch protection to require CI and CodeQL checks and enable repository secret scanning/dependency alerts before merge protection is relied on.
 
 For deployed environments: separate development, staging, and production credentials/data; use migrations with reviewed RLS; use least-privilege service identities; enable backups and a documented restore path; monitor availability, rate limits, and cost without logging message content.
 
