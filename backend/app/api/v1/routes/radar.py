@@ -1,0 +1,161 @@
+import base64
+import binascii
+from datetime import date
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from pydantic import ValidationError
+
+from app.core.shared_rate_limit import SharedRateLimitUnavailable, allow_request
+from app.features.detector.image_ocr import (
+    InvalidScreenshot,
+    ScreenshotTooLarge,
+    normalize_screenshot_evidence,
+)
+from app.features.radar.store import (
+    ReportStoreFailure,
+    ReportStoreUnavailable,
+    list_public_alerts,
+    submit_report,
+)
+from app.schemas.radar import (
+    AlertFilters,
+    AlertList,
+    PublicAlert,
+    ReportCreate,
+    ReportIntakeAvailability,
+    ReportReceipt,
+    ScamCategory,
+    SriLankaDistrict,
+)
+
+router = APIRouter(tags=["scam-radar"])
+
+
+@router.get(
+    "/radar/availability",
+    response_model=ReportIntakeAvailability,
+    summary="Report whether private ScamRadar intake is enabled",
+)
+async def get_report_intake_availability(
+    request: Request,
+    response: Response,
+) -> ReportIntakeAvailability:
+    response.headers["Cache-Control"] = "no-store"
+    return ReportIntakeAvailability(
+        intake_enabled=request.app.state.settings.radar_intake_ready,
+    )
+
+
+@router.get(
+    "/alerts",
+    response_model=AlertList,
+    summary="List published anonymized ScamRadar alerts",
+)
+async def get_alerts(
+    response: Response,
+    request: Request,
+    category: ScamCategory | None = None,
+    district: SriLankaDistrict | None = None,
+    language: str | None = Query(default=None, pattern="^(en|si|ta)$"),
+    date_from: date | None = None,
+    date_to: date | None = None,
+    limit: int = Query(default=20, ge=1, le=50),
+) -> AlertList:
+    response.headers["Cache-Control"] = "no-store"
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(status_code=422, detail="invalid_date_range")
+    filters = AlertFilters(
+        category=category,
+        district=district,
+        language=language,
+        date_from=date_from,
+        date_to=date_to,
+        limit=limit,
+    )
+    try:
+        rows = await list_public_alerts(filters, request.app.state.settings)
+    except ReportStoreUnavailable as error:
+        raise HTTPException(status_code=503, detail="scamradar_unavailable") from error
+    except ReportStoreFailure as error:
+        raise HTTPException(status_code=503, detail="scamradar_unavailable") from error
+
+    try:
+        alerts = [
+            PublicAlert(
+                id=row["id"],
+                category=row["category"],
+                district=row.get("district"),
+                first_seen=row["first_seen"],
+                last_seen=row["last_seen"],
+                report_count=row["report_count"],
+                summary=row["public_summary"],
+                language=row["language"],
+                last_reviewed_at=row["last_reviewed_at"],
+            )
+            for row in rows
+        ]
+    except (KeyError, ValidationError, TypeError):
+        raise HTTPException(status_code=503, detail="scamradar_unavailable") from None
+    return AlertList(alerts=alerts)
+
+
+@router.post(
+    "/reports",
+    response_model=ReportReceipt,
+    status_code=201,
+    summary="Submit a private community report for moderation",
+)
+async def create_report(
+    report: ReportCreate,
+    request: Request,
+    response: Response,
+) -> ReportReceipt:
+    response.headers["Cache-Control"] = "no-store"
+    if not request.app.state.settings.radar_intake_ready:
+        raise HTTPException(status_code=503, detail="radar_intake_disabled")
+    client_host = request.client.host if request.client else "unknown"
+    try:
+        allowed, retry_after = await allow_request(
+            settings=request.app.state.settings,
+            local_limiter=request.app.state.report_limiter,
+            scope="report",
+            identity=client_host,
+            limit=request.app.state.settings.report_requests_per_minute,
+        )
+    except SharedRateLimitUnavailable:
+        raise HTTPException(status_code=503, detail="report_submission_unavailable") from None
+    if not allowed:
+        response.headers["Retry-After"] = str(retry_after)
+        raise HTTPException(status_code=429, detail="report_rate_limited")
+    try:
+        evidence_png = None
+        if report.evidence_image_base64 and report.evidence_image_mime_type:
+            try:
+                encoded = report.evidence_image_base64
+                if len(encoded) % 4 or len(encoded) > 6_990_508:
+                    raise InvalidScreenshot
+                raw = base64.b64decode(encoded, validate=True)
+                if len(raw) > 5 * 1024 * 1024:
+                    raise ScreenshotTooLarge
+                evidence_png = normalize_screenshot_evidence(raw, report.evidence_image_mime_type)
+                if len(evidence_png) > 5 * 1024 * 1024:
+                    raise ScreenshotTooLarge
+            except (binascii.Error, InvalidScreenshot):
+                raise HTTPException(status_code=422, detail="report_invalid_evidence") from None
+            except ScreenshotTooLarge:
+                raise HTTPException(status_code=413, detail="report_evidence_too_large") from None
+        report_id = await submit_report(
+            report,
+            request.app.state.settings,
+            evidence_png=evidence_png,
+        )
+    except ReportStoreUnavailable as error:
+        raise HTTPException(status_code=503, detail="report_submission_unavailable") from error
+    except ReportStoreFailure as error:
+        raise HTTPException(status_code=503, detail="report_submission_unavailable") from error
+    return ReportReceipt(
+        report_id=report_id,
+        status="submitted",
+        private_data_retention_days=90,
+        evidence_received=evidence_png is not None,
+    )
