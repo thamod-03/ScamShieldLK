@@ -115,12 +115,13 @@ function isPublicAlert(value: unknown): value is PublicAlert {
     localeSet.includes(String(row.language)) && typeof row.last_reviewed_at === "string";
 }
 
-export async function getPublicAlerts(filters: RadarFilters): Promise<PublicAlert[]> {
+/** Published alerts, newest `last_seen` first (API order). `limit` is clamped to the API's 1–50 range. */
+export async function getPublicAlerts(filters: RadarFilters, { limit = 50 }: { limit?: number } = {}): Promise<PublicAlert[]> {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value) params.set(key, value);
   });
-  params.set("limit", "50");
+  params.set("limit", String(Math.min(Math.max(Math.trunc(limit), 1), 50)));
   let response: Response;
   try {
     response = await fetch(`${apiUrl("/api/v1/alerts")}?${params.toString()}`, {
