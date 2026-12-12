@@ -383,6 +383,13 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Feedback states from the screen (signing in, incorrect credentials, success), plus not-configured state.
 - `/account`: restyle with primitives following plan prompt 11 (no Stitch screen); deletion panel with destructive styling and email confirmation.
 
+**Implemented (UI-14):**
+
+- **Sign-in (D1, D2, D10):** `PageHeader` "Sign in" with the optional-account intro; a callout with two rows (Academy progress across devices; never asks for banking credentials, OTPs, PINs or payment details). The screen also claims accounts enable report follow-up, which is left out because follow-up uses the report's own consented email. A single card holds `Field`/`Input` for email and password, a show/hide toggle (`aria-pressed`, `aria-controls`), a full-width Sign in button and a "Continue without signing in" text link. There is no Create account tab or Forgot password link; the password hint explains how to get a reset. Policy links are hidden.
+- **States:** signing in (loading), invalid input, incorrect credentials and service unavailable use `StatusMessage`; not configured disables the form with an info message. The server action now returns the submitted email (never the password) so the field is refilled after a failure. Success still redirects to the dashboard; a visitor who is already signed in sees a success message with Dashboard and Account settings links.
+- **Account:** `components/auth/account-settings.tsx` replaces `account-deletion.tsx`. It has a "Signed in as" card with the data-scope note, and a danger-tone deletion card with a warning callout, audit note, email confirmation field, destructive button and Cancel. A deletion failure keeps the form with an error, a failed status check offers Try again, and success moves focus to the confirmation.
+- **Cleanup:** removed 32 `.signin-*`, `.continue-guest`, `.account-delete-audit-note`, `.visually-hidden` and `.brand-mark` rules and four unused strings (`signInTitle`, `signInSubtitle`, `signInDescription`, `accountSafetyTitle`). `components/features/feature-status-page.tsx` is unused and is left for UI-15.
+
 ### UI-15 Cross-screen QA and cleanup
 
 **Branch:** `chore/ui-qa`

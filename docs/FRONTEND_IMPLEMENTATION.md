@@ -26,7 +26,7 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/radar` | Approved anonymized alerts, category/district/date filters, and aggregate-count caveat. |
 | `/radar/report` | Anonymous-first intake, redaction instructions, private report retention acknowledgement (90 days unless supporting an approved published summary), separate follow-up consent, and confirmation. |
 | `/sign-in` | Email/password sign-in only for provisioned accounts; accounts stay optional for public use. No self-service sign-up or passwordless option. |
-| `/account` | Authenticated account deletion with clear permanent-deletion warning and email confirmation; user-owned Academy progress is removed by Auth deletion cascade. |
+| `/account` | Account settings showing the signed-in email and the only saved account data (Academy progress), plus a separate account deletion panel with clear permanent-deletion warning and email confirmation; user-owned Academy progress is removed by Auth deletion cascade. |
 | `/moderation` | Role-protected review queue; separate private evidence and anonymized public preview. |
 
 Public pages go under `app/(public)/` (site header and footer from its layout); moderator and reviewer tools go under `app/(internal)/` (restricted header, `noindex`). Route groups do not change URLs, and the internal layout is not an access-control boundary.

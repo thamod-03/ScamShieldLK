@@ -5,6 +5,8 @@ import { createClient } from "../../../lib/supabase/server";
 
 export type SignInState = {
   status: "idle" | "invalid" | "unavailable" | "error";
+  /** The submitted email, echoed back so the field is not cleared after a failed attempt. Never the password. */
+  email?: string;
 };
 
 export async function signIn(
@@ -26,16 +28,16 @@ export async function signIn(
     password.length === 0 ||
     password.length > 1024
   ) {
-    return { status: "invalid" };
+    return { status: "invalid", email: email.slice(0, 254) };
   }
 
   try {
     const supabase = await createClient();
-    if (!supabase) return { status: "unavailable" };
+    if (!supabase) return { status: "unavailable", email };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { status: "error" };
+    if (error) return { status: "error", email };
   } catch {
-    return { status: "unavailable" };
+    return { status: "unavailable", email };
   }
 
   redirect("/");
