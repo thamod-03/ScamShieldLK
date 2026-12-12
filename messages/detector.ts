@@ -42,6 +42,10 @@ export type DetectorCopy = {
   advisoryDisclaimer: string;
   signalsTitle: string;
   signals: Record<SignalCode, string>;
+  signalTitles: Record<SignalCode, string>;
+  signalWhy: Record<SignalCode, string>;
+  signalWhatSaid: string;
+  signalWhyRisky: string;
   nextStepsTitle: string;
   nextSteps: Record<NextStepCode, string>;
   limitationsTitle: string;
@@ -103,6 +107,30 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       ip_literal_host: "The message contains a link that uses a numeric IP address.",
       url_embedded_credentials: "The message contains a link with sign-in details embedded in it.",
     },
+    signalTitles: {
+      credential_request: "Request for a code or password",
+      advance_payment_request: "Upfront payment or fee",
+      guaranteed_income: "Unusually high or guaranteed income",
+      urgency_pressure: "Urgency or pressure",
+      shortened_url: "Shortened link",
+      plain_http_url: "Link without HTTPS",
+      punycode_host: "Disguised international domain",
+      ip_literal_host: "Link to a numeric IP address",
+      url_embedded_credentials: "Sign-in details inside the link",
+    },
+    signalWhy: {
+      credential_request: "Banks, employers and delivery companies do not ask you to share OTPs, PINs or passwords. Anyone with these codes can take over your account or approve payments.",
+      advance_payment_request: "Legitimate employers and prize organizers do not ask you to pay before you receive a job, parcel or reward. Fees are often followed by more demands.",
+      guaranteed_income: "Unrealistic pay or guaranteed returns for little effort are common hooks in job and investment scams.",
+      urgency_pressure: "A short deadline is used to rush you before you can stop and check the offer through a separate, official channel.",
+      shortened_url: "A shortened link hides the real website address, so you cannot see where it leads before you open it.",
+      plain_http_url: "Without HTTPS, information you enter on the page can be read or changed in transit. Official banking and payment sites use HTTPS.",
+      punycode_host: "Encoded international characters can make a fake address look like a familiar website.",
+      ip_literal_host: "Official organizations normally use a named website address, not a string of numbers.",
+      url_embedded_credentials: "Embedding sign-in details in a link is unusual and can be used to make an address look trustworthy or to hide where it leads.",
+    },
+    signalWhatSaid: "What the message said",
+    signalWhyRisky: "Why this may be risky",
     nextStepsTitle: "Safer next steps",
     nextSteps: {
       do_not_share_credentials: "Do not share passwords, PINs, OTPs, or banking codes.",
@@ -178,6 +206,30 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       ip_literal_host: "සංඛ්‍යාත්මක IP ලිපිනයක් භාවිත කරන සබැඳියක් පණිවිඩයේ ඇත.",
       url_embedded_credentials: "පුරනය වීමේ තොරතුරු සබැඳිය තුළම ඇතුළත් කර ඇත.",
     },
+    signalTitles: {
+      credential_request: "කේතයක් හෝ මුරපදයක් ඉල්ලීම",
+      advance_payment_request: "කලින් ගෙවීමක් හෝ ගාස්තුවක්",
+      guaranteed_income: "අසාමාන්‍ය ලෙස ඉහළ හෝ සහතික ආදායමක්",
+      urgency_pressure: "හදිසිය හෝ පීඩනය",
+      shortened_url: "කෙටි කළ සබැඳියක්",
+      plain_http_url: "HTTPS නොමැති සබැඳියක්",
+      punycode_host: "වෙස්වළාගත් ජාත්‍යන්තර වසමක්",
+      ip_literal_host: "සංඛ්‍යාත්මක IP ලිපිනයකට සබැඳියක්",
+      url_embedded_credentials: "සබැඳිය තුළ පිවිසුම් විස්තර",
+    },
+    signalWhy: {
+      credential_request: "බැංකු, සේවා යෝජකයින් සහ බෙදාහැරීමේ සමාගම් OTP, PIN හෝ මුරපද බෙදා ගන්නා ලෙස ඉල්ලන්නේ නැත. මෙම කේත ඇති ඕනෑම අයෙකුට ඔබේ ගිණුම පාලනය කිරීමට හෝ ගෙවීම් අනුමත කිරීමට හැකිය.",
+      advance_payment_request: "නීත්‍යනුකූල සේවා යෝජකයින් සහ ත්‍යාග සංවිධායකයින් රැකියාවක්, පාර්සලයක් හෝ ත්‍යාගයක් ලැබීමට පෙර ගෙවීමක් ඉල්ලන්නේ නැත. ගාස්තුවකින් පසු බොහෝ විට තවත් ඉල්ලීම් එයි.",
+      guaranteed_income: "සුළු උත්සාහයකට අසාමාන්‍ය වැටුප් හෝ සහතික ප්‍රතිලාභ රැකියා සහ ආයෝජන වංචාවල පොදු ඇමක් වේ.",
+      urgency_pressure: "නිල, වෙනම මාර්ගයකින් දීමනාව පරීක්ෂා කිරීමට පෙර ඔබව ඉක්මන් කිරීමට කෙටි කාල සීමාවක් භාවිත කෙරේ.",
+      shortened_url: "කෙටි කළ සබැඳියක් සැබෑ වෙබ් ලිපිනය සඟවයි, එබැවින් විවෘත කිරීමට පෙර එය යන්නේ කොතැනටදැයි ඔබට නොපෙනේ.",
+      plain_http_url: "HTTPS නොමැතිව, පිටුවේ ඔබ ඇතුළත් කරන තොරතුරු සම්ප්‍රේෂණයේදී කියවීමට හෝ වෙනස් කිරීමට හැකිය. නිල බැංකු සහ ගෙවීම් අඩවි HTTPS භාවිත කරයි.",
+      punycode_host: "කේතනය කළ ජාත්‍යන්තර අක්ෂර මඟින් ව්‍යාජ ලිපිනයක් හුරුපුරුදු වෙබ් අඩවියක් ලෙස පෙනෙන්නට සැලැස්විය හැකිය.",
+      ip_literal_host: "නිල ආයතන සාමාන්‍යයෙන් අංක පෙළක් නොව නමක් සහිත වෙබ් ලිපිනයක් භාවිත කරයි.",
+      url_embedded_credentials: "සබැඳියක් තුළ පිවිසුම් විස්තර ඇතුළත් කිරීම අසාමාන්‍ය වන අතර ලිපිනයක් විශ්වාසදායක ලෙස පෙන්වීමට හෝ එය යන තැන සැඟවීමට භාවිත කළ හැකිය.",
+    },
+    signalWhatSaid: "පණිවිඩයේ සඳහන් වූ දේ",
+    signalWhyRisky: "මෙය අවදානම් විය හැක්කේ ඇයි",
     nextStepsTitle: "වඩා ආරක්ෂිත ඊළඟ පියවර",
     nextSteps: {
       do_not_share_credentials: "මුරපද, PIN, OTP හෝ බැංකු කේත බෙදා නොගන්න.",
@@ -253,6 +305,30 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       ip_literal_host: "எண் IP முகவரியைப் பயன்படுத்தும் இணைப்பு செய்தியில் உள்ளது.",
       url_embedded_credentials: "உள்நுழைவு விவரங்கள் இணைப்புக்குள் உட்பொதிக்கப்பட்டுள்ளன.",
     },
+    signalTitles: {
+      credential_request: "குறியீடு அல்லது கடவுச்சொல் கோரிக்கை",
+      advance_payment_request: "முன்பணம் அல்லது கட்டணம்",
+      guaranteed_income: "அசாதாரணமாக அதிகமான அல்லது உத்தரவாதமான வருமானம்",
+      urgency_pressure: "அவசரம் அல்லது அழுத்தம்",
+      shortened_url: "சுருக்கப்பட்ட இணைப்பு",
+      plain_http_url: "HTTPS இல்லாத இணைப்பு",
+      punycode_host: "மறைக்கப்பட்ட சர்வதேச டொமைன்",
+      ip_literal_host: "எண் IP முகவரிக்கான இணைப்பு",
+      url_embedded_credentials: "இணைப்பினுள் உள்நுழைவு விவரங்கள்",
+    },
+    signalWhy: {
+      credential_request: "வங்கிகள், முதலாளிகள் மற்றும் விநியோக நிறுவனங்கள் OTP, PIN அல்லது கடவுச்சொற்களைப் பகிருமாறு கேட்பதில்லை. இந்தக் குறியீடுகளை வைத்திருக்கும் எவரும் உங்கள் கணக்கைக் கைப்பற்றலாம் அல்லது பணம் செலுத்துதலை அங்கீகரிக்கலாம்.",
+      advance_payment_request: "முறையான முதலாளிகளும் பரிசு ஏற்பாட்டாளர்களும் வேலை, பொதி அல்லது பரிசைப் பெறுவதற்கு முன் பணம் கேட்பதில்லை. கட்டணத்தைத் தொடர்ந்து அடிக்கடி மேலும் கோரிக்கைகள் வரும்.",
+      guaranteed_income: "சிறிய முயற்சிக்கு நம்பமுடியாத சம்பளம் அல்லது உத்தரவாத வருமானம் வேலை மற்றும் முதலீட்டு மோசடிகளில் பொதுவான தூண்டில் ஆகும்.",
+      urgency_pressure: "தனியான, அதிகாரப்பூர்வ வழியில் சலுகையைச் சரிபார்க்கும் முன் உங்களை அவசரப்படுத்த குறுகிய காலக்கெடு பயன்படுத்தப்படுகிறது.",
+      shortened_url: "சுருக்கப்பட்ட இணைப்பு உண்மையான இணையதள முகவரியை மறைக்கிறது; திறப்பதற்கு முன் அது எங்கு செல்கிறது என்பதை நீங்கள் பார்க்க முடியாது.",
+      plain_http_url: "HTTPS இல்லாமல், பக்கத்தில் நீங்கள் உள்ளிடும் தகவல்களைப் பரிமாற்றத்தின்போது படிக்கவோ மாற்றவோ முடியும். அதிகாரப்பூர்வ வங்கி மற்றும் கட்டணத் தளங்கள் HTTPS பயன்படுத்துகின்றன.",
+      punycode_host: "குறியாக்கப்பட்ட சர்வதேச எழுத்துகள் போலி முகவரியை பழக்கமான இணையதளம் போலத் தோன்றச் செய்யலாம்.",
+      ip_literal_host: "அதிகாரப்பூர்வ நிறுவனங்கள் பொதுவாக எண்களின் வரிசையை அல்ல, பெயருள்ள இணையதள முகவரியைப் பயன்படுத்துகின்றன.",
+      url_embedded_credentials: "இணைப்பினுள் உள்நுழைவு விவரங்களைச் சேர்ப்பது அசாதாரணமானது; ஒரு முகவரியை நம்பகமானதாகக் காட்ட அல்லது அது செல்லும் இடத்தை மறைக்க இது பயன்படுத்தப்படலாம்.",
+    },
+    signalWhatSaid: "செய்தியில் கூறப்பட்டது",
+    signalWhyRisky: "இது ஏன் ஆபத்தாக இருக்கலாம்",
     nextStepsTitle: "பாதுகாப்பான அடுத்த நடவடிக்கைகள்",
     nextSteps: {
       do_not_share_credentials: "கடவுச்சொல், PIN, OTP அல்லது வங்கி குறியீடுகளைப் பகிர வேண்டாம்.",
