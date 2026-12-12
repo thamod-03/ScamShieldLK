@@ -7,7 +7,7 @@ Build the complete proposal-aligned ScamShield LK product through small, end-to-
 ## Current baseline
 
 - The repository has a Next.js UI for public home, message and URL checkers, and sign-in, plus status route shells for assistant, academy, and ScamRadar.
-- FastAPI provides health, deterministic message analysis, and structural URL analysis. Supabase is not connected. There is no working AI provider integration.
+- FastAPI provides health, deterministic message analysis, structural URL analysis, and an optional Groq explanation path behind explicit consent. Supabase is not connected.
 - The plan and safety constraints are in `scamshield-plan.md` and `docs/`.
 - The project has a configured GitHub origin and feature branches. Keep changes local until the user asks to push or open a PR.
 

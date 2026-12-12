@@ -9,6 +9,9 @@ import type { Locale } from "../lib/i18n/catalog";
 export type DetectorCopy = {
   privacyNotice: string;
   urlPrivacyNotice: string;
+  aiConsentLabel: string;
+  aiDisclosure: string;
+  aiExplanationTitle: string;
   loading: string;
   unavailable: string;
   invalidUrl: string;
@@ -21,12 +24,16 @@ export type DetectorCopy = {
   limitationsTitle: string;
   limitations: Record<LimitationCode, string>;
   resultNotStored: string;
+  resultWithAi: string;
 };
 
 export const detectorCopy: Record<Locale, DetectorCopy> = {
   en: {
-    privacyNotice: "Your text is sent to the ScamShield API for rules-only analysis. It is not stored or sent to an AI provider. Never paste OTPs, passwords, or PINs.",
+    privacyNotice: "Your text is sent to ScamShield for rules-only analysis and is not stored. Never paste OTPs, passwords, or PINs.",
     urlPrivacyNotice: "The URL is sent to ScamShield for structural checks only. We do not open it, look it up online, or store it. Do not submit private or authenticated links.",
+    aiConsentLabel: "Also request an optional AI explanation",
+    aiDisclosure: "If selected, only the risk category, detected signal codes, and language are sent to Groq (United States), not your message or URL. Groq may temporarily retain inputs and outputs for up to 30 days for reliability or abuse monitoring unless Zero Data Retention is enabled for this account. This choice applies to this check only. If AI is unavailable, you will still get the rules-only result.",
+    aiExplanationTitle: "Optional AI explanation",
     loading: "Checking with advisory rules…",
     unavailable: "The analysis service is unavailable, so no result was produced. Try again later.",
     invalidUrl: "Enter a valid HTTP or HTTPS web address, such as example.com.",
@@ -64,11 +71,15 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       no_ml_classifier: "No trained classifier or AI model was used.",
       non_english_rules_unreviewed: "Sinhala and Tamil rules are drafts awaiting fluent review.",
     },
-    resultNotStored: "This message was processed for this result and is not stored or sent to an AI provider.",
+    resultNotStored: "Your submitted text or URL was processed for this result and is not stored.",
+    resultWithAi: "Your submitted text or URL was not sent to Groq. The optional explanation uses only the risk category, detected signal codes, and language.",
   },
   si: {
-    privacyNotice: "ඔබේ පෙළ නීතිමය පරීක්ෂාව සඳහා ScamShield API වෙත යවනු ලැබේ. එය සුරැකීමක් හෝ AI සැපයුම්කරුවෙකුට යැවීමක් සිදු නොවේ. OTP, මුරපද හෝ PIN අලවන්න එපා.",
+    privacyNotice: "ඔබේ පෙළ නීතිමය පරීක්ෂාව සඳහා ScamShield වෙත යවනු ලබන අතර සුරැකෙන්නේ නැත. OTP, මුරපද හෝ PIN අලවන්න එපා.",
     urlPrivacyNotice: "URL ව්‍යුහය පමණක් පරීක්ෂා කිරීමට එය ScamShield වෙත යවනු ලැබේ. අපි එය විවෘත කිරීමක්, මාර්ගගතව සෙවීමක් හෝ සුරැකීමක් සිදු නොකරමු. පුද්ගලික හෝ පිවිසුම් අවශ්‍ය සබැඳි යවන්න එපා.",
+    aiConsentLabel: "විකල්ප AI පැහැදිලි කිරීමක්ද ඉල්ලන්න",
+    aiDisclosure: "තෝරාගතහොත්, අවදානම් කාණ්ඩය, හඳුනාගත් සංඥා කේත සහ භාෂාව පමණක් එක්සත් ජනපදයේ Groq වෙත යවනු ලැබේ; ඔබේ පණිවිඩය හෝ URL නොවේ. මෙම ගිණුමට Zero Data Retention සක්‍රිය කර නොමැති නම්, විශ්වසනීයත්වය හෝ අනිසි භාවිත පරීක්ෂාව සඳහා Groq විසින් දත්ත දින 30ක් දක්වා තාවකාලිකව රඳවාගත හැක. මෙම තේරීම මෙම පරීක්ෂාවට පමණි.",
+    aiExplanationTitle: "විකල්ප AI පැහැදිලි කිරීම",
     loading: "උපදෙස්මය නීති මඟින් පරීක්ෂා කරමින්…",
     unavailable: "විශ්ලේෂණ සේවාව සම්බන්ධ කරගත නොහැකි විය. ප්‍රතිඵලයක් ලබා දී නැත. පසුව නැවත උත්සාහ කරන්න.",
     invalidUrl: "example.com වැනි වලංගු HTTP හෝ HTTPS වෙබ් ලිපිනයක් ඇතුළත් කරන්න.",
@@ -105,11 +116,15 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       no_ml_classifier: "පුහුණු වර්ගීකාරකයක් හෝ AI ආකෘතියක් භාවිත කළේ නැත.",
       non_english_rules_unreviewed: "සිංහල සහ දෙමළ නීති භාෂා විශාරද සමාලෝචනය බලාපොරොත්තුවෙන් ඇති කෙටුම්පත් වේ.",
     },
-    resultNotStored: "මෙම ප්‍රතිඵලය සඳහා පණිවිඩය සැකසූ අතර එය සුරැකීමක් හෝ AI සැපයුම්කරුවෙකුට යැවීමක් සිදු නොවේ.",
+    resultNotStored: "ඔබේ පෙළ හෝ URL මෙම ප්‍රතිඵලය සඳහා සැකසූ අතර සුරැකෙන්නේ නැත.",
+    resultWithAi: "ඔබේ පෙළ හෝ URL Groq වෙත යවන්නේ නැත. විකල්ප පැහැදිලි කිරීම සඳහා අවදානම් කාණ්ඩය, හඳුනාගත් සංඥා කේත සහ භාෂාව පමණක් භාවිත කරයි.",
   },
   ta: {
-    privacyNotice: "விதி அடிப்படையிலான ஆய்வுக்காக உங்கள் உரை ScamShield API-க்கு அனுப்பப்படும். அது சேமிக்கப்படாது; AI வழங்குநருக்கும் அனுப்பப்படாது. OTP, கடவுச்சொல் அல்லது PIN-ஐ ஒட்ட வேண்டாம்.",
+    privacyNotice: "விதி அடிப்படையிலான ஆய்வுக்காக உங்கள் உரை ScamShield-க்கு அனுப்பப்படும்; அது சேமிக்கப்படாது. OTP, கடவுச்சொல் அல்லது PIN-ஐ ஒட்ட வேண்டாம்.",
     urlPrivacyNotice: "URL அமைப்பை மட்டும் ஆய்வு செய்ய அது ScamShield-க்கு அனுப்பப்படும். அதைத் திறக்கவோ இணையத்தில் தேடவோ சேமிக்கவோ மாட்டோம். தனிப்பட்ட அல்லது உள்நுழைவு தேவைப்படும் இணைப்புகளைச் சமர்ப்பிக்க வேண்டாம்.",
+    aiConsentLabel: "விருப்ப AI விளக்கத்தையும் கோரவும்",
+    aiDisclosure: "தேர்ந்தெடுத்தால், ஆபத்து வகை, கண்டறியப்பட்ட அறிகுறிக் குறியீடுகள் மற்றும் மொழி மட்டும் அமெரிக்காவில் உள்ள Groq-க்கு அனுப்பப்படும்; உங்கள் செய்தி அல்லது URL அனுப்பப்படாது. இந்தக் கணக்கில் Zero Data Retention இயக்கப்படாவிட்டால், நம்பகத்தன்மை அல்லது தவறான பயன்பாட்டைக் கண்காணிக்க Groq உள்ளீடுகளையும் வெளியீடுகளையும் 30 நாட்கள் வரை தற்காலிகமாக வைத்திருக்கலாம். இந்தத் தேர்வு இந்தச் சரிபார்ப்புக்கு மட்டும்.",
+    aiExplanationTitle: "விருப்ப AI விளக்கம்",
     loading: "ScamShield ஆலோசனை விதிகள் மூலம் சரிபார்க்கிறது…",
     unavailable: "பகுப்பாய்வு சேவையை அணுக முடியவில்லை; முடிவு உருவாக்கப்படவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.",
     invalidUrl: "example.com போன்ற சரியான HTTP அல்லது HTTPS இணைய முகவரியை உள்ளிடவும்.",
@@ -146,6 +161,7 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
       no_ml_classifier: "பயிற்றுவிக்கப்பட்ட வகைப்படுத்தி அல்லது AI மாதிரி பயன்படுத்தப்படவில்லை.",
       non_english_rules_unreviewed: "சிங்களம் மற்றும் தமிழ் விதிகள் மொழி நிபுணர் மதிப்பாய்வுக்காகக் காத்திருக்கும் வரைவு.",
     },
-    resultNotStored: "இந்த முடிவை வழங்க செய்தி செயலாக்கப்பட்டது; அது சேமிக்கப்படவில்லை, AI வழங்குநருக்கும் அனுப்பப்படவில்லை.",
+    resultNotStored: "உங்கள் உரை அல்லது URL இந்த முடிவுக்காகச் செயலாக்கப்பட்டது; அது சேமிக்கப்படவில்லை.",
+    resultWithAi: "உங்கள் உரை அல்லது URL Groq-க்கு அனுப்பப்படாது. விருப்ப விளக்கத்திற்கு ஆபத்து வகை, அறிகுறிக் குறியீடுகள் மற்றும் மொழி மட்டும் பயன்படுத்தப்படும்.",
   },
 };

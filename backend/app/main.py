@@ -7,6 +7,7 @@ from starlette.requests import Request
 from app import __version__
 from app.api.v1.router import router as v1_router
 from app.core.config import Settings
+from app.core.rate_limit import InProcessRateLimiter
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -19,6 +20,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json" if app_settings.environment != "production" else None,
     )
+    application.state.settings = app_settings
+    application.state.llm_limiter = InProcessRateLimiter(app_settings.groq_requests_per_minute)
 
     @application.exception_handler(RequestValidationError)
     async def validation_error_handler(
