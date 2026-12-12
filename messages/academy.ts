@@ -23,35 +23,17 @@ export type QuizQuestion = {
 export type AcademyCopy = {
   title: string;
   intro: string;
-  fictional: string;
-  practice: string;
   search: string;
-  noLessons: string;
   allCategories: string;
   category: string;
-  duration: string;
-  level: string;
   goal: string;
   start: string;
   back: string;
-  spotSigns: string;
-  checkAnswer: string;
   correct: string;
   review: string;
-  safeActions: string;
-  startQuiz: string;
   quizTitle: string;
-  questionOf: string;
   nextQuestion: string;
   finishQuiz: string;
-  chooseAnswer: string;
-  resultTitle: string;
-  score: string;
-  scoreNote: string;
-  retry: string;
-  nextLesson: string;
-  allLessons: string;
-  progress: string;
   progressPrivate: string;
   syncProgress: string;
   syncProgressHelp: string;
@@ -92,35 +74,17 @@ const copy: Record<Locale, AcademyCopy> = {
   en: {
     title: "Scam Academy",
     intro: "Practice spotting common pressure tactics and choosing a safer next step. Every scenario below is fictional.",
-    fictional: "FICTIONAL PRACTICE SCENARIO",
-    practice: "Practice",
     search: "Search lessons",
-    noLessons: "No lessons match those filters.",
     allCategories: "All topics",
     category: "Topic",
-    duration: "min",
-    level: "Level",
     goal: "You will learn",
     start: "Start lesson",
     back: "Back to lessons",
-    spotSigns: "Which warning signs do you notice? Select all that apply.",
-    checkAnswer: "Check my answer",
     correct: "Good work. You spotted the warning signs.",
     review: "Review the signs you missed or selected. A real situation may be more complex.",
-    safeActions: "Safer actions",
-    startQuiz: "Take the 3-question quiz",
     quizTitle: "Quick knowledge check",
-    questionOf: "Question",
     nextQuestion: "Next question",
     finishQuiz: "See my result",
-    chooseAnswer: "Choose one answer before continuing.",
-    resultTitle: "Lesson complete",
-    score: "Your score",
-    scoreNote: "Quiz results are for learning. They cannot guarantee that you will identify every scam.",
-    retry: "Try quiz again",
-    nextLesson: "Next lesson",
-    allLessons: "Explore all lessons",
-    progress: "Lessons completed",
     progressPrivate: "Quiz answers and scores stay in this page session. Lesson completion sync is optional.",
     syncProgress: "Save completed lessons to my account across devices",
     syncProgressHelp: "Check to load and sync saved lesson completions. Only completion is stored, never quiz answers or scores. Uncheck or use Delete saved progress to erase them.",
@@ -260,35 +224,17 @@ const copy: Record<Locale, AcademyCopy> = {
   si: {
     title: "වංචා පිළිබඳ පාසල",
     intro: "පොදු බලපෑම් හඳුනාගෙන ආරක්ෂිත ඊළඟ පියවරක් තෝරාගැනීමට පුහුණු වන්න. සියලු අවස්ථා කල්පිත වේ.",
-    fictional: "කල්පිත පුහුණු අවස්ථාව",
-    practice: "පුහුණුව",
     search: "පාඩම් සොයන්න",
-    noLessons: "ඔබගේ පෙරහන්වලට ගැළපෙන පාඩම් නැත.",
     allCategories: "සියලු මාතෘකා",
     category: "මාතෘකාව",
-    duration: "මිනිත්තු",
-    level: "මට්ටම",
     goal: "ඔබ ඉගෙන ගන්නේ",
     start: "පාඩම අරඹන්න",
     back: "පාඩම් වෙත ආපසු",
-    spotSigns: "ඔබට පෙනෙන අනතුරු ලකුණු මොනවාද? අදාළ සියල්ල තෝරන්න.",
-    checkAnswer: "පිළිතුර පරීක්ෂා කරන්න",
     correct: "හොඳයි. ඔබ අනතුරු ලකුණු හඳුනාගත්තා.",
     review: "ඔබට මඟහැරුණු හෝ තෝරාගත් ලකුණු නැවත බලන්න. සැබෑ අවස්ථාවක් වඩා සංකීර්ණ විය හැක.",
-    safeActions: "ආරක්ෂිත පියවර",
-    startQuiz: "ප්‍රශ්න 3ක ප්‍රශ්නාවලිය කරන්න",
     quizTitle: "කෙටි දැනුම් පරීක්ෂාව",
-    questionOf: "ප්‍රශ්නය",
     nextQuestion: "ඊළඟ ප්‍රශ්නය",
     finishQuiz: "ප්‍රතිඵලය බලන්න",
-    chooseAnswer: "ඉදිරියට යාමට එක් පිළිතුරක් තෝරන්න.",
-    resultTitle: "පාඩම සම්පූර්ණයි",
-    score: "ඔබේ ලකුණු",
-    scoreNote: "ප්‍රශ්නාවලියේ ප්‍රතිඵල ඉගෙනීම සඳහා පමණි. සියලු වංචා හඳුනාගැනීම සහතික නොවේ.",
-    retry: "නැවත උත්සාහ කරන්න",
-    nextLesson: "ඊළඟ පාඩම",
-    allLessons: "සියලු පාඩම් බලන්න",
-    progress: "සම්පූර්ණ කළ පාඩම්",
     progressPrivate: "ප්‍රශ්නවලට දුන් පිළිතුරු සහ ලකුණු මෙම පිටුවේ සැසිය තුළ පමණක් පවතී. පාඩම් සමමුහුර්ත කිරීම විකල්පයකි.",
     syncProgress: "සම්පූර්ණ කළ පාඩම් මගේ ගිණුමේ උපාංග අතර සුරකින්න",
     syncProgressHelp: "සුරැකි පාඩම් ලබාගෙන සමමුහුර්ත කිරීමට මෙය තෝරන්න. සුරකින්නේ සම්පූර්ණ කළ බව පමණි; පිළිතුරු හෝ ලකුණු නොවේ. මකා දැමීමට ලකුණ ඉවත් කරන්න හෝ පහළ ඇති මකාදැමීමේ බොත්තම භාවිත කරන්න.",
@@ -335,35 +281,17 @@ const copy: Record<Locale, AcademyCopy> = {
   ta: {
     title: "மோசடி விழிப்புணர்வு பாடசாலை",
     intro: "பொதுவான அழுத்த உத்திகளை அறிந்து பாதுகாப்பான அடுத்த படியைத் தேர்வு செய்யப் பயிற்சி செய்யுங்கள். எல்லா நிகழ்வுகளும் கற்பனையானவை.",
-    fictional: "கற்பனைப் பயிற்சி நிகழ்வு",
-    practice: "பயிற்சி",
     search: "பாடங்களைத் தேடுங்கள்",
-    noLessons: "இந்தத் தேர்வுகளுக்குப் பொருந்தும் பாடங்கள் இல்லை.",
     allCategories: "அனைத்துத் தலைப்புகள்",
     category: "தலைப்பு",
-    duration: "நிமிடங்கள்",
-    level: "நிலை",
     goal: "நீங்கள் கற்பது",
     start: "பாடத்தைத் தொடங்கு",
     back: "பாடங்களுக்குத் திரும்பு",
-    spotSigns: "எந்த எச்சரிக்கை அறிகுறிகளைக் காண்கிறீர்கள்? பொருந்தும் அனைத்தையும் தேர்ந்தெடுக்கவும்.",
-    checkAnswer: "என் பதிலைச் சரிபார்",
     correct: "நன்று. எச்சரிக்கை அறிகுறிகளை அடையாளம் கண்டீர்கள்.",
     review: "தவறவிட்ட அல்லது தேர்ந்தெடுத்த அறிகுறிகளை மீண்டும் பாருங்கள். உண்மையான சூழல் இன்னும் சிக்கலாக இருக்கலாம்.",
-    safeActions: "பாதுகாப்பான நடவடிக்கைகள்",
-    startQuiz: "3 கேள்வி வினாடி வினாவைத் தொடங்கு",
     quizTitle: "விரைவு அறிவுச் சோதனை",
-    questionOf: "கேள்வி",
     nextQuestion: "அடுத்த கேள்வி",
     finishQuiz: "என் முடிவைப் பார்",
-    chooseAnswer: "தொடர்வதற்கு ஒரு பதிலைத் தேர்ந்தெடுக்கவும்.",
-    resultTitle: "பாடம் முடிந்தது",
-    score: "உங்கள் மதிப்பெண்",
-    scoreNote: "வினாடி வினா முடிவுகள் கற்றலுக்காக மட்டுமே. எல்லா மோசடிகளையும் கண்டறிவதை இது உறுதி செய்யாது.",
-    retry: "மீண்டும் முயற்சி செய்",
-    nextLesson: "அடுத்த பாடம்",
-    allLessons: "அனைத்துப் பாடங்களையும் பார்",
-    progress: "முடித்த பாடங்கள்",
     progressPrivate: "வினா பதில்களும் மதிப்பெண்களும் இந்தப் பக்க அமர்வில் மட்டுமே இருக்கும். பாட ஒத்திசைவு விருப்பமானது.",
     syncProgress: "முடித்த பாடங்களை என் கணக்கில் சாதனங்களுக்கு இடையே சேமிக்கவும்",
     syncProgressHelp: "சேமித்த பாடங்களை ஏற்றி ஒத்திசைக்க இதைத் தேர்ந்தெடுக்கவும். முடித்த தகவல் மட்டும் சேமிக்கப்படும்; பதில்களும் மதிப்பெண்களும் அல்ல. நீக்கத் தேர்வை நீக்கவும் அல்லது கீழே உள்ள நீக்கு பொத்தானைப் பயன்படுத்தவும்.",
