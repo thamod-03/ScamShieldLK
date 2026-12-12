@@ -146,6 +146,10 @@ Build once, styled from tokens, keyboard and screen-reader complete:
 
 **Done when:** each primitive used by at least one screen in later slices; no inline `style` attributes (CSP blocks them).
 
+**Implemented:** `components/ui/` (import from `components/ui`) provides `Button`/`LinkButton`/`buttonClasses`, `Card`/`CardHeader`, `Badge`, `Callout`, `StatusMessage`, `Spinner`, `PageHeader`/`Eyebrow`/`BackLink`, `Tabs`/`TabPanel` (roving tabindex, Arrow/Home/End), `SegmentedControl` (aria-pressed), `ToggleGroup` (native radios in a fieldset; `chip` and `tile` variants), `Field` (render prop wiring label, hint, error, `aria-describedby`, `aria-invalid`), `Input`, `Textarea`, `Select`, `Checkbox`, `CheckboxCard`, `FileDrop`, `ProgressBar` (native `<progress>`), `ScoreRing` (decorative SVG plus real text), `Accordion` (`<details>`), `EmptyState` and `Timeline`. Primitives take every user-facing string as a prop so callers localize them. Only `Tabs` and `FileDrop` are client components. The legacy element resets (`a`, `button`, `body`) moved into `@layer base`, so utilities override them, and `@source not "../docs"` keeps the Stitch exports out of the generated CSS. All colour combinations introduced by the primitives (hover, selected and tinted states, including translucent backgrounds) were checked and pass WCAG AA: 4.98:1 or higher for text, and 4.73:1 for the progress bar fill against its track.
+
+Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `StatusMessage` for responses to actions; `Badge` statuses always include an icon; `size="sm"` buttons and segmented controls are for secondary actions only, because they are below 44px.
+
 ### UI-03 App shell
 
 **Branch:** `feat/ui-shell` · **Reference:** header and footer of every screen
