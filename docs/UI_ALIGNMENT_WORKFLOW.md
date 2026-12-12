@@ -279,6 +279,17 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Feedback: result banner, per-sign explanation cards, Safe Next Steps panel, Next lesson / Skip.
 - **Content work:** add per-sign descriptions, distractor options and hints for all six lessons in en/si/ta (`messages/academy.ts`); si/ta remain draft.
 
+**Implemented (UI-09):**
+
+- **Content:** `messages/academy-practice.ts` (beside `academy.ts`, keyed by `AcademyLessonId` and sign ID) adds a simulated channel, a description per warning sign, one distractor with its explanation, and a hint for all six lessons in en/si/ta, plus the lesson-screen strings. Sinhala and Tamil are draft. Only the phishing lesson shows the "[Link disabled in practice mode]" placeholder, because only its scenario mentions a link.
+- **Lesson screen:** `components/academy/academy-lesson.tsx` has the header card (back link, A−/A/A+ `SegmentedControl`, Skip lesson, duration • level badge, "Lesson X of Y • category", h1 and goal), and a step progress bar. The bar shows lesson steps (spot, review, quiz) for this visit only; nothing is persisted (D4).
+- **Practice card:** a "Practice scenario — not a real offer" callout and a dashed `figure` with "Fictional sender (example only)", the simulated channel and a "Simulated example" badge. The scenario text has no links.
+- **Activity:** `CheckboxCard` options with descriptions; the distractor sits at a stable lesson-specific position. Show/Hide hint (`aria-expanded`). Submit needs at least one choice and moves focus to the feedback heading. Options lock after submit; Try again resets.
+- **Feedback:** a banner (all found, or found X of Y, with a note when a distractor was picked), found/missed cards with explanations, "Not a warning sign on its own" cards for picked distractors, and a Safe next steps panel with a link to the message checker. Actions: Take the quiz (still the way a lesson is completed), Try again, and Next lesson (or Back to Scam Academy on the last lesson). Skip never marks completion.
+- **Text size:** remembered on the device under `scamshield-lesson-text-size` (`lib/academy/text-size.ts`), with an in-memory fallback when storage is blocked. It scales the scenario, options, feedback and steps through `.lesson-text-sm/lg` rules in `globals.css`.
+- **Not found:** an unknown lesson slug shows an `EmptyState` h1 with Back to Scam Academy.
+- **Legacy CSS:** removed 8 lesson rules and trimmed 5 shared selectors; quiz and result keep theirs until UI-10. The old `spotSigns`, `checkAnswer`, `startQuiz` and `correct`/`review` strings in `academy.ts` are still present; `correct` and `review` are reused in the feedback banner, and UI-10 removes what stays unused.
+
 ### UI-10 Quiz completion
 
 **Branch:** `feat/ui-academy-quiz` · **Screen:** `scamshield_lk_quiz_completion` · **Depends on:** UI-09

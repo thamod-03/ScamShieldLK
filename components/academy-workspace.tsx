@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck, Trophy } from "lucide-react";
 import { AcademyCatalogue } from "./academy/academy-catalogue";
+import { AcademyLesson } from "./academy/academy-lesson";
+import { EmptyState, Button } from "./ui";
+import { lessonPractice, lessonScreenCopy } from "../messages/academy-practice";
 import { TranslationNotice } from "./localization/translation-notice";
 import { useLocale } from "./localization/locale-provider";
 import { academyCopy } from "../messages/academy";
@@ -19,8 +22,6 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   const [selectedId, setSelectedId] = useState<string | null>(lessonSlug ?? null);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [selectedSigns, setSelectedSigns] = useState<string[]>([]);
-  const [signsChecked, setSignsChecked] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
   // Completion = markers saved on this device (D3) plus, when sync is on, markers loaded from the account.
@@ -47,9 +48,11 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
       heading?.focus();
       return;
     }
-    const target = screen === "lesson"
-      ? ".academy-lesson-heading h2, .academy-lesson h2"
-        : screen === "quiz"
+    if (screen === "lesson") {
+      (document.getElementById("lesson-title") ?? document.getElementById("lesson-missing-title"))?.focus();
+      return;
+    }
+    const target = screen === "quiz"
           ? ".academy-quiz-heading h2"
           : ".academy-result h2";
     contentRef.current?.querySelector<HTMLElement>(target)?.focus();
@@ -79,6 +82,11 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
 
   const lesson = copy.lessons.find((item) => item.id === selectedId) ?? null;
   const lessonId = lesson?.id ?? null;
+  const lessonIndex = lesson ? copy.lessons.indexOf(lesson) : -1;
+  const nextLesson = lessonIndex >= 0 ? copy.lessons[lessonIndex + 1] ?? null : null;
+  const lessonText = lessonScreenCopy[locale];
+  // Screens already rebuilt on the Stitch design system; quiz and result follow in UI-10.
+  const modern = screen === "catalog" || screen === "lesson";
 
   // Remember the last opened lesson on this device for "Continue learning".
   useEffect(() => {
@@ -117,14 +125,7 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
 
   function openLesson(id: string) {
     setSelectedId(id);
-    setSelectedSigns([]);
-    setSignsChecked(false);
     navigateTo("lesson", id);
-  }
-
-  function toggleSign(id: string) {
-    setSelectedSigns((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
-    setSignsChecked(false);
   }
 
   function beginQuiz() {
@@ -220,11 +221,11 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   const quizScore = copy.quiz.reduce((score, question, index) => score + (quizAnswers[index] === question.answer ? 1 : 0), 0);
 
   return (
-    <main id="main-content" tabIndex={-1} className={screen === "catalog" ? undefined : "academy-page"}>
-      <div className={screen === "catalog" ? "mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14" : "shell academy-shell"} ref={contentRef}>
+    <main id="main-content" tabIndex={-1} className={modern ? undefined : "academy-page"}>
+      <div className={screen === "catalog" ? "mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14" : modern ? "mx-auto w-full max-w-4xl px-4 py-10 md:px-6 md:py-14" : "shell academy-shell"} ref={contentRef}>
         <TranslationNotice />
-        {/* Lesson, quiz and result screens keep the legacy header until UI-09 and UI-10. */}
-        {screen !== "catalog" && (
+        {/* Quiz and result screens keep the legacy header until UI-10. */}
+        {!modern && (
           <header className="academy-header">
             <span className="eyebrow">ScamShield LK · {copy.practice}</span>
             <h1 tabIndex={-1}>{copy.title}</h1>
@@ -232,10 +233,15 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
           </header>
         )}
 
-        {screen !== "catalog" && !lesson && <section className="academy-lesson" role="status">
-          <h2 tabIndex={-1}>{copy.noLessons}</h2>
-          <button className="academy-back" type="button" onClick={() => navigateTo("catalog", null)}>{copy.allLessons}</button>
-        </section>}
+        {screen !== "catalog" && !lesson && (
+          <EmptyState
+            titleAs="h1"
+            title={<span id="lesson-missing-title" tabIndex={-1}>{lessonText.notFoundTitle}</span>}
+            action={<Button onClick={() => navigateTo("catalog", null)}>{lessonText.backToAcademy}</Button>}
+          >
+            <p className="m-0">{lessonText.notFoundBody}</p>
+          </EmptyState>
+        )}
 
         {screen === "catalog" && (
           <AcademyCatalogue
@@ -264,30 +270,19 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
         )}
 
         {screen === "lesson" && lesson && (
-          <section className="academy-lesson">
-            <button className="academy-back" type="button" onClick={() => navigateTo("catalog", null)}><ArrowLeft size={16} /> {copy.back}</button>
-            <div className="academy-lesson-heading"><span className="academy-tag">{lesson.category}</span><h2 tabIndex={-1}>{lesson.title}</h2><p>{copy.goal}: {lesson.goal}</p></div>
-            <div className="academy-scenario"><div className="academy-scenario-label"><ShieldCheck size={16} /> {copy.fictional}</div><p>{lesson.scenario}</p></div>
-            <fieldset className="academy-signs">
-              <legend>{copy.spotSigns}</legend>
-              {lesson.warningSigns.map((sign) => (
-                <label className="academy-option" key={sign.id}>
-                  <input type="checkbox" checked={selectedSigns.includes(sign.id)} onChange={() => toggleSign(sign.id)} />
-                  <span>{sign.label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <button className="button" type="button" onClick={() => setSignsChecked(true)}>{copy.checkAnswer}</button>
-            {signsChecked && (
-              <div className="academy-feedback" role="status" aria-live="polite">
-                <h3>{selectedSigns.length === lesson.warningSigns.length ? copy.correct : copy.review}</h3>
-                <ul>{lesson.warningSigns.map((sign) => <li key={sign.id}>{sign.explanation}</li>)}</ul>
-                <h3>{copy.safeActions}</h3><ul>{lesson.safeActions.map((action) => <li key={action}>{action}</li>)}</ul>
-                <button className="button" type="button" onClick={beginQuiz}>{copy.startQuiz} <ArrowRight size={16} /></button>
-              </div>
-            )}
-            <p className="academy-disclaimer"><ShieldCheck size={16} aria-hidden="true" />{copy.educationalOnly}</p>
-          </section>
+          <AcademyLesson
+            key={lesson.id}
+            copy={copy}
+            text={lessonText}
+            practice={lessonPractice[locale][lesson.id as AcademyLessonId]}
+            lesson={lesson}
+            lessonNumber={lessonIndex + 1}
+            totalLessons={copy.lessons.length}
+            hasNext={Boolean(nextLesson)}
+            onBack={() => navigateTo("catalog", null)}
+            onSkip={() => (nextLesson ? openLesson(nextLesson.id) : navigateTo("catalog", null))}
+            onQuiz={beginQuiz}
+          />
         )}
 
         {screen === "quiz" && lesson && (
