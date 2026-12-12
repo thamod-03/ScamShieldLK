@@ -1,43 +1,172 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, LockKeyhole, SearchCheck, MessageCircle, GraduationCap, Radar, ArrowUpRight, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  GraduationCap,
+  LockKeyhole,
+  MessageCircle,
+  Radar,
+  SearchCheck,
+  Sparkles,
+} from "lucide-react";
+import { useLocale } from "../components/localization/locale-provider";
+import { TranslationNotice } from "../components/localization/translation-notice";
+import type { MessageKey } from "../messages/en";
 
-const examples: Record<string,string> = {
-  message: "Congratulations! You have been selected for a remote job earning Rs. 25,000 per day. Pay a Rs. 1,500 registration fee today to secure your place.",
-  link: "https://example.invalid/claim-prize",
-};
+type CheckMode = "message" | "link" | "screenshot";
 
 export default function HomePage() {
-  const [mode,setMode]=useState("message"); const [input,setInput]=useState(""); const [checked,setChecked]=useState(false);
-  function analyze(){ if(input.trim()){setChecked(true); document.getElementById("analysis-result")?.scrollIntoView({behavior:"smooth",block:"nearest"});} }
-  return <>
-    <header className="header"><div className="shell header-inner">
-      <a className="brand" href="#top"><span className="brand-mark"><ShieldCheck size={23}/></span><span>ScamShield <span style={{color:"#1688a7"}}>LK</span></span></a>
-      <nav className="nav" aria-label="Main navigation"><a className="active" href="#top">Home</a><a href="#checker">Check a message</a><a href="#assistant">Ask assistant</a><a href="#learn">Learn</a><a href="#radar">ScamRadar</a></nav>
-      <div className="header-actions"><button className="language" aria-label="Choose language">English⌄</button><Link className="button button-outline" href="/sign-in">Sign in</Link></div>
-    </div></header>
-    <main id="top">
-      <section className="hero"><div className="shell"><div className="eyebrow">Digital safety for Sri Lanka</div><h1>Stay one step ahead<br/>of scams.</h1><p>Check a suspicious message, learn what to look for, and choose a safer next step. Simple guidance in English, සිංහල and தமிழ்.</p>
-        <div className="checker" id="checker"><div className="tab-list" role="tablist" aria-label="What would you like to check?">{["message","link","screenshot"].map(m=><button key={m} className="tab" role="tab" aria-selected={mode===m} onClick={()=>{setMode(m);setChecked(false);setInput("")}}>{m[0].toUpperCase()+m.slice(1)}</button>)}</div>
-          {mode==="screenshot"?<div style={{padding:"20px 8px",color:"#65778a",fontSize:14}}>Screenshot analysis is being connected. For now, paste the message text from the image in the Message tab.</div>:<textarea className="textarea" aria-label={mode==="link"?"Suspicious link":"Suspicious message"} value={input} onChange={e=>{setInput(e.target.value);setChecked(false)}} placeholder={mode==="link"?"Paste a suspicious link here…":"Paste a suspicious message here…"}/>}
-          <button className="sample" onClick={()=>{setMode("message");setInput(examples.message);setChecked(false)}}>Try an example: fake job offer ↗</button>
-          <div className="checker-bottom"><span className="privacy"><LockKeyhole size={15}/> Never share passwords, PINs or OTPs. This check is advisory.</span><button className="button" onClick={analyze}><SearchCheck size={17}/> Analyze safely</button></div>
-          {checked&&<div className="result" id="analysis-result" role="status"><h3>Demo result: suspicious signs to review</h3><p>This local prototype does not yet run an AI check. The example includes a request for an upfront fee and unusually high earnings. Treat this as a prompt to verify independently, not proof of fraud.</p><ul><li>Do not pay a fee to receive a job offer.</li><li>Do not share banking codes or identity details.</li><li>Verify the employer using contact details you find independently.</li></ul><div className="result-actions"><a className="button button-soft" href="#assistant">Ask the assistant</a><a className="button button-outline" href="#learn">Learn about job scams</a></div></div>}
+  const { t } = useLocale();
+  const [mode, setMode] = useState<CheckMode>("message");
+  const [input, setInput] = useState("");
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    if (checked) document.getElementById("analysis-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [checked]);
+
+  function analyze() {
+    if (input.trim()) {
+      setChecked(true);
+    }
+  }
+
+  return (
+    <main id="main-content">
+      <section className="hero" id="top">
+        <div className="shell">
+          <TranslationNotice />
+          <div className="eyebrow">{t("homeEyebrow")}</div>
+          <h1>{t("homeTitle")}</h1>
+          <p>{t("homeIntro")}</p>
+          <div className="checker" id="checker">
+            <p className="local-demo-note" role="note">{t("localDemoNotice")}</p>
+            <div className="tab-list" role="tablist" aria-label={t("checkerTabs")}>
+              {(["message", "link", "screenshot"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={mode === option}
+                  aria-controls="checker-input"
+                  id={"tab-" + option}
+                  onClick={() => { setMode(option); setChecked(false); setInput(""); }}
+                >
+                  {t(option)}
+                </button>
+              ))}
+            </div>
+            <div id="checker-input" role="tabpanel" aria-labelledby={"tab-" + mode}>
+            {mode === "screenshot" ? (
+              <p className="screenshot-note">{t("screenshotUnavailable")}</p>
+            ) : (
+              <textarea
+                className="textarea"
+                aria-label={t(mode)}
+                value={input}
+                onChange={(event) => { setInput(event.target.value); setChecked(false); }}
+                placeholder={t(mode === "link" ? "linkPlaceholder" : "messagePlaceholder")}
+              />
+            )}
+            <button
+              type="button"
+              className="sample"
+              onClick={() => { setMode("message"); setInput(t("exampleMessage")); setChecked(false); }}
+            >
+              {t("sample")}
+            </button>
+            <div className="checker-bottom">
+              <span className="privacy"><LockKeyhole size={15} aria-hidden="true" />{t("neverShare")}</span>
+              <button className="button" type="button" onClick={analyze} disabled={!input.trim() || mode === "screenshot"}>
+                <SearchCheck size={17} aria-hidden="true" />{t("analyze")}
+              </button>
+            </div>
+            {checked && (
+              <div className="result" id="analysis-result" role="status" aria-live="polite">
+                <h2>{t("demoResultTitle")}</h2>
+                <p>{t("demoResultIntro")}</p>
+                <ul>
+                  <li>{t("nextStepFee")}</li>
+                  <li>{t("nextStepCodes")}</li>
+                  <li>{t("nextStepVerify")}</li>
+                </ul>
+                <div className="result-actions">
+                  <Link className="button button-soft" href="/assistant">{t("askAssistantAction")}</Link>
+                  <Link className="button button-outline" href="/academy">{t("learnScamAction")}</Link>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </div></section>
-      <section className="section"><div className="shell"><div className="section-title"><div><h2>One place to stay safer</h2><p className="section-intro">Clear support for the moments that matter.</p></div></div>
-        <div className="feature-grid"><Feature icon={<SearchCheck size={21}/>} title="Scam Detector" copy="Check a message, link, or offer for common warning signs." href="#checker" action="Check something"/><Feature icon={<MessageCircle size={21}/>} title="AI Assistant" copy="Ask what to do in plain language and get grounded guidance." href="#assistant" action="Ask a question"/><Feature icon={<GraduationCap size={21}/>} title="Scam Academy" copy="Build practical skills with short lessons and safe scenarios." href="#learn" action="Start learning"/><Feature icon={<Radar size={21}/>} title="ScamRadar" copy="See anonymized, reviewed patterns shared by the community." href="#radar" action="Explore trends"/></div>
-      </div></section>
-      <section className="section" style={{paddingTop:4}}><div className="shell lower-grid"><div className="panel" id="radar"><div className="section-title"><div><h2>Recent community alerts</h2><p className="section-intro">Reviewed patterns; personal details are removed.</p></div><a className="feature-link" href="#radar">View ScamRadar →</a></div><Alert title="Upfront fee in a job offer" meta="Colombo · Reported recently" count="18 reports"/><Alert title="Impersonation of a mobile wallet" meta="Gampaha · Reported recently" count="11 reports"/><Alert title="Parcel delivery fee request" meta="Kandy · Reported this week" count="9 reports"/></div>
-        <div className="panel tip"><div className="tip-mark"><Sparkles size={15} style={{verticalAlign:"-3px"}}/> QUICK SAFETY TIP</div><h2 style={{fontSize:21,lineHeight:1.35}}>Never share your OTP — even with someone claiming to be from your bank.</h2><p className="section-intro" style={{lineHeight:1.6}}>If you are unsure, end the call and contact your bank through its official app or card.</p><a className="feature-link" href="#learn" style={{display:"inline-block",marginTop:18}}>More safety tips →</a></div>
-      </div></section>
+      </section>
+
+      <section className="section">
+        <div className="shell">
+          <div className="section-title">
+            <div><h2>{t("featuresTitle")}</h2><p className="section-intro">{t("featuresIntro")}</p></div>
+          </div>
+          <div className="feature-grid">
+            <Feature icon={<SearchCheck size={21} />} title="detectorTitle" copy="detectorCopy" href="#checker" action="detectorAction" />
+            <Feature icon={<MessageCircle size={21} />} title="assistantTitle" copy="assistantCopy" href="/assistant" action="assistantAction" />
+            <Feature icon={<GraduationCap size={21} />} title="academyTitle" copy="academyCopy" href="/academy" action="academyAction" />
+            <Feature icon={<Radar size={21} />} title="radarTitle" copy="radarCopy" href="/radar" action="radarAction" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section lower-section">
+        <div className="shell lower-grid">
+          <div className="panel" id="radar">
+            <div className="section-title">
+              <div><h2>{t("recentAlerts")}</h2><p className="section-intro">{t("recentAlertsIntro")}</p></div>
+              <Link className="feature-link" href="/radar">{t("radarAction")} <ArrowUpRight size={13} aria-hidden="true" /></Link>
+            </div>
+            <Alert title="alertJob" t={t} />
+            <Alert title="alertWallet" t={t} />
+            <Alert title="alertParcel" t={t} />
+          </div>
+          <div className="panel tip">
+            <div className="tip-mark"><Sparkles size={15} aria-hidden="true" /> {t("quickTip")}</div>
+            <h2>{t("tipTitle")}</h2>
+            <p className="section-intro">{t("tipCopy")}</p>
+            <Link className="feature-link more-tips" href="/academy">{t("moreTips")} <ArrowUpRight size={13} aria-hidden="true" /></Link>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer className="footer"><div className="shell footer-inner"><span>© 2026 ScamShield LK · Digital safety for everyone</span><span>Privacy · Accessibility · Contact</span></div></footer>
-    <div id="assistant"/><div id="learn"/>
-  </>;
+  );
 }
 
-function Feature({icon,title,copy,href,action}:{icon:React.ReactNode,title:string,copy:string,href:string,action:string}){return <article className="feature-card"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{copy}</p><a className="feature-link" href={href}>{action} <ArrowUpRight size={13} style={{verticalAlign:"-2px"}}/></a></article>}
-function Alert({title,meta,count}:{title:string,meta:string,count:string}){return <article className="alert-row"><div><span className="badge">Community pattern</span><h3>{title}</h3><p>{meta}</p></div><span className="count">{count}</span></article>}
+function Feature({ icon, title, copy, href, action }: {
+  icon: React.ReactNode;
+  title: MessageKey;
+  copy: MessageKey;
+  href: string;
+  action: MessageKey;
+}) {
+  const { t } = useLocale();
+  return (
+    <article className="feature-card">
+      <div className="feature-icon">{icon}</div>
+      <h3>{t(title)}</h3>
+      <p>{t(copy)}</p>
+      <Link className="feature-link" href={href}>{t(action)} <ArrowUpRight size={13} aria-hidden="true" /></Link>
+    </article>
+  );
+}
+
+function Alert({ title, t }: { title: MessageKey; t: (key: MessageKey) => string }) {
+  return (
+    <article className="alert-row">
+      <div>
+        <span className="badge">{t("examplePattern")}</span>
+        <h3>{t(title)}</h3>
+        <p>{t("alertMeta")}</p>
+      </div>
+      <span className="count">{t("exampleOnly")}</span>
+    </article>
+  );
+}

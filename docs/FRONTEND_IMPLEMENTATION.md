@@ -5,8 +5,8 @@ This is the working checklist for completing the frontend that is still missing 
 ## Current frontend baseline
 
 - `/` has the public landing page and a local demo checker result.
-- `/sign-in` has email/password sign-in and create-account UI. It is not connected to authentication.
-- Home module links, language selector, and some actions are visual placeholders. Do not describe them as working routes or integrations.
+- `/sign-in` has email/password sign-in-only UI; account creation is excluded by product direction. Authentication is not connected.
+- The shared header/footer and English/Sinhala/Tamil locale switch are implemented. Assistant, Academy, and ScamRadar route shells identify themselves as in development; they are not integrations.
 - The approved screen designs live in [the ScamShield LK Stitch project](https://stitch.withgoogle.com/projects/5801247247229699441). `scamshield-plan.md` contains copy-ready prompts for every planned screen.
 
 See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implementation status.
@@ -24,19 +24,19 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/academy/[lessonSlug]/quiz` | Quiz, answer explanations, completion state, and educational disclaimer. |
 | `/radar` | Approved anonymized alerts, category/district/date filters, and aggregate-count caveat. |
 | `/radar/report` | Anonymous-first intake, redaction instructions, separate consent, and confirmation. |
-| `/sign-in` | Email/password sign-in and create account; accounts stay optional for public use. |
+| `/sign-in` | Email/password sign-in only for provisioned accounts; accounts stay optional for public use. No self-service sign-up or passwordless option. |
 | `/moderation` | Role-protected review queue; separate private evidence and anonymized public preview. |
 
 Keep route pages thin. Feature behavior belongs under `features/<module>/`; shared navigation, cards, form controls, badges, alerts, and modal primitives belong under `components/`.
 
 ## Frontend work slices
 
-1. **Shared shell and navigation:** responsive header/footer, active route state, locale switch behavior, public versus moderator navigation, consistent page width and design tokens.
+1. **Shared shell and navigation:** responsive header/footer, route shells, actual locale switching and persistence, consistent page width and design tokens. Implemented for current routes; fluent translation review remains open.
 2. **Detector journey:** dedicated input page, typed request/result contract, accessible validation/loading/error states, advisory result, safe sample input, limitations and next steps.
 3. **Assistant journey:** chat layout, language-aware UI, citations, sensitive-input reminder, empty/loading/error states, and escalation panel.
 4. **Academy journey:** catalogue, lesson scenario, quiz, result/progress. All examples are fictional and visibly marked as practice.
 5. **ScamRadar journey:** public filtered feed, report form, submitted/under-review confirmation, and role-gated moderator queue with publication confirmation.
-6. **Account, localization, and accessibility finish:** sign-in/create-account behavior, forgot-password state, route guards, English/Sinhala/Tamil copy, responsive review, keyboard and screen-reader behavior.
+6. **Account, localization, and accessibility finish:** sign-in behavior for provisioned accounts; no sign-up, route guards, English/Sinhala/Tamil copy, responsive review, keyboard and screen-reader behavior.
 
 These are implementation slices through one integrated product, not phases or scope reductions.
 

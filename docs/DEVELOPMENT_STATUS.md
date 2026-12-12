@@ -1,35 +1,33 @@
-﻿# Development status
+# Development status
 
-This is the source of truth for what the current repository actually does. Update it when features are connected or behavior changes.
+## Implemented frontend
 
-## Implemented UI
-
-- `/`: responsive public landing page with a message/link/screenshot selector, safe example, community-alert mock cards, and four module links.
-- Home analysis action shows an explicitly labeled local demo result. It does not call a classifier, OCR service, LLM, or backend and does not store input.
-- `/sign-in`: UI-only email/password sign-in and create-account tabs; includes optional name, confirmation field, and validation hints. It does not authenticate, transmit, or save credentials.
-- Shared styling is in `app/globals.css`; framework shell/metadata in `app/layout.tsx`.
+- Shared responsive site header and footer; navigation routes to Home, checker, Assistant, Learn, and ScamRadar.
+- English/Sinhala/Tamil switching remembers the locale in local storage. Sinhala and Tamil copy is draft and visibly awaiting fluent review.
+- The home analysis is a local demo, with example-only ScamRadar cards. User input is not transmitted or saved.
+- Sign-in is email/password only. Self-service sign-up and passwordless flows are excluded by the product owner's direction. Authentication is not connected and no values are transmitted or saved.
+- Assistant, Academy, and ScamRadar routes clearly state that the services are not connected yet.
 
 ## Implemented API foundation
 
-- FastAPI app factory and versioned router are scaffolded in `backend/app`.
-- `GET /api/v1/health` reports process liveness only. It does not verify or claim database, AI provider, or other dependency readiness.
-- CORS is restricted to configured origins (development default: `http://localhost:3000`); interactive API documentation is disabled in production configuration.
-- Backend dependencies are directly version-pinned in `backend/pyproject.toml`. A resolved transitive lockfile and CI workflow are still pending because Python/uv are unavailable in the current implementation environment and the Git hosting provider has not been selected.
+- FastAPI app factory and versioned router are scaffolded in backend/app.
+- GET /api/v1/health reports process liveness only.
+- CORS is limited to configured origins; API documentation is disabled in production mode.
+- Direct dependencies are pinned in backend/pyproject.toml. A resolved transitive lockfile and CI workflow remain pending because this environment lacks Python and uv and no Git hosting provider is selected.
 
 ## Not implemented yet
 
-- FastAPI feature routes, API authentication/JWT verification, production frontend-to-API connection, and domain request/response contracts.
-- Supabase project/client/auth, database schema, RLS, storage, or deletion/retention operations.
+- FastAPI feature routes, API auth/JWT verification, frontend-to-API connection, and domain contracts.
+- Supabase project/client/auth, database schema, RLS, storage, retention, or deletion operations.
 - Actual scam detector, URL reputation checks, OCR, trained ML classifier, or external model calls.
-- Grounded AI assistant and reviewed source retrieval.
-- Academy catalogue/content/progress persistence and real quiz behavior.
-- ScamRadar submission, duplicate handling, moderator queue, publication workflow, or real alerts.
-- English/Sinhala/Tamil runtime localization; current language selectors are visual only.
-- Verified authority contact directory, deployment configuration, and operational monitoring.
+- Grounded assistant and reviewed source retrieval.
+- Academy content/progress persistence and actual quiz behavior.
+- ScamRadar intake, moderation, publication, or real alerts.
+- Fluent review/accessibility validation of Sinhala and Tamil, verified official contact directory, deployment, and monitoring.
 
 ## Integration rules
 
-- Never relabel mock content as a real alert, classification, citation, or successful authentication.
-- Before connecting a backend, follow `SECURITY_AND_PRIVACY.md`, `AI_SAFETY.md`, and `DATA_AND_MODERATION.md`.
-- Keep demo input ephemeral. Do not add analytics or logging that captures message bodies or credentials.
-- Update this file as soon as a prototype becomes a real integration; state provider, data retention, and user-facing limits.
+- Keep demo content clearly labeled; never present mocks as real results, alerts, citations, or authentication.
+- Follow SECURITY_AND_PRIVACY.md, AI_SAFETY.md, and DATA_AND_MODERATION.md before backend integration.
+- Never log raw messages, credentials, screenshots, reports, or other sensitive submissions.
+- Update this document when providers, retention, or user-visible behavior changes.
