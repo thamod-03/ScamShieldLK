@@ -241,6 +241,16 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Suggested question chips that fill the composer; composer with Send; persistent "Never paste OTPs…" line. Consent checkbox stays (screen omits it).
 - Unavailable state (current reality): same layout, composer disabled with the reason, recovery panel still visible. Single-turn only (**D9**).
 
+**Implemented (UI-07):**
+
+- **Structure:** `app/(public)/assistant/page.tsx` now only wraps `components/assistant/assistant-workspace.tsx`; page copy lives in `components/assistant/assistant-copy.ts` (en/si/ta, Sinhala and Tamil draft). The availability, consent, abstain, error and aggregate-feedback behaviour is unchanged.
+- **Header and status:** "Civic safety guidance" eyebrow, "Safety Assistant" h1 (the screen's "AI" is dropped because answers are usually off) and the disclaimer intro, then an availability callout (checking, source review pending, provider disabled, ready or unreachable).
+- **Conversation:** single turn (D9). After Send, the question appears as a bubble on this screen only and the composer clears; nothing is stored. The answer card has the assistant name, a "General safety guidance" badge, the answer rendered as text with lines starting "-", "*", "•" or "1." shown as a checklist, "Reviewed: <title>" citation chips (linked only when the API returns an HTTPS URL) and an accordion with the source excerpts, then the existing "Was this helpful?" buttons.
+- **Highlighted key fact:** not built. The API returns plain text with no marked key fact, and picking one on the client would invent emphasis the sources did not give.
+- **Composer:** suggested question chips fill the field, the Groq disclosure and per-question consent checkbox appear only when answers are enabled, and editing the question clears consent. The "Never paste OTPs…" line is always visible. When answers are off, the field and chips are disabled and the field's hint gives the reason.
+- **Recovery panel:** "Already shared details or paid?" with four numbered steps and three generic official-channel entries (bank fraud line, Sri Lanka CERT, Police cyber crime unit) with no numbers or links until FX-06, plus a "Check a message instead" link (it pointed to `/` before; it now opens `/detector`). The old "Planned topics" list is replaced by the suggestions.
+- **Legacy CSS:** removed 43 `.assistant-*` rules; the `.assistant-review-*` rules stay for `/assistant/review` (UI-13 scope).
+
 ### UI-08 Scam Academy catalogue
 
 **Branch:** `feat/ui-academy-catalogue` · **Screen:** `scamshield_lk_scam_academy`
