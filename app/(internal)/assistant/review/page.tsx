@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useState, type ReactNode } from "react";
+import { CircleCheck, Clock3, ExternalLink, Plus, ShieldAlert, Trash2, XCircle } from "lucide-react";
 import {
   decideAssistantSource,
   getAssistantReviewSources,
@@ -12,15 +12,17 @@ import {
 import { createClient } from "../../../../lib/supabase/client";
 import { useLocale } from "../../../../components/localization/locale-provider";
 import { TranslationNotice } from "../../../../components/localization/translation-notice";
+import { Badge, BackLink, Button, Callout, Card, Checkbox, EmptyState, Field, Input, LinkButton, PageHeader, Select, StatusMessage, Textarea, type BadgeTone } from "../../../../components/ui";
 import type { MessageKey } from "../../../../messages/en";
 
 type PageState = "loading" | "signin" | "forbidden" | "unavailable" | "ready";
 type ChunkDraft = { section_title: string; excerpt: string };
 
-const statusKeys: Record<AssistantReviewStatus, MessageKey> = {
-  proposed: "assistantReviewProposed",
-  approved: "assistantReviewApproved",
-  revoked: "assistantReviewRevoked",
+// Each status has its own icon and label, so meaning never depends on colour alone.
+const statusStyle: Record<AssistantReviewStatus, { key: MessageKey; tone: BadgeTone; icon: ReactNode }> = {
+  proposed: { key: "assistantReviewProposed", tone: "neutral", icon: <Clock3 aria-hidden="true" size={14} /> },
+  approved: { key: "assistantReviewApproved", tone: "success", icon: <CircleCheck aria-hidden="true" size={14} /> },
+  revoked: { key: "assistantReviewRevoked", tone: "danger", icon: <XCircle aria-hidden="true" size={14} /> },
 };
 
 export default function AssistantSourceReviewPage() {
@@ -130,6 +132,9 @@ export default function AssistantSourceReviewPage() {
     }
   }
 
+  const updateChunk = (index: number, next: Partial<ChunkDraft>) =>
+    setChunks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...next } : item));
+
   const formatDate = (value: string | null) => value
     ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`))
     : "—";
@@ -138,106 +143,164 @@ export default function AssistantSourceReviewPage() {
     : "—";
 
   return (
-    <main id="main-content" tabIndex={-1} className="assistant-review-page">
-      <div className="shell assistant-review-shell">
+    <main id="main-content" tabIndex={-1}>
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-6 md:py-10">
         <TranslationNotice />
-        <header className="assistant-review-heading">
-          <span className="eyebrow">ScamShield LK · Safety Assistant</span>
-          <h1>{t("assistantReviewTitle")}</h1>
-          <p>{t("assistantReviewIntro")}</p>
-          <Link className="assistant-review-back" href="/assistant">{t("assistantReviewBack")}</Link>
-        </header>
-        {error && <p className="moderation-error" role="alert">{error}</p>}
-        {notice && <p className="moderation-success" role="status">{notice}</p>}
+        <BackLink href="/assistant">{t("assistantReviewBack")}</BackLink>
+        <PageHeader eyebrow="Safety Assistant" title={t("assistantReviewTitle")} intro={t("assistantReviewIntro")} />
 
-        {pageState === "loading" && <section className="assistant-review-state" role="status">{t("moderationLoading")}</section>}
-        {pageState === "signin" && <section className="assistant-review-state" role="alert"><p>{t("assistantReviewSignIn")}</p><Link className="button" href="/sign-in">{t("signIn")}</Link></section>}
-        {pageState === "forbidden" && <section className="assistant-review-state" role="alert">{t("assistantReviewForbidden")}</section>}
-        {pageState === "unavailable" && <section className="assistant-review-state" role="alert"><p>{t("assistantReviewUnavailable")}</p><button className="button button-secondary" type="button" onClick={() => void load(filter)}>{t("assistantReviewRetry")}</button></section>}
+        <div className="mb-4 grid gap-2 empty:hidden" aria-live="polite">
+          {busy && <StatusMessage state="loading">{t("moderationSaving")}</StatusMessage>}
+          {error && <StatusMessage state="error">{error}</StatusMessage>}
+          {notice && <StatusMessage state="success">{notice}</StatusMessage>}
+        </div>
 
-        {pageState === "ready" && <>
-          <p className="assistant-review-safety">{t("assistantReviewSafety")}</p>
+        {pageState === "loading" && <StatusMessage state="loading">{t("moderationLoading")}</StatusMessage>}
+        {pageState === "signin" && <StatusMessage state="error" action={<LinkButton href="/sign-in" size="sm">{t("signIn")}</LinkButton>}>{t("assistantReviewSignIn")}</StatusMessage>}
+        {pageState === "forbidden" && <StatusMessage state="error">{t("assistantReviewForbidden")}</StatusMessage>}
+        {pageState === "unavailable" && <StatusMessage state="error" action={<Button variant="outline" size="sm" onClick={() => void load(filter)}>{t("assistantReviewRetry")}</Button>}>{t("assistantReviewUnavailable")}</StatusMessage>}
 
-          <form className="assistant-review-proposal" onSubmit={(event) => void submitProposal(event)}>
-            <h2>{t("assistantReviewAdd")}</h2>
-            <div className="assistant-review-form-grid">
-              <label className="moderation-label">{t("assistantReviewSourceId")}
-                <input value={proposal.source_id} maxLength={80} pattern="[A-Za-z0-9_-]+" required onChange={(event) => setProposal({ ...proposal, source_id: event.target.value })} />
-              </label>
-              <label className="moderation-label">{t("assistantReviewPublisher")}
-                <input value={proposal.publisher} maxLength={160} required onChange={(event) => setProposal({ ...proposal, publisher: event.target.value })} />
-              </label>
-              <label className="moderation-label">{t("assistantReviewSourceTitle")}
-                <input value={proposal.title} maxLength={200} required onChange={(event) => setProposal({ ...proposal, title: event.target.value })} />
-              </label>
-              <label className="moderation-label">{t("assistantReviewUrl")}
-                <input type="url" pattern="https://.*" value={proposal.canonical_url} maxLength={2048} required onChange={(event) => setProposal({ ...proposal, canonical_url: event.target.value })} />
-              </label>
-              <label className="moderation-label">{t("assistantReviewLanguage")}
-                <select value={proposal.language} onChange={(event) => setProposal({ ...proposal, language: event.target.value as "en" | "si" | "ta" })}>
-                  <option value="en">{t("localeEnglish")}</option><option value="si">{t("localeSinhala")}</option><option value="ta">{t("localeTamil")}</option>
-                </select>
-              </label>
-              <label className="moderation-label">{t("assistantReviewPublicationDate")}
-                <input type="date" value={proposal.publication_date} onChange={(event) => setProposal({ ...proposal, publication_date: event.target.value })} />
-              </label>
-            </div>
-            <h3>{t("assistantReviewChunks")}</h3>
-            {chunks.map((chunk, index) => <div className="assistant-review-chunk" key={index}>
-              <label className="moderation-label">{t("assistantReviewSection")}
-                <input value={chunk.section_title} maxLength={200} required onChange={(event) => setChunks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, section_title: event.target.value } : item))} />
-              </label>
-              <label className="moderation-label">{t("assistantReviewExcerpt")}
-                <textarea className="textarea" rows={4} maxLength={2500} value={chunk.excerpt} required onChange={(event) => setChunks((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, excerpt: event.target.value } : item))} />
-              </label>
-              {chunks.length > 1 && <button className="assistant-review-remove" type="button" onClick={() => setChunks((current) => current.filter((_, itemIndex) => itemIndex !== index))}>{t("assistantReviewRemoveChunk")}</button>}
-            </div>)}
-            <div className="assistant-review-form-actions">
-              <button className="button button-outline" type="button" disabled={chunks.length >= 30} onClick={() => setChunks((current) => [...current, { section_title: "", excerpt: "" }])}>{t("assistantReviewAddChunk")}</button>
-              <button className="button" type="submit" disabled={busy}>{t("assistantReviewPropose")}</button>
-            </div>
-          </form>
+        {pageState === "ready" && (
+          <div className="grid gap-8">
+            <Callout tone="restricted" icon={<ShieldAlert aria-hidden="true" size={18} />}>{t("assistantReviewSafety")}</Callout>
 
-          <section className="assistant-review-catalog" aria-labelledby="assistant-review-queue-title">
-            <div className="assistant-review-section-heading">
-              <div><h2 id="assistant-review-queue-title">{t("assistantReviewQueue")}</h2><p>{t("assistantReviewSafety")}</p></div>
-              <label className="moderation-label">{t("assistantReviewFilter")}
-                <select value={filter} onChange={(event) => { const value = event.target.value as AssistantReviewStatus | "all"; setFilter(value); void load(value); }}>
-                  <option value="proposed">{t("assistantReviewProposed")}</option><option value="approved">{t("assistantReviewApproved")}</option><option value="revoked">{t("assistantReviewRevoked")}</option><option value="all">{t("assistantReviewAll")}</option>
-                </select>
-              </label>
-            </div>
-            {sources.length === 0 && <p className="assistant-review-state">{t("assistantReviewEmpty")}</p>}
-            {sources.map((source) => <article className="assistant-review-record" key={`${source.source_id}-${source.language}`}>
-              <div className="assistant-review-record-heading">
-                <div><span className={`assistant-review-status assistant-review-status-${source.status}`}>{t(statusKeys[source.status])}</span><h3>{source.title}</h3><p>{source.publisher} · {source.language.toUpperCase()} · {source.source_id}</p></div>
-                <a href={source.canonical_url} target="_blank" rel="noreferrer">{t("assistantReviewUrl")}</a>
+            <Card as="form" padding="lg" aria-labelledby="assistant-review-add-title" className="grid gap-5" onSubmit={(event: FormEvent<HTMLFormElement>) => void submitProposal(event)}>
+              <h2 id="assistant-review-add-title" className="m-0 text-headline-sm text-on-surface">{t("assistantReviewAdd")}</h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field id="source-id" label={t("assistantReviewSourceId")} required>
+                  {(props) => <Input {...props} value={proposal.source_id} maxLength={80} pattern="[A-Za-z0-9_-]+" onChange={(event) => setProposal({ ...proposal, source_id: event.target.value })} />}
+                </Field>
+                <Field id="source-publisher" label={t("assistantReviewPublisher")} required>
+                  {(props) => <Input {...props} value={proposal.publisher} maxLength={160} onChange={(event) => setProposal({ ...proposal, publisher: event.target.value })} />}
+                </Field>
+                <Field id="source-title" label={t("assistantReviewSourceTitle")} required>
+                  {(props) => <Input {...props} value={proposal.title} maxLength={200} onChange={(event) => setProposal({ ...proposal, title: event.target.value })} />}
+                </Field>
+                <Field id="source-url" label={t("assistantReviewUrl")} required>
+                  {(props) => <Input {...props} type="url" pattern="https://.*" value={proposal.canonical_url} maxLength={2048} onChange={(event) => setProposal({ ...proposal, canonical_url: event.target.value })} />}
+                </Field>
+                <Field id="source-language" label={t("assistantReviewLanguage")}>
+                  {(props) => (
+                    <Select {...props} value={proposal.language} onChange={(event) => setProposal({ ...proposal, language: event.target.value as "en" | "si" | "ta" })}>
+                      <option value="en">{t("localeEnglish")}</option>
+                      <option value="si">{t("localeSinhala")}</option>
+                      <option value="ta">{t("localeTamil")}</option>
+                    </Select>
+                  )}
+                </Field>
+                <Field id="source-publication-date" label={t("assistantReviewPublicationDate")}>
+                  {(props) => <Input {...props} type="date" value={proposal.publication_date} onChange={(event) => setProposal({ ...proposal, publication_date: event.target.value })} />}
+                </Field>
               </div>
-              <dl className="assistant-review-meta">
-                <div><dt>{t("assistantReviewPublicationDate")}</dt><dd>{formatDate(source.publication_date)}</dd></div>
-                <div><dt>{t("assistantReviewSubmittedBy")}</dt><dd>{source.submitted_by?.slice(0, 8) ?? "—"}</dd></div>
-                <div><dt>{t("assistantReviewReviewedAt")}</dt><dd>{formatTimestamp(source.reviewed_at)}</dd></div>
-                <div><dt>{t("assistantReviewDue")}</dt><dd>{formatDate(source.review_due_on)}</dd></div>
-              </dl>
-              <div className="assistant-review-excerpts">{source.chunks.map((chunk) => <section key={chunk.chunk_index}>
-                <h4>{chunk.section_title}</h4><p>{chunk.excerpt}</p>
-              </section>)}</div>
-              {source.status !== "revoked" && <div className="assistant-review-decisions">
-                {source.status === "proposed" && <label className="moderation-label">{t("assistantReviewDue")}
-                  <input type="date" min={reviewDateBounds.min} max={reviewDateBounds.max} value={reviewDates[source.source_id] ?? ""} onChange={(event) => setReviewDates({ ...reviewDates, [source.source_id]: event.target.value })} />
-                </label>}
-                <label className="moderation-select"><input type="checkbox" checked={confirmedSourceId === source.source_id} onChange={(event) => setConfirmedSourceId(event.target.checked ? source.source_id : "")} />{t("assistantReviewConfirm")}</label>
-                <div className="assistant-review-form-actions">
-                  {source.status === "proposed" && <>
-                    <button className="button" type="button" disabled={busy || confirmedSourceId !== source.source_id || !reviewDates[source.source_id]} onClick={() => void makeDecision(source, "approve")}>{t("assistantReviewApprove")}</button>
-                    <button className="button button-danger" type="button" disabled={busy || confirmedSourceId !== source.source_id} onClick={() => void makeDecision(source, "reject")}>{t("assistantReviewReject")}</button>
-                  </>}
-                  {source.status === "approved" && <button className="button button-danger" type="button" disabled={busy || confirmedSourceId !== source.source_id} onClick={() => void makeDecision(source, "revoke")}>{t("assistantReviewRevoke")}</button>}
-                </div>
-              </div>}
-            </article>)}
-          </section>
-        </>}
+
+              <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
+                <legend className="mb-3 p-0 text-title-lg text-on-surface">{t("assistantReviewChunks")}</legend>
+                {chunks.map((chunk, index) => (
+                  <div key={index} className="grid gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
+                    <Field id={`chunk-${index}-section`} label={`${index + 1}. ${t("assistantReviewSection")}`} required>
+                      {(props) => <Input {...props} value={chunk.section_title} maxLength={200} onChange={(event) => updateChunk(index, { section_title: event.target.value })} />}
+                    </Field>
+                    <Field id={`chunk-${index}-excerpt`} label={t("assistantReviewExcerpt")} required>
+                      {(props) => <Textarea {...props} rows={4} maxLength={2500} value={chunk.excerpt} onChange={(event) => updateChunk(index, { excerpt: event.target.value })} />}
+                    </Field>
+                    {chunks.length > 1 && (
+                      <Button variant="text" size="sm" className="justify-self-start" icon={<Trash2 size={14} aria-hidden="true" />}
+                        onClick={() => setChunks((current) => current.filter((_, itemIndex) => itemIndex !== index))}>
+                        {t("assistantReviewRemoveChunk")}
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </fieldset>
+
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" icon={<Plus size={16} aria-hidden="true" />} disabled={chunks.length >= 30}
+                  onClick={() => setChunks((current) => [...current, { section_title: "", excerpt: "" }])}>
+                  {t("assistantReviewAddChunk")}
+                </Button>
+                <Button type="submit" disabled={busy}>{t("assistantReviewPropose")}</Button>
+              </div>
+            </Card>
+
+            <section aria-labelledby="assistant-review-queue-title" className="grid gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <h2 id="assistant-review-queue-title" className="m-0 text-headline-sm text-on-surface">{t("assistantReviewQueue")}</h2>
+                <Field id="assistant-review-filter" label={t("assistantReviewFilter")} className="min-w-48">
+                  {(props) => (
+                    <Select {...props} value={filter} onChange={(event) => { const value = event.target.value as AssistantReviewStatus | "all"; setFilter(value); void load(value); }}>
+                      <option value="proposed">{t("assistantReviewProposed")}</option>
+                      <option value="approved">{t("assistantReviewApproved")}</option>
+                      <option value="revoked">{t("assistantReviewRevoked")}</option>
+                      <option value="all">{t("assistantReviewAll")}</option>
+                    </Select>
+                  )}
+                </Field>
+              </div>
+
+              {sources.length === 0 ? <EmptyState title={t("assistantReviewEmpty")} /> : (
+                <ul className="m-0 grid list-none gap-4 p-0">
+                  {sources.map((source) => {
+                    const style = statusStyle[source.status];
+                    const confirmId = `confirm-${source.source_id}-${source.language}`;
+                    const confirmed = confirmedSourceId === source.source_id;
+                    return (
+                      <Card as="li" key={`${source.source_id}-${source.language}`} padding="lg" className="grid gap-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="grid min-w-0 gap-1">
+                            <Badge tone={style.tone} size="sm" icon={style.icon} className="justify-self-start">{t(style.key)}</Badge>
+                            <h3 className="m-0 text-title-lg wrap-break-word text-on-surface">{source.title}</h3>
+                            <p className="m-0 text-body-sm break-all text-on-surface-variant">{source.publisher} · {source.language.toUpperCase()} · <span className="font-mono">{source.source_id}</span></p>
+                          </div>
+                          <a href={source.canonical_url} target="_blank" rel="noreferrer"
+                            className="inline-flex min-h-touch items-center gap-1.5 font-label text-label-lg break-all text-primary-container underline underline-offset-4">
+                            {t("assistantReviewUrl")}<ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        </div>
+                        <dl className="m-0 grid grid-cols-2 gap-3 text-body-md md:grid-cols-4">
+                          <div><dt className="font-label text-label-md text-on-surface-variant">{t("assistantReviewPublicationDate")}</dt><dd className="m-0 text-on-surface">{formatDate(source.publication_date)}</dd></div>
+                          <div><dt className="font-label text-label-md text-on-surface-variant">{t("assistantReviewSubmittedBy")}</dt><dd className="m-0 font-mono text-on-surface">{source.submitted_by?.slice(0, 8).toUpperCase() ?? "—"}</dd></div>
+                          <div><dt className="font-label text-label-md text-on-surface-variant">{t("assistantReviewReviewedAt")}</dt><dd className="m-0 text-on-surface">{formatTimestamp(source.reviewed_at)}</dd></div>
+                          <div><dt className="font-label text-label-md text-on-surface-variant">{t("assistantReviewDue")}</dt><dd className="m-0 text-on-surface">{formatDate(source.review_due_on)}</dd></div>
+                        </dl>
+                        <div className="grid gap-3">
+                          {source.chunks.map((chunk) => (
+                            <section key={chunk.chunk_index} className="rounded-r-lg border-l-4 border-primary-fixed-dim bg-surface-container-low p-3">
+                              <h4 className="m-0 mb-1 font-label text-label-lg text-on-surface">{chunk.section_title}</h4>
+                              <p lang={source.language} className="m-0 text-body-md wrap-break-word whitespace-pre-wrap text-on-surface">{chunk.excerpt}</p>
+                            </section>
+                          ))}
+                        </div>
+                        {source.status !== "revoked" && (
+                          <div className="grid gap-3 border-t border-outline-variant pt-4">
+                            {source.status === "proposed" && (
+                              <Field id={`due-${source.source_id}-${source.language}`} label={t("assistantReviewDue")} className="max-w-xs">
+                                {(props) => <Input {...props} type="date" min={reviewDateBounds.min} max={reviewDateBounds.max} value={reviewDates[source.source_id] ?? ""}
+                                  onChange={(event) => setReviewDates({ ...reviewDates, [source.source_id]: event.target.value })} />}
+                              </Field>
+                            )}
+                            <Checkbox id={confirmId} label={t("assistantReviewConfirm")} checked={confirmed}
+                              onChange={(event) => setConfirmedSourceId(event.target.checked ? source.source_id : "")} />
+                            <div className="flex flex-wrap gap-2">
+                              {source.status === "proposed" && (
+                                <>
+                                  <Button disabled={busy || !confirmed || !reviewDates[source.source_id]} onClick={() => void makeDecision(source, "approve")}>{t("assistantReviewApprove")}</Button>
+                                  <Button variant="destructive-outline" disabled={busy || !confirmed} onClick={() => void makeDecision(source, "reject")}>{t("assistantReviewReject")}</Button>
+                                </>
+                              )}
+                              {source.status === "approved" && (
+                                <Button variant="destructive" disabled={busy || !confirmed} onClick={() => void makeDecision(source, "revoke")}>{t("assistantReviewRevoke")}</Button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </Card>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );

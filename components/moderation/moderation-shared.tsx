@@ -26,11 +26,11 @@ export type QueueStatus = typeof queueStatuses[number];
 
 // Each status has its own icon and text, so meaning never depends on colour.
 const statusStyle: Record<QueueStatus, { tone: BadgeTone; icon: ReactNode }> = {
-  submitted: { tone: "neutral", icon: <Clock3 size={14} /> },
-  triage: { tone: "info", icon: <SearchCheck size={14} /> },
-  needs_redaction: { tone: "danger", icon: <EyeOff size={14} /> },
-  duplicate_candidate: { tone: "accent", icon: <Copy size={14} /> },
-  approved_for_publication: { tone: "success", icon: <CircleCheck size={14} /> },
+  submitted: { tone: "neutral", icon: <Clock3 aria-hidden="true" size={14} /> },
+  triage: { tone: "info", icon: <SearchCheck aria-hidden="true" size={14} /> },
+  needs_redaction: { tone: "danger", icon: <EyeOff aria-hidden="true" size={14} /> },
+  duplicate_candidate: { tone: "accent", icon: <Copy aria-hidden="true" size={14} /> },
+  approved_for_publication: { tone: "success", icon: <CircleCheck aria-hidden="true" size={14} /> },
 };
 
 export function StatusBadge({ status, label }: { status: string; label: string }) {

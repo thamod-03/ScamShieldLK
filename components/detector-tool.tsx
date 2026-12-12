@@ -59,7 +59,7 @@ export function DetectorTool() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10 md:px-6 md:py-14">
       <TranslationNotice />
-      <PageHeader eyebrow={copy.eyebrow} eyebrowIcon={<ShieldCheck size={16} />} title={copy.title} intro={copy.intro} />
+      <PageHeader eyebrow={copy.eyebrow} eyebrowIcon={<ShieldCheck aria-hidden="true" size={16} />} title={copy.title} intro={copy.intro} />
       <Callout tone="privacy" title={copy.privacyTitle} className="mb-6">{copy.privacyBody}</Callout>
       <DetectorChecker variant="page" />
 
@@ -68,7 +68,7 @@ export function DetectorTool() {
         <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
           <li>
             <Card className="flex h-full gap-4">
-              <span className="mt-0.5 shrink-0 text-primary-container" aria-hidden="true"><Bot size={24} /></span>
+              <span className="mt-0.5 shrink-0 text-primary-container" aria-hidden="true"><Bot aria-hidden="true" size={24} /></span>
               <div className="min-w-0">
                 <h3 className="m-0 text-title-lg text-on-surface">{copy.assistantTitle}</h3>
                 <p className="mt-1 mb-3 text-body-md text-on-surface-variant">{copy.assistantBody}</p>
@@ -83,7 +83,7 @@ export function DetectorTool() {
           </li>
           <li>
             <Card className="flex h-full gap-4">
-              <span className="mt-0.5 shrink-0 text-primary-container" aria-hidden="true"><Landmark size={24} /></span>
+              <span className="mt-0.5 shrink-0 text-primary-container" aria-hidden="true"><Landmark aria-hidden="true" size={24} /></span>
               <div className="min-w-0">
                 <h3 className="m-0 text-title-lg text-on-surface">{copy.officialTitle}</h3>
                 <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{copy.officialBody}</p>

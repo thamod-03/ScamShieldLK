@@ -106,7 +106,7 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Badge tone="neutral" size="sm" icon={<Clock3 size={14} />}>{fill(copy.durationLevel, { duration: lesson.duration, level: lesson.level })}</Badge>
+          <Badge tone="neutral" size="sm" icon={<Clock3 aria-hidden="true" size={14} />}>{fill(copy.durationLevel, { duration: lesson.duration, level: lesson.level })}</Badge>
           <span className="font-label text-label-md text-on-surface-variant">{fill(text.lessonOf, { current: lessonNumber, total: totalLessons, category: lesson.category })}</span>
         </div>
         <h1 id="lesson-title" tabIndex={-1} className="mt-3 mb-0 text-headline-lg text-on-surface">{lesson.title}</h1>
@@ -122,11 +122,11 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
 
       <section aria-labelledby="lesson-practice-heading">
         <h2 id="lesson-practice-heading" className="sr-only">{text.practicePill}</h2>
-        <Callout tone="success" icon={<ShieldCheck size={20} />} title={text.practicePill}>{text.practiceNote}</Callout>
+        <Callout tone="success" icon={<ShieldCheck aria-hidden="true" size={20} />} title={text.practicePill}>{text.practiceNote}</Callout>
         <figure className="m-0 mt-4 rounded-xl border-2 border-dashed border-outline bg-surface-container-low p-5 md:p-6">
           <figcaption className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <span className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-full bg-surface-container-high text-on-surface" aria-hidden="true"><UserRound size={20} /></span>
+              <span className="grid size-10 place-items-center rounded-full bg-surface-container-high text-on-surface" aria-hidden="true"><UserRound aria-hidden="true" size={20} /></span>
               <span>
                 <span className="block font-label text-label-lg text-on-surface">{text.fictionalSender}</span>
                 <span className="block text-body-md text-on-surface-variant">{practice.channel}</span>
@@ -163,7 +163,7 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
         {!submitted && (
           <>
             {showHint && (
-              <Callout tone="info" icon={<Lightbulb size={20} />} className="mt-4">
+              <Callout tone="info" icon={<Lightbulb aria-hidden="true" size={20} />} className="mt-4">
                 <p id="lesson-hint" className="lesson-scale-secondary m-0">{practice.hint}</p>
               </Callout>
             )}
@@ -241,7 +241,7 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
               ))}
               <li className="lesson-scale flex items-start gap-3 text-body-lg text-on-surface">
                 <SearchCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-tertiary" />
-                <Link href="/detector" className="text-primary-container underline underline-offset-4">{text.checkRealMessage}</Link>
+                <Link href="/detector" className="inline-flex min-h-touch items-center text-primary-container underline underline-offset-4">{text.checkRealMessage}</Link>
               </li>
             </ul>
           </Card>

@@ -8,7 +8,7 @@ export function NotFoundContent() {
   const { t } = useLocale();
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-      <EmptyState icon={<SearchX size={22} />} title={t("notFoundTitle")} titleAs="h1" action={<LinkButton href="/">{t("backHome")}</LinkButton>}>
+      <EmptyState icon={<SearchX aria-hidden="true" size={22} />} title={t("notFoundTitle")} titleAs="h1" action={<LinkButton href="/">{t("backHome")}</LinkButton>}>
         {t("notFoundBody")}
       </EmptyState>
     </main>

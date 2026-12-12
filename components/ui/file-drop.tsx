@@ -61,7 +61,7 @@ export function FileDrop({ id, accept, chooseLabel, dropLabel, hint, selectedNam
           error && "border-error",
         )}
       >
-        <span className="grid size-10 place-items-center rounded-full bg-surface-container-lowest text-primary-container" aria-hidden="true"><FileUp size={20} /></span>
+        <span className="grid size-10 place-items-center rounded-full bg-surface-container-lowest text-primary-container" aria-hidden="true"><FileUp aria-hidden="true" size={20} /></span>
         <span className="text-body-md text-on-surface">
           <span className="font-semibold text-primary-container">{chooseLabel}</span>{dropLabel && <> {dropLabel}</>}
         </span>

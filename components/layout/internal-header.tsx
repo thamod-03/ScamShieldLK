@@ -21,7 +21,7 @@ export function InternalHeader() {
       <SkipLink />
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 md:px-6">
         <Brand />
-        <Badge tone="danger" size="sm" icon={<LockKeyhole size={13} />}>{t("restrictedWorkspace")}</Badge>
+        <Badge tone="danger" size="sm" icon={<LockKeyhole aria-hidden="true" size={13} />}>{t("restrictedWorkspace")}</Badge>
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <Link href="/" className="inline-flex min-h-touch items-center gap-1.5 font-label text-label-lg text-primary-container hover:underline underline-offset-4">
             <ArrowLeft size={16} aria-hidden="true" />{t("backToPublicSite")}

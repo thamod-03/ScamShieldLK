@@ -55,7 +55,7 @@ export function CommunityAlerts() {
         {state === "loading" && <StatusMessage state="loading">{t("radarLoading")}</StatusMessage>}
         {state === "unavailable" && <StatusMessage state="info">{t("homeAlertsUnavailable")}</StatusMessage>}
         {state === "ready" && alerts.length === 0 && (
-          <EmptyState icon={<Radar size={22} />} title={t("homeAlertsEmpty")}>{t("radarCountDisclaimer")}</EmptyState>
+          <EmptyState icon={<Radar aria-hidden="true" size={22} />} title={t("homeAlertsEmpty")}>{t("radarCountDisclaimer")}</EmptyState>
         )}
         {state === "ready" && alerts.length > 0 && (
           <>

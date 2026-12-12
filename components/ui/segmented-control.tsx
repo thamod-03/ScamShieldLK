@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             onClick={() => onChange(option.value)}
             className={cn(
               "rounded-md font-label transition-colors",
-              size === "sm" ? "min-h-9 min-w-9 px-2.5 text-label-md" : "min-h-touch min-w-touch px-3 text-label-lg",
+              size === "sm" ? "min-h-touch min-w-touch px-2.5 text-label-md" : "min-h-touch min-w-touch px-3 text-label-lg",
               pressed ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-on-surface",
             )}
           >

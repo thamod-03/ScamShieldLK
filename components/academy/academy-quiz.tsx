@@ -147,7 +147,7 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
         <button type="button" onClick={onBack} className="inline-flex min-h-touch items-center gap-2 font-label text-label-lg text-primary-container underline-offset-4 hover:underline">
           <ArrowLeft size={16} aria-hidden="true" />{copy.back}
         </button>
-        <Badge tone="success" icon={<CircleCheck size={16} />}>{text.completeBadge}</Badge>
+        <Badge tone="success" icon={<CircleCheck aria-hidden="true" size={16} />}>{text.completeBadge}</Badge>
       </div>
 
       <Card as="section" aria-labelledby="quiz-result-title" padding="lg" className="shadow-sm">
@@ -158,7 +158,7 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
           <ScoreRing value={score} max={total} percentLabel={percent} summary={fill(text.percentSummary, { score, total })} />
           <div className="grid gap-4">
             <div className="flex items-start gap-3 rounded-xl bg-secondary-container/60 p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container" aria-hidden="true"><Award size={22} /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container" aria-hidden="true"><Award aria-hidden="true" size={22} /></span>
               <div>
                 <p className="m-0 font-label text-label-md text-on-secondary-fixed-variant">{text.badgeLabel}</p>
                 <p className="m-0 text-title-lg text-on-surface">{fill(text.badgeName, { category: lesson.category })}</p>
@@ -218,7 +218,7 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
               ))}
             </ul>
             <p className="mt-3 mb-0 text-body-md text-on-surface-variant">{text.missedReassure}</p>
-            <Callout tone="info" icon={<Lightbulb size={18} />} className="mt-3">{text.tip}</Callout>
+            <Callout tone="info" icon={<Lightbulb aria-hidden="true" size={18} />} className="mt-3">{text.tip}</Callout>
           </Card>
         )}
       </div>
@@ -231,7 +231,7 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
             <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{nextLesson.goal}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge size="sm">{fill(copy.durationLevel, { duration: nextLesson.duration, level: nextLesson.level })}</Badge>
-              <Badge tone="success" size="sm" icon={<ShieldCheck size={14} />}>{copy.safeSimulation}</Badge>
+              <Badge tone="success" size="sm" icon={<ShieldCheck aria-hidden="true" size={14} />}>{copy.safeSimulation}</Badge>
             </div>
           </>
         ) : (

@@ -140,16 +140,16 @@ export function ReportForm() {
   }
 
   const channels = [
-    { icon: <Landmark size={20} />, name: t("reportChannelBank"), hint: t("reportChannelBankHint") },
-    { icon: <ShieldCheck size={20} />, name: t("reportChannelCert"), hint: t("reportChannelCertHint") },
-    { icon: <Siren size={20} />, name: t("reportChannelPolice"), hint: t("reportChannelPoliceHint") },
+    { icon: <Landmark aria-hidden="true" size={20} />, name: t("reportChannelBank"), hint: t("reportChannelBankHint") },
+    { icon: <ShieldCheck aria-hidden="true" size={20} />, name: t("reportChannelCert"), hint: t("reportChannelCertHint") },
+    { icon: <Siren aria-hidden="true" size={20} />, name: t("reportChannelPolice"), hint: t("reportChannelPoliceHint") },
   ];
 
   let body: React.ReactNode;
   if (submitted) {
     body = (
       <Card as="section" aria-labelledby="report-success-title" padding="lg" className="shadow-sm">
-        <span className="grid size-14 place-items-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant" aria-hidden="true"><BadgeCheck size={28} /></span>
+        <span className="grid size-14 place-items-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant" aria-hidden="true"><BadgeCheck aria-hidden="true" size={28} /></span>
         <h1 id="report-success-title" tabIndex={-1} className="mt-4 mb-0 text-headline-lg text-on-surface">{t("reportSuccessTitle")}</h1>
         <p className="mt-2 mb-0 text-body-lg text-on-surface-variant">{t("reportSuccessCopy")}</p>
         <Callout tone="info" className="mt-5">{t("reportAfterSubmit")}</Callout>
@@ -176,7 +176,7 @@ export function ReportForm() {
     const disabled = intakeStatus === "disabled";
     body = (
       <>
-        <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole size={16} />} title={t("reportPageTitle")} />
+        <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole aria-hidden="true" size={16} />} title={t("reportPageTitle")} />
         {checking ? (
           <StatusMessage state="loading">{t("reportIntakeChecking")}</StatusMessage>
         ) : disabled ? (
@@ -193,7 +193,7 @@ export function ReportForm() {
   } else {
     body = (
       <>
-        <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole size={16} />} title={t("reportPageTitle")} intro={t("reportPageIntro")} />
+        <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole aria-hidden="true" size={16} />} title={t("reportPageTitle")} intro={t("reportPageIntro")} />
         <Callout tone="danger">{t("reportNeverShare")}</Callout>
 
         <Card as="form" padding="lg" className="mt-6 grid gap-6 shadow-sm" onSubmit={(event: FormEvent<HTMLFormElement>) => void submit(event)} aria-labelledby="report-form-label">
@@ -263,7 +263,7 @@ export function ReportForm() {
           </div>
 
           <div className="grid gap-4 border-t border-outline-variant pt-5">
-            <Badge tone="success" icon={<BadgeCheck size={16} />} className="justify-self-start">{t("reportAnonymous")}</Badge>
+            <Badge tone="success" icon={<BadgeCheck aria-hidden="true" size={16} />} className="justify-self-start">{t("reportAnonymous")}</Badge>
             <Checkbox
               id="report-follow-up"
               name="follow_up_consent"

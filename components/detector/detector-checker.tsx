@@ -126,9 +126,9 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   }
 
   const tabIcons: Record<CheckMode, React.ReactNode> = {
-    message: <MessageSquareText size={18} />,
-    link: <Link2 size={18} />,
-    screenshot: <ImageIcon size={18} />,
+    message: <MessageSquareText aria-hidden="true" size={18} />,
+    link: <Link2 aria-hidden="true" size={18} />,
+    screenshot: <ImageIcon aria-hidden="true" size={18} />,
   };
   const privacyNotice = mode === "link" ? copy.urlPrivacyNotice : mode === "screenshot" ? copy.imagePrivacyNotice : copy.privacyNotice;
   const isPage = variant === "page";
@@ -264,8 +264,8 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   if (!isPage) return checker;
 
   const helpers: Array<{ target: CheckMode; icon: React.ReactNode; title: string; body: string; action: string }> = [
-    { target: "link", icon: <Link2 size={20} />, title: copy.helperLinkTitle, body: copy.helperLinkBody, action: copy.helperLinkAction },
-    { target: "screenshot", icon: <ImageIcon size={20} />, title: copy.helperScreenshotTitle, body: copy.helperScreenshotBody, action: copy.helperScreenshotAction },
+    { target: "link", icon: <Link2 aria-hidden="true" size={20} />, title: copy.helperLinkTitle, body: copy.helperLinkBody, action: copy.helperLinkAction },
+    { target: "screenshot", icon: <ImageIcon aria-hidden="true" size={20} />, title: copy.helperScreenshotTitle, body: copy.helperScreenshotBody, action: copy.helperScreenshotAction },
   ];
 
   return (

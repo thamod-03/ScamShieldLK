@@ -123,7 +123,7 @@ export function RadarPage() {
         <TranslationNotice />
         <PageHeader
           eyebrow={t("radarEyebrow")}
-          eyebrowIcon={<Radar size={16} />}
+          eyebrowIcon={<Radar aria-hidden="true" size={16} />}
           title={t("radarPageTitle")}
           intro={t("radarPageIntro")}
           actions={<LinkButton href="/radar/report" icon={<Flag size={18} aria-hidden="true" />}>{t("radarReportAction")}</LinkButton>}
@@ -199,7 +199,7 @@ export function RadarPage() {
             )}
             {!loading && !failed && alerts.length === 0 && (
               <EmptyState
-                icon={<SearchX size={24} />}
+                icon={<SearchX aria-hidden="true" size={24} />}
                 title={t("radarEmpty")}
                 action={<Button variant="outline" onClick={clearFilters}>{t("radarClearFilters")}</Button>}
               >
@@ -214,9 +214,9 @@ export function RadarPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge tone="info" size="sm"><span id={`alert-${alert.id}-category`}>{t(categoryKeys[alert.category])}</span></Badge>
-                          <Badge tone="success" size="sm" icon={<ShieldCheck size={14} />}>{t("radarReviewed")}</Badge>
+                          <Badge tone="success" size="sm" icon={<ShieldCheck aria-hidden="true" size={14} />}>{t("radarReviewed")}</Badge>
                         </div>
-                        <Badge tone="neutral" size="sm" icon={<Users size={14} />}>{fill(t("radarSimilarReports"), { count: alert.report_count })}</Badge>
+                        <Badge tone="neutral" size="sm" icon={<Users aria-hidden="true" size={14} />}>{fill(t("radarSimilarReports"), { count: alert.report_count })}</Badge>
                       </div>
                       <p className="m-0 text-body-lg text-on-surface" lang={alert.language}>{alert.summary}</p>
                       <div className="flex flex-wrap gap-x-5 gap-y-1 text-body-md text-on-surface-variant">

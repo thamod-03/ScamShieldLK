@@ -25,12 +25,12 @@ import { Badge, Button, Callout, Card, Checkbox, EmptyState, LinkButton, PageHea
 const LESSON_LANGUAGES: Locale[] = ["en", "si", "ta"];
 
 const categoryIcons: Record<string, ReactNode> = {
-  "bank-impersonation": <Landmark size={22} />,
-  "fake-jobs": <BriefcaseBusiness size={22} />,
-  investment: <TrendingUp size={22} />,
-  "delivery-messages": <Truck size={22} />,
-  prize: <Trophy size={22} />,
-  phishing: <Link2Off size={22} />,
+  "bank-impersonation": <Landmark aria-hidden="true" size={22} />,
+  "fake-jobs": <BriefcaseBusiness aria-hidden="true" size={22} />,
+  investment: <TrendingUp aria-hidden="true" size={22} />,
+  "delivery-messages": <Truck aria-hidden="true" size={22} />,
+  prize: <Trophy aria-hidden="true" size={22} />,
+  phishing: <Link2Off aria-hidden="true" size={22} />,
 };
 
 type LessonStatus = "completed" | "in_progress" | "not_started";
@@ -78,15 +78,15 @@ export function AcademyCatalogue({ copy, locale, completed, lastLessonId, search
   const meta = (lesson: Lesson) => fill(copy.durationLevel, { duration: lesson.duration, level: lesson.level });
 
   const statusBadge = (status: LessonStatus) => status === "completed"
-    ? <Badge tone="success" size="sm" icon={<CircleCheck size={14} />}>{copy.completedStatus}</Badge>
+    ? <Badge tone="success" size="sm" icon={<CircleCheck aria-hidden="true" size={14} />}>{copy.completedStatus}</Badge>
     : status === "in_progress"
-      ? <Badge tone="info" size="sm" icon={<CirclePlay size={14} />}>{copy.inProgress}</Badge>
-      : <Badge tone="neutral" size="sm" icon={<CircleDashed size={14} />}>{copy.notStarted}</Badge>;
+      ? <Badge tone="info" size="sm" icon={<CirclePlay aria-hidden="true" size={14} />}>{copy.inProgress}</Badge>
+      : <Badge tone="neutral" size="sm" icon={<CircleDashed aria-hidden="true" size={14} />}>{copy.notStarted}</Badge>;
   const actionLabel = (status: LessonStatus) => status === "completed" ? copy.reviewLesson : status === "in_progress" ? copy.resume : copy.start;
 
   return (
     <>
-      <PageHeader id="academy-title" eyebrow={copy.catalogueEyebrow} eyebrowIcon={<GraduationCap size={16} />} title={copy.catalogueTitle} intro={copy.catalogueIntro} />
+      <PageHeader id="academy-title" eyebrow={copy.catalogueEyebrow} eyebrowIcon={<GraduationCap aria-hidden="true" size={16} />} title={copy.catalogueTitle} intro={copy.catalogueIntro} />
 
       <Callout tone="privacy" title={copy.privacyTitle}>
         <p className="m-0">{copy.privacyBody}</p>
@@ -124,7 +124,7 @@ export function AcademyCatalogue({ copy, locale, completed, lastLessonId, search
         <section aria-labelledby="academy-continue-heading" className="mt-8">
           <Card tone="info" padding="lg" className="flex flex-col gap-4 md:flex-row md:items-center">
             <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-primary-container text-on-primary" aria-hidden="true">
-              {categoryIcons[continueLesson.categoryId] ?? <BookOpen size={22} />}
+              {categoryIcons[continueLesson.categoryId] ?? <BookOpen aria-hidden="true" size={22} />}
             </span>
             <div className="min-w-0 flex-1">
               <h2 id="academy-continue-heading" className="m-0 flex items-center gap-2 font-label text-label-lg text-primary">
@@ -172,7 +172,7 @@ export function AcademyCatalogue({ copy, locale, completed, lastLessonId, search
         {lessons.length === 0 ? (
           <EmptyState
             className="mt-6"
-            icon={<Search size={24} />}
+            icon={<Search aria-hidden="true" size={24} />}
             title={copy.noLessonsTitle}
             action={<Button variant="outline" onClick={() => { onSearch(""); onCategory("all"); }}>{copy.clearFilters}</Button>}
           >
@@ -187,9 +187,9 @@ export function AcademyCatalogue({ copy, locale, completed, lastLessonId, search
                   <Card as="article" aria-labelledby={`lesson-${lesson.id}-title`} className="flex h-full flex-col gap-3">
                     <div className="flex items-start justify-between gap-3">
                       <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-container text-primary-container" aria-hidden="true">
-                        {categoryIcons[lesson.categoryId] ?? <BookOpen size={22} />}
+                        {categoryIcons[lesson.categoryId] ?? <BookOpen aria-hidden="true" size={22} />}
                       </span>
-                      <Badge tone="success" size="sm" icon={<ShieldCheck size={14} />}>{copy.safeSimulation}</Badge>
+                      <Badge tone="success" size="sm" icon={<ShieldCheck aria-hidden="true" size={14} />}>{copy.safeSimulation}</Badge>
                     </div>
                     <p className="m-0 font-label text-label-md text-on-surface-variant">{lesson.category}</p>
                     <h3 id={`lesson-${lesson.id}-title`} className="m-0 text-title-lg text-on-surface">{lesson.title}</h3>

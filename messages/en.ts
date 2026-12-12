@@ -153,7 +153,6 @@ export const en = {
   accountIntro: "Manage the account you use to save Scam Academy progress.",
   accountSignedInLabel: "Signed in as",
   accountLoadUnavailable: "We couldn't check your sign-in status. Check your connection and try again.",
-  featureUnavailable: "This ScamShield LK feature is being built. The page is available, but the service is not connected yet.",
   backHome: "Back to home",
   assistantUnavailableTitle: "Safety Assistant",
   academyUnavailableTitle: "Scam Academy",
