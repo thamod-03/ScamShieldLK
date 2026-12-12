@@ -14,6 +14,16 @@ export type DetectorCopy = {
   imageSelect: string;
   imageSelected: string;
   imageRemove: string;
+  modeHeadingMessage: string;
+  modeHeadingLink: string;
+  modeHeadingScreenshot: string;
+  advisoryNote: string;
+  helperLinkTitle: string;
+  helperLinkBody: string;
+  helperLinkAction: string;
+  helperScreenshotTitle: string;
+  helperScreenshotBody: string;
+  helperScreenshotAction: string;
   imageTooLarge: string;
   imageInvalid: string;
   imageRateLimited: string;
@@ -50,6 +60,16 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
     imageSelect: "Choose screenshot",
     imageSelected: "Screenshot selected. It will be sent only after you choose Analyze safely.",
     imageRemove: "Remove selected screenshot",
+    modeHeadingMessage: "Paste the SMS, WhatsApp or email text you received.",
+    modeHeadingLink: "Paste the full link you want to check. Do not open it first.",
+    modeHeadingScreenshot: "Upload a screenshot of the message or offer.",
+    advisoryNote: "Results are advisory and help you spot warning signs. They are not a guarantee.",
+    helperLinkTitle: "Checking a link?",
+    helperLinkBody: "Paste the full website link to check its structure. Do not click it first.",
+    helperLinkAction: "Switch to Link",
+    helperScreenshotTitle: "Have a screenshot?",
+    helperScreenshotBody: "Upload one image of the message or offer. Blur or crop out personal details first.",
+    helperScreenshotAction: "Switch to Screenshot",
     imageTooLarge: "This image is larger than 5 MiB. Choose a smaller image.",
     imageInvalid: "This image could not be read. Choose a valid, single-page JPEG, PNG, or WebP image.",
     imageRateLimited: "Too many image checks were requested. Wait a minute and try again.",
@@ -115,6 +135,16 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
     imageSelect: "තිර රුව තෝරන්න",
     imageSelected: "තිර රුව තෝරා ඇත. ආරක්ෂිතව විශ්ලේෂණය කරන්න තෝරාගත් පසුව පමණක් එය යවනු ලැබේ.",
     imageRemove: "තෝරාගත් තිර රුව ඉවත් කරන්න",
+    modeHeadingMessage: "ඔබට ලැබුණු SMS, WhatsApp හෝ ඊමේල් පණිවිඩය මෙහි අලවන්න.",
+    modeHeadingLink: "පරීක්ෂා කිරීමට අවශ්‍ය සම්පූර්ණ සබැඳිය අලවන්න. පළමුව එය විවෘත නොකරන්න.",
+    modeHeadingScreenshot: "පණිවිඩයේ හෝ දීමනාවේ තිර රුවක් උඩුගත කරන්න.",
+    advisoryNote: "ප්‍රතිඵල උපදෙස් පමණි; අනතුරු ඇඟවීමේ ලකුණු හඳුනා ගැනීමට උපකාරී වේ. ඒවා සහතිකයක් නොවේ.",
+    helperLinkTitle: "සබැඳියක් පරීක්ෂා කරනවාද?",
+    helperLinkBody: "සම්පූර්ණ වෙබ් සබැඳිය අලවා එහි ව්‍යුහය පරීක්ෂා කරන්න. පළමුව එය ක්ලික් නොකරන්න.",
+    helperLinkAction: "සබැඳි වෙත මාරු වන්න",
+    helperScreenshotTitle: "තිර රුවක් තිබේද?",
+    helperScreenshotBody: "පණිවිඩයේ හෝ දීමනාවේ එක් රූපයක් උඩුගත කරන්න. පළමුව පුද්ගලික විස්තර අඳුරු කරන්න හෝ කපා ඉවත් කරන්න.",
+    helperScreenshotAction: "තිර රුව වෙත මාරු වන්න",
     imageTooLarge: "මෙම රූපය 5 MiB සීමාවට වඩා විශාලයි. කුඩා රූපයක් තෝරන්න.",
     imageInvalid: "මෙම රූපය කියවිය නොහැක. වලංගු තනි JPEG, PNG හෝ WebP රූපයක් තෝරන්න.",
     imageRateLimited: "රූප පරීක්ෂා බොහොමයක් ඉල්ලා ඇත. මිනිත්තුවක් රැඳී නැවත උත්සාහ කරන්න.",
@@ -180,6 +210,16 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
     imageSelect: "திரைப்பிடிப்பைத் தேர்ந்தெடுக்கவும்",
     imageSelected: "திரைப்பிடிப்பு தேர்ந்தெடுக்கப்பட்டது. பாதுகாப்பாகப் பகுப்பாய்வு என்பதைத் தேர்ந்தெடுத்த பிறகே அது அனுப்பப்படும்.",
     imageRemove: "தேர்ந்தெடுத்த திரைப்பிடிப்பை அகற்று",
+    modeHeadingMessage: "நீங்கள் பெற்ற SMS, WhatsApp அல்லது மின்னஞ்சல் உரையை இங்கே ஒட்டவும்.",
+    modeHeadingLink: "சரிபார்க்க வேண்டிய முழு இணைப்பை ஒட்டவும். முதலில் அதைத் திறக்க வேண்டாம்.",
+    modeHeadingScreenshot: "செய்தி அல்லது சலுகையின் திரைப்பிடிப்பைப் பதிவேற்றவும்.",
+    advisoryNote: "முடிவுகள் ஆலோசனை மட்டுமே; எச்சரிக்கை அறிகுறிகளைக் கண்டறிய உதவும். அவை உத்தரவாதம் அல்ல.",
+    helperLinkTitle: "இணைப்பைச் சரிபார்க்கிறீர்களா?",
+    helperLinkBody: "முழு இணையதள இணைப்பை ஒட்டி அதன் அமைப்பைச் சரிபார்க்கவும். முதலில் அதைக் கிளிக் செய்ய வேண்டாம்.",
+    helperLinkAction: "இணைப்புக்கு மாறவும்",
+    helperScreenshotTitle: "திரைப்பிடிப்பு உள்ளதா?",
+    helperScreenshotBody: "செய்தி அல்லது சலுகையின் ஒரு படத்தைப் பதிவேற்றவும். முதலில் தனிப்பட்ட விவரங்களை மங்கலாக்கவும் அல்லது வெட்டி அகற்றவும்.",
+    helperScreenshotAction: "திரைப்பிடிப்புக்கு மாறவும்",
     imageTooLarge: "இந்தப் படம் 5 MiB வரம்பை விடப் பெரியது. சிறிய படத்தைத் தேர்ந்தெடுக்கவும்.",
     imageInvalid: "இந்தப் படத்தைப் படிக்க முடியவில்லை. சரியான ஒற்றை JPEG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும்.",
     imageRateLimited: "பல படச் சரிபார்ப்புகள் கோரப்பட்டுள்ளன. ஒரு நிமிடம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
