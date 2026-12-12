@@ -41,6 +41,7 @@ ScamShield LK receives content that may include private communications and finan
 - A moderator must approve an anonymized summary before publication.
 - Remove names, direct identifiers, personal phone numbers, bank/account details, exact addresses, and allegations identifying private people.
 - Group and aggregate with clear thresholds to reduce re-identification. Label counts as community reports, not verified victim totals.
+- The `/radar` "Reported patterns by district" panel is computed in the browser from already-published alerts only. A district is listed only when the patterns shown add up to at least 3 community reports (`DISTRICT_MIN_REPORTS` in `components/radar/radar-page.tsx`), and no location finer than the district is ever shown. This is an interim display rule; replace it with the documented aggregation policy once one is agreed.
 - Maintain report-removal and correction workflows; keep reasons and audit history.
 - ScamRadar private report details are deleted from the active database after 90 days unless they back a moderator-approved published summary. The scheduled cleanup defers deletion only while the linked summary remains published; withdrawal makes expired details eligible for the next cleanup. Database backups may retain prior copies until their separately configured expiry, which is disclosed in the intake consent. The anonymized summary is stored separately and never copies raw report text, contact details, or evidence.
 
