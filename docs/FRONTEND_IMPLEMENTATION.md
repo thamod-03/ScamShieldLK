@@ -47,6 +47,8 @@ These are implementation slices through one integrated product, not phases or sc
 ## Shared UI requirements
 
 - Use the Stitch Civic Trust design tokens defined in the `@theme` block of `app/globals.css` (colour roles such as `primary`, `primary-container`, `surface-container-low`, `on-surface-variant`; the `display`/`headline`/`title`/`body`/`label` type scale; `font-headline` Manrope, `font-body` Inter, `font-label` Public Sans, each with Noto Sans Sinhala/Tamil fallbacks). Follow the contrast rules in [`UI_ALIGNMENT_WORKFLOW.md`](UI_ALIGNMENT_WORKFLOW.md#ui-01-token-contrast-wcag-22). Fonts are self-hosted with `next/font`; never load fonts, icons or Tailwind from a CDN.
+- Build screens from `components/ui/` primitives and Tailwind token utilities. Do not add new global class rules to `app/globals.css`: unlayered rules there override utilities. The only exception is the documented lesson text-size rules. `cn()` only joins classes and does not merge conflicts, so don't pass a class that contradicts a primitive's default (e.g. `mb-0` against a built-in `mb-6`); wrap or restructure instead.
+- Decorative Lucide icons need `aria-hidden="true"` (lucide-react does not add it). `Button`, `LinkButton`, `Badge`, `Callout`, `Tabs`, `ToggleGroup` and `EmptyState` wrap their `icon` props in `aria-hidden` already.
 - Use semantic HTML, visible focus, labels tied to form controls, keyboard operability, useful error messages, and status announcements.
 - The shared skip link targets the route's `<main id="main-content">`; each main landmark has `tabIndex={-1}` so activating the link moves keyboard focus to the page content.
 - Target WCAG 2.2 AA contrast and 44px touch targets for primary controls. Never communicate risk using color alone.

@@ -71,22 +71,22 @@ const resultCopy = {
 // Colour is never the only cue: every risk level also has its own icon and text.
 // Tile pairs reuse the Badge tones, which pass AA for the icon (see UI-01 token contrast).
 const riskStyle: Record<AnalysisRisk, { tile: string; icon: ReactNode }> = {
-  high_risk: { tile: "bg-error-container text-on-error-container", icon: <ShieldAlert size={22} /> },
-  suspicious: { tile: "bg-secondary-container text-on-secondary-container", icon: <TriangleAlert size={22} /> },
-  low_risk: { tile: "bg-surface-container-high text-on-surface", icon: <Info size={22} /> },
-  inconclusive: { tile: "bg-surface-container-high text-on-surface", icon: <CircleHelp size={22} /> },
+  high_risk: { tile: "bg-error-container text-on-error-container", icon: <ShieldAlert aria-hidden="true" size={22} /> },
+  suspicious: { tile: "bg-secondary-container text-on-secondary-container", icon: <TriangleAlert aria-hidden="true" size={22} /> },
+  low_risk: { tile: "bg-surface-container-high text-on-surface", icon: <Info aria-hidden="true" size={22} /> },
+  inconclusive: { tile: "bg-surface-container-high text-on-surface", icon: <CircleHelp aria-hidden="true" size={22} /> },
 };
 
 const signalIcons: Record<SignalCode, ReactNode> = {
-  credential_request: <KeyRound size={20} />,
-  advance_payment_request: <BadgeDollarSign size={20} />,
-  guaranteed_income: <TrendingUp size={20} />,
-  urgency_pressure: <AlarmClock size={20} />,
-  shortened_url: <Link2 size={20} />,
-  plain_http_url: <LockKeyhole size={20} />,
-  punycode_host: <Link2 size={20} />,
-  ip_literal_host: <Link2 size={20} />,
-  url_embedded_credentials: <KeyRound size={20} />,
+  credential_request: <KeyRound aria-hidden="true" size={20} />,
+  advance_payment_request: <BadgeDollarSign aria-hidden="true" size={20} />,
+  guaranteed_income: <TrendingUp aria-hidden="true" size={20} />,
+  urgency_pressure: <AlarmClock aria-hidden="true" size={20} />,
+  shortened_url: <Link2 aria-hidden="true" size={20} />,
+  plain_http_url: <LockKeyhole aria-hidden="true" size={20} />,
+  punycode_host: <Link2 aria-hidden="true" size={20} />,
+  ip_literal_host: <Link2 aria-hidden="true" size={20} />,
+  url_embedded_credentials: <KeyRound aria-hidden="true" size={20} />,
 };
 
 // Most specific lesson first: a fee plus high pay is a fake job, not an investment scheme.
@@ -136,7 +136,7 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
     body = (
       <EmptyState
         titleAs="h1"
-        icon={<SearchCheck size={24} />}
+        icon={<SearchCheck aria-hidden="true" size={24} />}
         title={text.missingTitle}
         action={<LinkButton href="/detector" icon={<RotateCcw size={18} aria-hidden="true" />}>{text.checkAnother}</LinkButton>}
       >
@@ -168,7 +168,7 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
           </h1>
           <p className="mt-2 mb-0 text-body-lg text-on-surface-variant">{copy.advisoryDisclaimer}</p>
           <div className="mt-5 flex flex-wrap items-start gap-3 border-t border-outline-variant pt-4">
-            <Badge tone="success" size="sm" icon={<ShieldCheck size={14} />}>{text.retentionPill}</Badge>
+            <Badge tone="success" size="sm" icon={<ShieldCheck aria-hidden="true" size={14} />}>{text.retentionPill}</Badge>
             <p className="m-0 min-w-0 flex-1 basis-64 text-body-md text-on-surface-variant">{retentionDetail}</p>
           </div>
         </Card>
@@ -181,7 +181,7 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
             {signalCodes.length > 0 && <Badge tone="neutral" size="sm">{text.patternCount(signalCodes.length)}</Badge>}
           </div>
           {signalCodes.length === 0 ? (
-            <EmptyState icon={<CircleHelp size={24} />} title={text.noSignalsTitle}><p className="m-0">{text.noSignals}</p></EmptyState>
+            <EmptyState icon={<CircleHelp aria-hidden="true" size={24} />} title={text.noSignalsTitle}><p className="m-0">{text.noSignals}</p></EmptyState>
           ) : (
             <ul className="m-0 grid list-none gap-4 p-0">
               {signalCodes.map((code) => (
@@ -221,7 +221,7 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
           </Card>
         </section>
 
-        <Accordion summary={text.whyTitle} icon={<Info size={18} />} className="mt-8">
+        <Accordion summary={text.whyTitle} icon={<Info aria-hidden="true" size={18} />} className="mt-8">
           <p className="m-0">{text.whyIntro}</p>
           {analysis.explanation && (
             <section aria-labelledby="result-ai-heading" className="mt-4">

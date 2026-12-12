@@ -14,10 +14,10 @@ import type { MessageKey } from "../../messages/en";
 type Feature = { icon: ReactNode; tint: string; title: MessageKey; copy: MessageKey; href: string; action: MessageKey };
 
 const features: Feature[] = [
-  { icon: <ScanSearch size={22} />, tint: "bg-primary-fixed text-primary", title: "detectorTitle", copy: "detectorCopy", href: "/detector", action: "detectorAction" },
-  { icon: <MessagesSquare size={22} />, tint: "bg-secondary-container/60 text-on-secondary-fixed-variant", title: "assistantTitle", copy: "assistantCopy", href: "/assistant", action: "assistantAction" },
-  { icon: <GraduationCap size={22} />, tint: "bg-tertiary-fixed text-on-tertiary-fixed-variant", title: "academyTitle", copy: "academyCopy", href: "/academy", action: "academyAction" },
-  { icon: <Radar size={22} />, tint: "bg-primary-fixed text-primary", title: "radarTitle", copy: "radarCopy", href: "/radar", action: "radarAction" },
+  { icon: <ScanSearch aria-hidden="true" size={22} />, tint: "bg-primary-fixed text-primary", title: "detectorTitle", copy: "detectorCopy", href: "/detector", action: "detectorAction" },
+  { icon: <MessagesSquare aria-hidden="true" size={22} />, tint: "bg-secondary-container/60 text-on-secondary-fixed-variant", title: "assistantTitle", copy: "assistantCopy", href: "/assistant", action: "assistantAction" },
+  { icon: <GraduationCap aria-hidden="true" size={22} />, tint: "bg-tertiary-fixed text-on-tertiary-fixed-variant", title: "academyTitle", copy: "academyCopy", href: "/academy", action: "academyAction" },
+  { icon: <Radar aria-hidden="true" size={22} />, tint: "bg-primary-fixed text-primary", title: "radarTitle", copy: "radarCopy", href: "/radar", action: "radarAction" },
 ];
 
 export default function HomePage() {
@@ -28,7 +28,7 @@ export default function HomePage() {
       <section className="bg-linear-to-b from-surface-container-low to-background">
         <div className="mx-auto max-w-4xl px-4 pt-10 pb-8 md:px-6 md:pt-16">
           <TranslationNotice />
-          <PageHeader align="center" eyebrow={t("homeEyebrow")} eyebrowIcon={<ShieldCheck size={14} />} title={t("homeTitle")} intro={t("homeIntro")} />
+          <PageHeader align="center" eyebrow={t("homeEyebrow")} eyebrowIcon={<ShieldCheck aria-hidden="true" size={14} />} title={t("homeTitle")} intro={t("homeIntro")} />
           <DetectorChecker variant="home" />
         </div>
       </section>
@@ -55,7 +55,7 @@ export default function HomePage() {
         <CommunityAlerts />
         <Card as="aside" aria-labelledby="home-tip-title" tone="info" padding="lg">
           <div className="mb-4 flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-container text-on-primary" aria-hidden="true"><Lightbulb size={20} /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-container text-on-primary" aria-hidden="true"><Lightbulb aria-hidden="true" size={20} /></span>
             <p className="m-0 font-label text-label-md tracking-wide text-primary">{t("quickTip")}</p>
           </div>
           <h2 id="home-tip-title" className="m-0 text-title-lg text-on-surface">{t("tipTitle")}</h2>

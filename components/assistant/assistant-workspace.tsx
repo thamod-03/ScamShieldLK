@@ -133,7 +133,7 @@ export function AssistantWorkspace() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14">
       <TranslationNotice />
-      <PageHeader eyebrow={text.eyebrow} eyebrowIcon={<ShieldCheck size={16} />} title={text.title} intro={text.intro} />
+      <PageHeader eyebrow={text.eyebrow} eyebrowIcon={<ShieldCheck aria-hidden="true" size={16} />} title={text.title} intro={text.intro} />
 
       {availability === undefined
         ? <StatusMessage state="loading">{text.checking}</StatusMessage>
@@ -160,9 +160,9 @@ export function AssistantWorkspace() {
           {answer?.answer && (
             <Card as="article" aria-labelledby="assistant-answer-heading" className="shadow-sm">
               <div className="mb-4 flex flex-wrap items-center gap-3">
-                <span className="grid size-9 place-items-center rounded-full bg-primary-container text-on-primary" aria-hidden="true"><ShieldHalf size={18} /></span>
+                <span className="grid size-9 place-items-center rounded-full bg-primary-container text-on-primary" aria-hidden="true"><ShieldHalf aria-hidden="true" size={18} /></span>
                 <h3 id="assistant-answer-heading" className="m-0 text-title-lg text-on-surface">{text.assistantName}</h3>
-                <Badge tone="info" size="sm" icon={<BadgeInfo size={14} />}>{text.generalGuidance}</Badge>
+                <Badge tone="info" size="sm" icon={<BadgeInfo aria-hidden="true" size={14} />}>{text.generalGuidance}</Badge>
               </div>
               <p className="sr-only">{t("assistantAnswerTitle")}</p>
               <div className="grid gap-3 text-body-lg text-on-surface">
@@ -324,7 +324,7 @@ export function AssistantWorkspace() {
               {text.channels.map((channel, index) => (
                 <li key={channel.name} className="flex items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container text-primary-container" aria-hidden="true">
-                    {[<Landmark key="bank" size={18} />, <ShieldCheck key="cert" size={18} />, <Siren key="police" size={18} />][index]}
+                    {[<Landmark aria-hidden="true" key="bank" size={18} />, <ShieldCheck aria-hidden="true" key="cert" size={18} />, <Siren aria-hidden="true" key="police" size={18} />][index]}
                   </span>
                   <div className="min-w-0">
                     <p className="m-0 font-label text-label-lg text-on-surface">{channel.name}</p>

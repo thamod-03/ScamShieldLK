@@ -43,9 +43,9 @@ type ButtonOwnProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
-  /** Icon shown before the label; decorative, so give it aria-hidden. */
+  /** Decorative icon shown before the label; it is wrapped in aria-hidden. */
   icon?: ReactNode;
-  /** Icon shown after the label (e.g. an arrow). */
+  /** Decorative icon shown after the label (e.g. an arrow); also aria-hidden. */
   trailingIcon?: ReactNode;
   /** Shows a spinner, disables the button and marks it busy. Keep the label meaningful. */
   loading?: boolean;
@@ -61,9 +61,9 @@ export function Button({ variant, size, fullWidth, icon, trailingIcon, loading =
       className={buttonClasses({ variant, size, fullWidth, className })}
       {...props}
     >
-      {loading ? <Spinner size={16} /> : icon}
+      {loading ? <Spinner size={16} /> : icon && <span aria-hidden="true" className="inline-flex shrink-0">{icon}</span>}
       {children}
-      {trailingIcon}
+      {trailingIcon && <span aria-hidden="true" className="inline-flex shrink-0">{trailingIcon}</span>}
     </button>
   );
 }
@@ -73,9 +73,9 @@ export function LinkButton({ variant, size, fullWidth, icon, trailingIcon, class
   Omit<ButtonOwnProps, "loading"> & ComponentProps<typeof Link>) {
   return (
     <Link className={buttonClasses({ variant, size, fullWidth, className })} {...props}>
-      {icon}
+      {icon && <span aria-hidden="true" className="inline-flex shrink-0">{icon}</span>}
       {children}
-      {trailingIcon}
+      {trailingIcon && <span aria-hidden="true" className="inline-flex shrink-0">{trailingIcon}</span>}
     </Link>
   );
 }

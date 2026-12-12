@@ -112,7 +112,7 @@ export function PublicationPanel({ text, draft, selected, busy, onChange, onRemo
         <p lang={draft.language} className="mt-2 mb-0 text-body-lg text-on-surface">{draft.summary.trim() || t("moderationPreviewEmpty")}</p>
       </section>
 
-      <Callout tone="info" icon={<ShieldCheck size={18} />}>{text.anonNotice}</Callout>
+      <Callout tone="info" icon={<ShieldCheck aria-hidden="true" size={18} />}>{text.anonNotice}</Callout>
       <Checkbox id="publication-confirm" label={t("moderationConfirmText")} checked={draft.confirmed} onChange={(event) => onChange({ confirmed: event.target.checked })} />
       <p className="m-0 flex items-start gap-2 text-body-md text-on-surface-variant"><Clock3 size={16} aria-hidden="true" className="mt-0.5 shrink-0" />{t("moderationRetentionReminder")}</p>
       {selected.length > 0 && selected.length < 3 && <StatusMessage state="info">{text.groupMin}</StatusMessage>}

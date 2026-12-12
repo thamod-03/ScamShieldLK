@@ -155,7 +155,6 @@ export const si: MessageSet = {
   accountIntro: "Scam Academy ප්‍රගතිය සුරැකීමට භාවිත කරන ගිණුම කළමනාකරණය කරන්න.",
   accountSignedInLabel: "පුරනය වී ඇත්තේ",
   accountLoadUnavailable: "ඔබගේ පුරනය වීමේ තත්ත්වය පරීක්ෂා කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
-  featureUnavailable: "මෙම ScamShield LK විශේෂාංගය තවම සංවර්ධනය වෙමින් පවතී. පිටුව ඇතත් සේවාව තවම සම්බන්ධ කර නැත.",
   backHome: "මුල් පිටුවට",
   assistantUnavailableTitle: "ආරක්ෂක සහකාරයා",
   academyUnavailableTitle: "වංචා පිළිබඳ පාසල",

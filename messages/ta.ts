@@ -155,7 +155,6 @@ export const ta: MessageSet = {
   accountIntro: "Scam Academy முன்னேற்றத்தைச் சேமிக்கப் பயன்படுத்தும் கணக்கை நிர்வகிக்கவும்.",
   accountSignedInLabel: "உள்நுழைந்த கணக்கு",
   accountLoadUnavailable: "உங்கள் உள்நுழைவு நிலையைச் சரிபார்க்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
-  featureUnavailable: "இந்த ScamShield LK அம்சம் உருவாக்கப்பட்டு வருகிறது. பக்கம் கிடைக்கிறது; சேவை இன்னும் இணைக்கப்படவில்லை.",
   backHome: "முகப்புக்குத் திரும்பு",
   assistantUnavailableTitle: "பாதுகாப்பு உதவியாளர்",
   academyUnavailableTitle: "மோசடி கல்விக்கூடம்",

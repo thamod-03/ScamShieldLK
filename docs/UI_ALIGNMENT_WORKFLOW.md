@@ -401,6 +401,39 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Delete remaining legacy CSS from `app/globals.css`; restyle `/assistant/review` with primitives.
 - Update `FRONTEND_IMPLEMENTATION.md` and `DEVELOPMENT_STATUS.md`.
 
+**Implemented (UI-15, code-level pass):**
+
+- **Legacy CSS:** all of it is gone (the old `:root` palette, `.shell`, `.button*`, `.eyebrow`, `.textarea`, `.translation-notice`, `.feature-status-*`, `.moderation-*` and `.assistant-review-*`). `body` now uses the `background` and `on-surface` tokens. Only the lesson text-size rules stay unlayered.
+- **`/assistant/review`:** rebuilt with `BackLink`, `PageHeader`, `StatusMessage`, a restricted `Callout`, `Card` forms with `Field`/`Input`/`Select`/`Textarea`, a fieldset for excerpts, status `Badge`s with icons, `Checkbox` confirmation and destructive buttons. Behaviour and API calls are unchanged; the proposer ID shows as an uppercase 8-character opaque ID.
+- **Other cleanup:** `TranslationNotice` uses tokens and an icon; the unused `FeatureStatusPage` and its `featureUnavailable` string were deleted.
+- **Accessibility (static review of the code):**
+  - `Button`/`LinkButton` now wrap `icon`/`trailingIcon` in `aria-hidden`.
+  - 85 bare decorative Lucide icons in feature code gained `aria-hidden="true"`; none carried a label.
+  - The language switcher (`SegmentedControl` small size), skip link and the lesson's "check a real message" link now meet the 44px target. Inline links inside sentences are exempt under WCAG 2.5.8.
+  - Every raw `<button>` has an explicit `type`, every `target="_blank"` link has `rel`, every image has `alt`, and no class uses a hard-coded hex colour.
+  - Status badges in moderation and source review pair an icon and text with colour.
+  - `<html lang>` follows the selected locale.
+- **Still to do in a real browser** (no browser automation is installed in this repo, so none of this has been checked):
+  - responsive pass at 360/768/1024/1440px;
+  - Sinhala/Tamil expansion and clipping check;
+  - keyboard-only and screen-reader walkthrough, including focus after client-side navigation;
+  - side-by-side comparison with each `screen.png`.
+  - Record findings here as follow-up fixes.
+
+**Accepted deviations from the Stitch screens:**
+
+| Screen | Deviation | Reason |
+| --- | --- | --- |
+| All public screens | No Privacy / Terms / Accessibility / Contact footer links | D10: no reviewed content yet |
+| Detector result | No "safe" verdict, advisory wording, generic official channels without numbers | Safety rules; FX-06 verifies contacts |
+| Safety Assistant | Single question and answer, no conversation history | D9 |
+| Academy | Progress saved on this device only; badges are display-only | D3, D4 |
+| ScamRadar trends | Districts under 3 reports hidden; no map | Small-count privacy rule |
+| Report form | No research-retention consent; no "Mixed / Other" language; channels mapped to the 7 API values; district optional | D5, D6, API contract |
+| Moderator queue | No per-report Approve, no duplicate "Link", no date filter, no name detection; "Request edits" stored as `needs_redaction`; own email shown only to self | API supports group publication only; D7, D8 |
+| Sign-in | No "Create account" tab, no "Forgot password?" link, no report follow-up claim | D1, D2; follow-up uses the report's own email |
+| Account | No Stitch screen; built from plan prompt 11 | — |
+
 ---
 
 ## Fix track (parallel, non-styling)
