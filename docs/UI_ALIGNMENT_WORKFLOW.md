@@ -342,6 +342,16 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Confirmation state: thank-you card, don't-confront guidance, official channels list (FX-06 gate), "View ScamRadar trends" / "Submit another report".
 - Intake-disabled state styled consistently (current reality).
 
+**Implemented (UI-12):**
+
+- **Header:** `BackLink` to ScamRadar, "Privacy-first community report" eyebrow, title and intro, and a danger `Callout` with the never-share list, which now names NIC numbers in en/si/ta.
+- **Form:** one card using `Field`, `Select`, `Input`, `Textarea`, `ToggleGroup` (tile) and `FileDrop`, still submitted through `FormData` with the same payload and validation. "Where encountered" keeps the seven API channel values; WhatsApp, Viber and Telegram are named as examples in the "Messaging app" label and Facebook, Instagram and TikTok in "Social media", instead of adding channels the API does not accept. The screen's "Mixed / Other" language is not offered because the API accepts only en, si and ta.
+- **District (D6):** optional, with "Prefer not to say" as the empty option (it used to read "All districts") and the "approximate district only" hint.
+- **Consent (D5):** an anonymous-by-default badge; the follow-up checkbox reveals a required email field (email only, as the API supports); the existing required retention acknowledgement is unchanged and no research-retention option is added. "What may be published" and "How moderation works" describe the moderator-written anonymized summary.
+- **Confirmation:** a card with the existing success and after-submit text, the three generic official channels (no numbers or links until FX-06), "View ScamRadar trends" and "Submit another report" (which resets the form). Focus moves to its heading.
+- **Intake states:** checking (loading), closed (info, with Back to ScamRadar) and unreachable (error, with Try again) all render under the same page header.
+- **Cleanup:** removed 36 `.report-*` and `.radar-*` rules (only `.radar-category` remains, for the moderation workspace) and the unused `reportBackHome` string.
+
 ### UI-13 Moderator review queue
 
 **Branch:** `feat/ui-moderation` · **Screen:** `scamshield_lk_moderator_review_queue` · **Depends on:** UI-03 restricted shell
