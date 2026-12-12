@@ -401,6 +401,11 @@ The product owner reversed D1 and D2 on 2026-12-12.
 - **Config:** `SITE_URL` in `.env.example`; the Supabase settings and email templates are listed in `OPERATIONS_RUNBOOK.md` step 5.
 - **Header:** `SiteHeader` measures whether the brand, links and account controls fit on one row. If not (Tamil and Sinhala labels, or the wider signed-in controls), the links move to a second, wrapping row.
 
+**Username and demo report form (2026-12-12):**
+
+- **Username:** `UsernameField` (format check, then a `checkUsername` server action on blur) on `/sign-up` and in a new `UsernameSection` on `/account` (`loadMyProfile` / `saveUsername`). Rules live in `lib/auth/username.ts`, mirrored by the migration. Sign-up checks availability before `auth.signUp` and passes the username as user metadata; the trigger creates the profile and a uniqueness race comes back as "taken". The sign-up email field uses `autocomplete="username"` so password managers save the email as the login.
+- **Demo report form:** `ReportForm mode="demo"` at `/radar/report/demo` (copy in `messages/report-demo.ts`).
+
 ### UI-15 Cross-screen QA and cleanup
 
 **Branch:** `chore/ui-qa`

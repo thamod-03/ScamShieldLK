@@ -4,7 +4,7 @@ This document describes a proposed model. Do not create persistent storage until
 
 ## Candidate entities
 
-- `profiles`: minimal account preferences and roles; never banking information.
+- `profiles` (implemented in `202612130015_account_usernames.sql`): the account's pseudonymous username only (3–20 lowercase letters, digits or underscores, at least one letter, no staff/official-looking words). Owner-readable under RLS; written only by the sign-up trigger and `set_username()`; deleted with the account. Planned use: moderators see a reporter's username, never their email, for reports the reporter chooses to link to their account. Usernames must never appear on public alerts or pages. Never banking information.
 - `analysis_sessions`: outcome metadata and consent state; raw message/image content is not retained by default.
 - `reports`: private intake fields, category, approximate district, language, date, consent, status, and private evidence reference.
 - `moderation_events`: report ID, reviewer role/ID, timestamp, decision, redaction/action summary, and reason; do not duplicate sensitive content.

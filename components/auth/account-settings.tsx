@@ -6,6 +6,7 @@ import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
 import { createClient } from "../../lib/supabase/client";
 import { Button, Callout, Card, Field, Input, LinkButton, PageHeader, StatusMessage } from "../ui";
+import { UsernameSection } from "./username-section";
 
 type AccountState = "unconfigured" | "checking" | "signed-out" | "load-failed" | "ready" | "submitting" | "deleted";
 
@@ -111,6 +112,7 @@ export function AccountSettings() {
               <p className="m-0 flex items-start gap-2 text-body-md text-on-surface-variant">
                 <BookOpen size={18} aria-hidden="true" className="mt-0.5 shrink-0" />{t("accountDataScope")}
               </p>
+              <UsernameSection />
               <Callout tone="privacy">{t("accountSafetyCopy")}</Callout>
             </Card>
 

@@ -11,14 +11,21 @@ import { AuthTabs } from "./auth-page";
 import { PasswordInput } from "./password-input";
 import { ResendVerification } from "./resend-verification";
 import { useFocusFirstError } from "./use-focus-first-error";
+import { UsernameField } from "./username-field";
 
-const initialState: SignUpState = { status: "idle" };
+type VersionedState = SignUpState & { version: number };
+const initialState: VersionedState = { status: "idle", version: 0 };
+
+// Counting submits lets the username field remount with the server's answer each time.
+async function submitSignUp(previous: VersionedState, formData: FormData): Promise<VersionedState> {
+  return { ...(await signUp(previous, formData)), version: previous.version + 1 };
+}
 const linkClass = "font-label text-primary-container underline underline-offset-4";
 
 export function SignUpForm({ configured }: { configured: boolean }) {
   const { locale, t } = useLocale();
   const text = authCopy[locale];
-  const [state, formAction, pending] = useActionState(signUp, initialState);
+  const [state, formAction, pending] = useActionState(submitSignUp, initialState);
   useFocusFirstError("sign-up-form", state);
 
   if (state.status === "sent" && state.email) {
@@ -58,10 +65,16 @@ export function SignUpForm({ configured }: { configured: boolean }) {
         <fieldset disabled={!configured || pending} className="m-0 grid min-w-0 gap-4 border-0 p-0">
           <Field id="sign-up-email" label={t("emailAddress")} required error={state.status === "invalid_email" ? text.invalidEmail : undefined}>
             {(props) => (
-              <Input {...props} name="email" type="email" autoComplete="email" maxLength={254}
+              <Input {...props} name="email" type="email" autoComplete="username" maxLength={254}
                 placeholder={t("emailPlaceholder")} defaultValue={state.email ?? ""} />
             )}
           </Field>
+          <UsernameField
+            key={state.version}
+            id="sign-up-username"
+            defaultValue={state.username ?? ""}
+            serverIssue={state.status === "username" ? state.usernameIssue : undefined}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="sign-up-password" label={text.passwordLabel} required hint={text.passwordRules} error={passwordError}>
               {(props) => <PasswordInput {...props} name="password" autoComplete="new-password" placeholder={text.newPasswordPlaceholder} />}

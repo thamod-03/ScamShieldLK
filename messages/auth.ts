@@ -2,6 +2,18 @@ import type { Locale } from "../lib/i18n/catalog";
 
 /** Account creation, email verification and password reset. Sinhala and Tamil are draft. */
 export type AuthCopy = {
+  usernameLabel: string;
+  usernameHint: string;
+  usernamePlaceholder: string;
+  usernameIssues: { invalid: string; reserved: string; taken: string };
+  usernameAvailable: string;
+  usernameChecking: string;
+  usernameCheckUnavailable: string;
+  accountUsernameTitle: string;
+  accountUsernameNone: string;
+  accountUsernamePrivacy: string;
+  saveUsername: string;
+  usernameSaved: string;
   tabsLabel: string;
   tabSignIn: string;
   tabCreate: string;
@@ -61,6 +73,22 @@ export type AuthCopy = {
 
 export const authCopy: Record<Locale, AuthCopy> = {
   en: {
+    usernameLabel: "Username",
+    usernameHint: "3–20 characters: lowercase letters, numbers and underscores, with at least one letter. ScamShield LK uses this instead of your email address. Do not use your real name or phone number.",
+    usernamePlaceholder: "for example, careful_reader",
+    usernameIssues: {
+      invalid: "Use 3–20 lowercase letters, numbers or underscores, including at least one letter.",
+      reserved: "This username could be mistaken for staff or an official body. Choose another.",
+      taken: "This username is already taken. Choose another.",
+    },
+    usernameAvailable: "This username is available.",
+    usernameChecking: "Checking username…",
+    usernameCheckUnavailable: "Usernames cannot be checked right now. Try again later.",
+    accountUsernameTitle: "Username",
+    accountUsernameNone: "You have not chosen a username yet. Choose one so ScamShield LK can refer to you without using your email address.",
+    accountUsernamePrivacy: "Your username is never shown on public pages.",
+    saveUsername: "Save username",
+    usernameSaved: "Username saved.",
     tabsLabel: "Account options",
     tabSignIn: "Sign in",
     tabCreate: "Create account",
@@ -124,6 +152,22 @@ export const authCopy: Record<Locale, AuthCopy> = {
     confirmMissing: "This link is incomplete. Open the link from your email again, or request a new one.",
   },
   si: {
+    usernameLabel: "පරිශීලක නාමය",
+    usernameHint: "අක්ෂර 3–20: කුඩා ඉංග්‍රීසි අකුරු, අංක සහ යටි ඉරි, අවම වශයෙන් එක් අකුරක් සමඟ. ScamShield LK ඔබගේ ඊමේල් ලිපිනය වෙනුවට මෙය භාවිත කරයි. ඔබගේ සැබෑ නම හෝ දුරකථන අංකය භාවිත නොකරන්න.",
+    usernamePlaceholder: "උදා: careful_reader",
+    usernameIssues: {
+      invalid: "අවම වශයෙන් එක් අකුරක් ඇතුළුව කුඩා අකුරු, අංක හෝ යටි ඉරි 3–20ක් භාවිත කරන්න.",
+      reserved: "මෙම පරිශීලක නාමය කාර්ය මණ්ඩලයක් හෝ නිල ආයතනයක් ලෙස වරදවා වටහා ගත හැක. වෙනත් එකක් තෝරන්න.",
+      taken: "මෙම පරිශීලක නාමය දැනටමත් භාවිතයේ ඇත. වෙනත් එකක් තෝරන්න.",
+    },
+    usernameAvailable: "මෙම පරිශීලක නාමය ලබාගත හැක.",
+    usernameChecking: "පරිශීලක නාමය පරීක්ෂා කරමින්…",
+    usernameCheckUnavailable: "දැනට පරිශීලක නාම පරීක්ෂා කළ නොහැක. පසුව නැවත උත්සාහ කරන්න.",
+    accountUsernameTitle: "පරිශීලක නාමය",
+    accountUsernameNone: "ඔබ තවම පරිශීලක නාමයක් තෝරා නැත. ඔබගේ ඊමේල් ලිපිනය භාවිත නොකර ScamShield LK හට ඔබ හඳුන්වා දීමට එකක් තෝරන්න.",
+    accountUsernamePrivacy: "ඔබගේ පරිශීලක නාමය කිසිවිටෙක පොදු පිටුවල නොපෙන්වයි.",
+    saveUsername: "පරිශීලක නාමය සුරකින්න",
+    usernameSaved: "පරිශීලක නාමය සුරැකිණි.",
     tabsLabel: "ගිණුම් විකල්ප",
     tabSignIn: "පුරනය වන්න",
     tabCreate: "ගිණුමක් සාදන්න",
@@ -187,6 +231,22 @@ export const authCopy: Record<Locale, AuthCopy> = {
     confirmMissing: "මෙම සබැඳිය අසම්පූර්ණයි. ඔබගේ ඊමේල් එකේ ඇති සබැඳිය නැවත විවෘත කරන්න, නැතහොත් නව එකක් ඉල්ලන්න.",
   },
   ta: {
+    usernameLabel: "பயனர்பெயர்",
+    usernameHint: "3–20 எழுத்துகள்: ஆங்கிலச் சிறிய எழுத்துகள், எண்கள், அடிக்கோடுகள், குறைந்தது ஓர் எழுத்துடன். ScamShield LK உங்கள் மின்னஞ்சல் முகவரிக்குப் பதிலாக இதைப் பயன்படுத்தும். உங்கள் உண்மையான பெயரையோ தொலைபேசி எண்ணையோ பயன்படுத்த வேண்டாம்.",
+    usernamePlaceholder: "எ.கா. careful_reader",
+    usernameIssues: {
+      invalid: "குறைந்தது ஓர் எழுத்து உட்பட 3–20 சிறிய எழுத்துகள், எண்கள் அல்லது அடிக்கோடுகளைப் பயன்படுத்தவும்.",
+      reserved: "இந்தப் பயனர்பெயரை ஊழியர் அல்லது அதிகாரப்பூர்வ அமைப்பு என்று தவறாக நினைக்கலாம். வேறொன்றைத் தேர்ந்தெடுக்கவும்.",
+      taken: "இந்தப் பயனர்பெயர் ஏற்கனவே பயன்பாட்டில் உள்ளது. வேறொன்றைத் தேர்ந்தெடுக்கவும்.",
+    },
+    usernameAvailable: "இந்தப் பயனர்பெயர் கிடைக்கிறது.",
+    usernameChecking: "பயனர்பெயர் சரிபார்க்கப்படுகிறது…",
+    usernameCheckUnavailable: "தற்போது பயனர்பெயர்களைச் சரிபார்க்க முடியவில்லை. பின்னர் முயற்சிக்கவும்.",
+    accountUsernameTitle: "பயனர்பெயர்",
+    accountUsernameNone: "நீங்கள் இன்னும் பயனர்பெயரைத் தேர்ந்தெடுக்கவில்லை. உங்கள் மின்னஞ்சல் முகவரியைப் பயன்படுத்தாமல் ScamShield LK உங்களைக் குறிப்பிட ஒன்றைத் தேர்ந்தெடுக்கவும்.",
+    accountUsernamePrivacy: "உங்கள் பயனர்பெயர் பொதுப் பக்கங்களில் ஒருபோதும் காட்டப்படாது.",
+    saveUsername: "பயனர்பெயரைச் சேமி",
+    usernameSaved: "பயனர்பெயர் சேமிக்கப்பட்டது.",
     tabsLabel: "கணக்கு விருப்பங்கள்",
     tabSignIn: "உள்நுழைக",
     tabCreate: "கணக்கை உருவாக்கு",

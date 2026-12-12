@@ -25,8 +25,9 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/academy/[lessonSlug]/quiz` | Quiz, answer explanations, completion state, and educational disclaimer. |
 | `/radar` | Approved anonymized alerts, category/district/date filters, and aggregate-count caveat. |
 | `/radar/report` | Anonymous-first intake, redaction instructions, private report retention acknowledgement (90 days unless supporting an approved published summary), separate follow-up consent, and confirmation. |
+| `/radar/report/demo` | Clearly labelled mock of the report form. No request, upload or storage; submit shows the confirmation with a "demo only" note. When signed in with a username, previews an option to link the report to the account by username instead of email (not available in the live form). Linked from the live form's closed/unavailable states. |
 | `/sign-in` | Email/password sign-in; accounts stay optional for public use. "Forgot password?" link; resend verification when the email is not yet confirmed. No passwordless option. |
-| `/sign-up` | Email, password and confirmation (no name: not needed for any feature). Same response whether or not the email already has an account. Resend link. |
+| `/sign-up` | Email, username, password and confirmation. The username is a pseudonymous handle so features such as ScamRadar can refer to the person without their email; it is checked for availability on blur and enforced unique in the database. No real name is asked for. Same response whether or not the email already has an account. Resend link. |
 | `/forgot-password` | Email only; the same "if an account exists" message for every address. |
 | `/reset-password` | Only with the recovery session from an emailed link; new password and confirmation; other sessions are signed out after the change. |
 | `/auth/confirm` | Landing page for emailed links; verifies the token (or PKCE code) only on button press so link scanners cannot use it up. |

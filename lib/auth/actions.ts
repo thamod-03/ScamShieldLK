@@ -6,6 +6,7 @@ import { createClient } from "../supabase/server";
 import { checkNewPassword, normalizeEmail, type PasswordIssue } from "./password-policy";
 import { RESET_PATH, safeNextPath, VERIFIED_PATH } from "./redirects";
 import { confirmUrl, getSiteOrigin } from "./site-url";
+import { checkUsernameFormat, normalizeUsername, type UsernameIssue } from "./username";
 
 // Passwords are only passed to Supabase Auth. They are never logged, stored or echoed back.
 
@@ -18,40 +19,54 @@ const isDisabled = (error: AuthErrorLike) =>
 /* ---------- Sign up ---------- */
 
 export type SignUpState = {
-  status: "idle" | "invalid_email" | "password" | "rate_limited" | "unavailable" | "error" | "sent";
+  status: "idle" | "invalid_email" | "username" | "password" | "rate_limited" | "unavailable" | "error" | "sent";
   issue?: PasswordIssue;
+  usernameIssue?: UsernameIssue;
   email?: string;
+  username?: string;
 };
 
 export async function signUp(_previous: SignUpState, formData: FormData): Promise<SignUpState> {
   const rawEmail = formData.get("email");
   const email = normalizeEmail(rawEmail);
   const typedEmail = typeof rawEmail === "string" ? rawEmail.trim().slice(0, 254) : "";
-  if (!email) return { status: "invalid_email", email: typedEmail };
+  const username = normalizeUsername(formData.get("username"));
+  if (!email) return { status: "invalid_email", email: typedEmail, username };
+  const usernameIssue = checkUsernameFormat(username);
+  if (usernameIssue) return { status: "username", usernameIssue, email, username };
   const password = formData.get("password");
   const confirmation = formData.get("confirmPassword");
-  if (typeof password !== "string" || typeof confirmation !== "string") return { status: "password", issue: "too_short", email };
+  if (typeof password !== "string" || typeof confirmation !== "string") return { status: "password", issue: "too_short", email, username };
   const issue = checkNewPassword(password, confirmation);
-  if (issue) return { status: "password", issue, email };
+  if (issue) return { status: "password", issue, email, username };
 
   let sessionCreated = false;
   try {
     const supabase = await createClient();
     const origin = await getSiteOrigin();
-    if (!supabase || !origin) return { status: "unavailable", email };
+    if (!supabase || !origin) return { status: "unavailable", email, username };
+    // Usernames are public handles, so saying one is taken reveals no email address.
+    const { data: available, error: availabilityError } = await supabase.rpc("username_available", { candidate: username });
+    if (availabilityError) return { status: "unavailable", email, username };
+    if (available !== true) return { status: "username", usernameIssue: "taken", email, username };
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: confirmUrl(origin, VERIFIED_PATH) },
+      // The database trigger copies this into public.profiles and enforces uniqueness.
+      options: { emailRedirectTo: confirmUrl(origin, VERIFIED_PATH), data: { username } },
     });
     if (error) {
-      if (error.code === "weak_password") return { status: "password", issue: "weak", email };
-      if (error.code === "email_address_invalid") return { status: "invalid_email", email };
-      if (isRateLimited(error)) return { status: "rate_limited", email };
-      if (isDisabled(error)) return { status: "unavailable", email };
+      if (error.code === "weak_password") return { status: "password", issue: "weak", email, username };
+      if (error.code === "email_address_invalid") return { status: "invalid_email", email, username };
+      if (isRateLimited(error)) return { status: "rate_limited", email, username };
+      if (isDisabled(error)) return { status: "unavailable", email, username };
       // An existing address gets the same response as a new one, so the form never reveals who has an account.
       if (error.code === "user_already_exists" || error.code === "email_exists") return { status: "sent", email };
-      return { status: "error", email };
+      // The profile trigger rejects a username taken since the availability check.
+      if (error.code === "unexpected_failure" || /database error saving new user/i.test(error.message)) {
+        return { status: "username", usernameIssue: "taken", email, username };
+      }
+      return { status: "error", email, username };
     }
     // Only happens if email confirmation is switched off in Supabase.
     sessionCreated = Boolean(data.session);
@@ -60,6 +75,63 @@ export async function signUp(_previous: SignUpState, formData: FormData): Promis
   }
   if (sessionCreated) redirect("/");
   return { status: "sent", email };
+}
+
+/* ---------- Usernames ---------- */
+
+export type UsernameCheck = "available" | UsernameIssue | "unavailable";
+
+/** On-blur availability check for the sign-up and account forms. */
+export async function checkUsername(candidate: string): Promise<UsernameCheck> {
+  const username = normalizeUsername(candidate);
+  const issue = checkUsernameFormat(username);
+  if (issue) return issue;
+  try {
+    const supabase = await createClient();
+    if (!supabase) return "unavailable";
+    const { data, error } = await supabase.rpc("username_available", { candidate: username });
+    if (error) return "unavailable";
+    return data === true ? "available" : "taken";
+  } catch {
+    return "unavailable";
+  }
+}
+
+export type ProfileResult = { status: "ok"; username: string | null } | { status: "signed_out" | "unavailable" };
+
+/** The signed-in person's own username, read under row-level security. */
+export async function loadMyProfile(): Promise<ProfileResult> {
+  try {
+    const supabase = await createClient();
+    if (!supabase) return { status: "unavailable" };
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) return { status: "signed_out" };
+    const { data, error } = await supabase.from("profiles").select("username").eq("user_id", user.id).maybeSingle();
+    if (error) return { status: "unavailable" };
+    return { status: "ok", username: typeof data?.username === "string" ? data.username : null };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+export type SaveUsernameState = { status: "idle" | "saved" | UsernameIssue | "signed_out" | "unavailable"; username?: string };
+
+export async function saveUsername(_previous: SaveUsernameState, formData: FormData): Promise<SaveUsernameState> {
+  const username = normalizeUsername(formData.get("username"));
+  const issue = checkUsernameFormat(username);
+  if (issue) return { status: issue, username };
+  try {
+    const supabase = await createClient();
+    if (!supabase) return { status: "unavailable", username };
+    const { data, error } = await supabase.rpc("set_username", { candidate: username });
+    if (error) return { status: "unavailable", username };
+    if (data === "saved" || data === "invalid" || data === "reserved" || data === "taken" || data === "signed_out") {
+      return { status: data, username };
+    }
+    return { status: "unavailable", username };
+  } catch {
+    return { status: "unavailable", username };
+  }
 }
 
 /* ---------- Resend verification ---------- */
