@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScamShield LK — Scam Academy</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#d4e6ff",
+            "surface-bright": "#f9f9ff",
+            "on-surface-variant": "#414750",
+            "error-container": "#ffdad6",
+            "inverse-primary": "#9dcaff",
+            "surface-dim": "#c8dbfd",
+            "background": "#f9f9ff",
+            "primary-fixed": "#d1e4ff",
+            "secondary-fixed-dim": "#52d8e5",
+            "on-secondary": "#ffffff",
+            "tertiary": "#00593d",
+            "on-primary-fixed": "#001d36",
+            "surface-variant": "#d5e3ff",
+            "primary-fixed-dim": "#9dcaff",
+            "tertiary-container": "#007451",
+            "on-background": "#061c36",
+            "primary": "#005087",
+            "on-tertiary-container": "#7efbc4",
+            "on-error": "#ffffff",
+            "secondary-container": "#6deffd",
+            "on-secondary-container": "#006b74",
+            "on-primary-fixed-variant": "#00497c",
+            "secondary-fixed": "#85f3ff",
+            "outline-variant": "#c1c7d2",
+            "surface": "#f9f9ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#5fdca8",
+            "error": "#ba1a1a",
+            "on-primary": "#ffffff",
+            "on-surface": "#061c36",
+            "inverse-on-surface": "#ebf1ff",
+            "secondary": "#006971",
+            "surface-tint": "#0261a2",
+            "primary-container": "#1769aa",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#1e314c",
+            "on-tertiary-fixed-variant": "#005138",
+            "on-secondary-fixed-variant": "#004f55",
+            "outline": "#717781",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#e7eeff",
+            "on-secondary-fixed": "#002023",
+            "surface-container-highest": "#d5e3ff",
+            "tertiary-fixed": "#7df9c3",
+            "surface-container-low": "#f0f3ff",
+            "surface-container-high": "#dee9ff",
+            "on-tertiary-fixed": "#002114"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-md": ["Public Sans"],
+            "display-lg-mobile": ["Manrope"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "body-md": ["Inter"],
+            "label-lg": ["Public Sans"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Public Sans"],
+            "display-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg min-h-screen flex flex-col antialiased">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface sticky top-0 z-40 shadow-[0_4px_16px_rgba(16,36,62,0.06)]">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-3">
+<!-- Brand Anchor -->
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<span class="text-title-lg font-title-lg font-extrabold tracking-tight text-primary dark:text-inverse-primary">ScamShield LK</span>
+</div>
+<!-- Desktop Navigation Links -->
+<nav aria-label="Main navigation" class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Dashboard</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Check a message</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Ask assistant</a>
+<a aria-current="page" class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-lg text-label-lg px-2 py-1 transition-all duration-200" href="#">Learn</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">ScamRadar</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="hidden md:flex items-center gap-3">
+<!-- Segmented Language Selector -->
+<div aria-label="Language selector" class="inline-flex items-center bg-surface-container-low p-1 rounded-lg border border-outline-variant/40" role="group">
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm" type="button">English</button>
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors" type="button">සිංහල</button>
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors" type="button">தமிழ்</button>
+</div>
+<button class="min-h-[44px] px-4 py-2 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200 active:scale-98" type="button">
+          Sign in
+        </button>
+</div>
+<!-- Mobile Menu Button -->
+<button aria-label="Open menu" class="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+<!-- Mobile Drawer -->
+<div class="hidden md:hidden bg-surface-container-lowest px-4 pb-4 pt-2 space-y-3 shadow-[0_4px_16px_rgba(16,36,62,0.06)]" id="mobile-menu">
+<nav aria-label="Mobile navigation" class="flex flex-col space-y-1">
+<a class="px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-low" href="#">Dashboard</a>
+<a class="px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-low" href="#">Check a message</a>
+<a class="px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-low" href="#">Ask assistant</a>
+<a aria-current="page" class="px-3 py-2.5 rounded-lg bg-surface-container-low text-primary font-label-lg text-label-lg" href="#">Learn</a>
+<a class="px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-low" href="#">ScamRadar</a>
+</nav>
+<div class="pt-2 flex flex-col gap-3">
+<div class="inline-flex items-center justify-between bg-surface-container-low p-1 rounded-lg border border-outline-variant/40">
+<button class="flex-1 px-2.5 py-1.5 rounded-md bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm" type="button">English</button>
+<button class="flex-1 px-2.5 py-1.5 rounded-md text-on-surface-variant font-label-md text-label-md" type="button">සිංහල</button>
+<button class="flex-1 px-2.5 py-1.5 rounded-md text-on-surface-variant font-label-md text-label-md" type="button">தமிழ்</button>
+</div>
+<button class="w-full min-h-[44px] px-4 py-2 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg" type="button">Sign in</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 space-y-8">
+<!-- Page Header -->
+<section class="max-w-3xl space-y-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span>Scam Academy • Free Safety Lessons</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">
+        Learn to spot scams at your own pace
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+        Short, practical guides using safe, simulated examples—never real or clickable scam links.
+      </p>
+<!-- Privacy & Progress Note -->
+<div class="flex items-start gap-3 p-4 rounded-xl bg-surface-container-low border border-outline-variant/50">
+<span class="material-symbols-outlined text-secondary mt-0.5 shrink-0">verified_user</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Your learning progress is private and saved on this device. Sign in only if you want to sync progress across devices.
+        </p>
+</div>
+</section>
+<!-- Continue Learning Featured Card -->
+<section aria-labelledby="continue-learning-heading">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 md:p-8 shadow-[0_4px_16px_rgba(16,36,62,0.04)]">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-4 flex-1">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md" id="continue-learning-heading">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+                Continue learning
+              </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">shield</span>
+                Safe simulated example
+              </span>
+</div>
+<div class="space-y-1.5">
+<h2 class="font-headline-md text-headline-md text-on-surface">
+                Spotting Bank Impersonation &amp; OTP Requests
+              </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+                Learn why real Sri Lankan banks never ask for your OTP, PIN, or password over the phone or WhatsApp.
+              </p>
+</div>
+<!-- Metadata & Progress Bar -->
+<div class="space-y-2 max-w-md pt-1">
+<div class="flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>4 min • Beginner</span>
+<span class="text-primary">60% complete</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="60" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 60%;"></div>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-center gap-3 shrink-0">
+<button class="min-h-[44px] px-6 py-3 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200 inline-flex items-center justify-center gap-2 active:scale-98" type="button">
+<span>Resume lesson</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Search & Category Filters -->
+<section aria-label="Filter lessons" class="space-y-4">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<!-- Search Bar -->
+<div class="relative flex-1 max-w-lg">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full min-h-[44px] pl-11 pr-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="lesson-search" placeholder="Search lessons by topic, e.g., OTP, job, parcel..." type="search"/>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant" id="lesson-count">
+          Showing 6 of 6 lessons
+        </p>
+</div>
+<!-- Category Filter Pills -->
+<div aria-label="Lesson categories" class="flex flex-wrap items-center gap-2" role="tablist">
+<button class="filter-pill min-h-[40px] px-4 py-2 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg transition-all duration-200" data-category="all" type="button">
+          All Lessons
+        </button>
+<button class="filter-pill min-h-[40px] px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant/70 text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-lg text-label-lg transition-all duration-200" data-category="bank" type="button">
+          Bank &amp; OTP
+        </button>
+<button class="filter-pill min-h-[40px] px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant/70 text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-lg text-label-lg transition-all duration-200" data-category="jobs" type="button">
+          Fake Jobs
+        </button>
+<button class="filter-pill min-h-[40px] px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant/70 text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-lg text-label-lg transition-all duration-200" data-category="investments" type="button">
+          Investments
+        </button>
+<button class="filter-pill min-h-[40px] px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant/70 text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-lg text-label-lg transition-all duration-200" data-category="delivery" type="button">
+          Delivery &amp; Prizes
+        </button>
+<button class="filter-pill min-h-[40px] px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant/70 text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-lg text-label-lg transition-all duration-200" data-category="phishing" type="button">
+          Phishing
+        </button>
+</div>
+</section>
+<!-- Lesson Catalogue Grid -->
+<section aria-label="Lesson catalogue">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="lesson-grid">
+<!-- Lesson 1: Bank Impersonation -->
+<article class="lesson-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 hover:border-primary-container/50 transition-all duration-200" data-category="bank" data-keywords="bank impersonation otp pin password call sms whatsapp">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="w-11 h-11 rounded-xl bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">account_balance</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                Safe simulation
+              </span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Spotting Bank Impersonation &amp; OTP Requests
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Recognize fake bank calls and SMS alerts asking for your OTP or card PIN.
+              </p>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>4 min • Beginner</span>
+<span class="text-primary">60% complete</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+              English / සිංහල / தமிழ்
+            </div>
+<button class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200" type="button">
+              Resume lesson
+            </button>
+</div>
+</article>
+<!-- Lesson 2: Fake Jobs -->
+<article class="lesson-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 hover:border-primary-container/50 transition-all duration-200" data-category="jobs" data-keywords="fake jobs part-time online task like-and-earn registration fee whatsapp telegram">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="w-11 h-11 rounded-xl bg-secondary-container/60 text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">work_outline</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                Safe simulation
+              </span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Part-Time &amp; Online Task Job Scams
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Spot fake 'like-and-earn' or upfront registration fee job offers on WhatsApp and Telegram.
+              </p>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>5 min • Beginner</span>
+<span class="inline-flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Completed
+              </span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+              English / සිංහල / தமிழ்
+            </div>
+<button class="w-full min-h-[44px] px-4 py-2.5 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200" type="button">
+              Review lesson
+            </button>
+</div>
+</article>
+<!-- Lesson 3: Investment Schemes -->
+<article class="lesson-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 hover:border-primary-container/50 transition-all duration-200" data-category="investments" data-keywords="investment crypto schemes guaranteed return profit screenshots">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="w-11 h-11 rounded-xl bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">trending_up</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                Safe simulation
+              </span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Too-Good-to-Be-True Investment &amp; Crypto Schemes
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Identify guaranteed-return promises and fabricated profit screenshots.
+              </p>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>6 min • Intermediate</span>
+<span>Not started</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+              English / සිංහල / தமிழ்
+            </div>
+<button class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200" type="button">
+              Start lesson
+            </button>
+</div>
+</article>
+<!-- Lesson 4: Delivery-Fee Scams -->
+<article class="lesson-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 hover:border-primary-container/50 transition-all duration-200" data-category="delivery" data-keywords="delivery courier customs parcel redelivery fee sms debit card">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="w-11 h-11 rounded-xl bg-secondary-container/60 text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">local_shipping</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                Safe simulation
+              </span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Fake Courier &amp; Customs Delivery-Fee Messages
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Check whether a small redelivery fee SMS is a trick to capture your debit card details.
+              </p>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>4 min • Beginner</span>
+<span>Not started</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+              English / සිංහල / தமிழ்
+            </div>
+<button class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200" type="button">
+              Start lesson
+            </button>
+</div>
+</article>
+<!-- Lesson 5: Prize Scams -->
+<article class="lesson-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 hover:border-primary-container/50 transition-all duration-200" data-category="delivery" data-keywords="lottery raffle mobile wallet prize scam processing fee pin">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="w-11 h-11 rounded-xl bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">emoji_events</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                Safe simulation
+              </span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Lottery, Raffle &amp; Mobile Wallet Prize Scams
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Understand why legitimate prizes never require an upfront processing fee or PIN.
+              </p>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>3 min • Beginner</span>
+<span>Not started</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+              English / සිංහල / தமிழ்
+            </div>
+<button class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200" type="button">
+              Start lesson
+            </button>
+</div>
+</article>
+<!-- Lesson 6: Phishing -->
+<article class="lesson-card bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 flex flex-col justify-between gap-5 hover:border-primary-container/50 transition-all duration-200" data-category="phishing" data-keywords="phishing lookalike links sender details websites">
+<div class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="w-11 h-11 rounded-xl bg-secondary-container/60 text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">link_off</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                Safe simulation
+              </span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Checking Lookalike Links &amp; Phishing Pages Safely
+              </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Learn how to inspect sender details and avoid lookalike websites without clicking.
+              </p>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="flex flex-wrap items-center justify-between gap-2 font-label-md text-label-md text-on-surface-variant">
+<span>5 min • Intermediate</span>
+<span>Not started</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+              English / සිංහල / தமிழ்
+            </div>
+<button class="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200" type="button">
+              Start lesson
+            </button>
+</div>
+</article>
+</div>
+<!-- Empty State -->
+<div class="hidden text-center py-12 px-4 rounded-xl bg-surface-container-low border border-outline-variant/50" id="empty-state">
+<span class="material-symbols-outlined text-[40px] text-on-surface-variant mb-2">search_off</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">No matching lessons found</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Try clearing your search or selecting "All Lessons" above.</p>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface mt-12">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-6 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">
+        © 2025 ScamShield LK. All rights reserved.
+      </p>
+<nav aria-label="Footer navigation" class="flex flex-wrap items-center justify-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Accessibility</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Contact</a>
+</nav>
+</div>
+</footer>
+<script>
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const lessonCards = document.querySelectorAll('.lesson-card');
+    const searchInput = document.getElementById('lesson-search');
+    const lessonCount = document.getElementById('lesson-count');
+    const emptyState = document.getElementById('empty-state');
+
+    let activeCategory = 'all';
+
+    function filterLessons() {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      lessonCards.forEach(card => {
+        const category = card.dataset.category;
+        const text = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+        const matchesCategory = activeCategory === 'all' || category === activeCategory;
+        const matchesSearch = !query || text.includes(query);
+
+        if (matchesCategory && matchesSearch) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (lessonCount) {
+        lessonCount.textContent = `Showing ${visibleCount} of ${lessonCards.length} lessons`;
+      }
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeCategory = pill.dataset.category;
+        filterPills.forEach(p => {
+          p.classList.remove('bg-primary-container', 'text-on-primary');
+          p.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant/70', 'text-on-surface-variant');
+        });
+        pill.classList.add('bg-primary-container', 'text-on-primary');
+        pill.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant/70', 'text-on-surface-variant');
+        filterLessons();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', filterLessons);
+    }
+  </script>
+</body></html>

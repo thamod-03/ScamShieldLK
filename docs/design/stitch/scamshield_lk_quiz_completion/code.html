@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScamShield LK — Academy Quiz Completion &amp; Learning Progress</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error": "#ba1a1a",
+            "inverse-primary": "#9dcaff",
+            "surface-container-highest": "#d5e3ff",
+            "on-primary": "#ffffff",
+            "tertiary": "#00593d",
+            "secondary-container": "#6deffd",
+            "on-secondary": "#ffffff",
+            "on-primary-container": "#d4e6ff",
+            "on-error": "#ffffff",
+            "outline": "#717781",
+            "secondary-fixed": "#85f3ff",
+            "secondary": "#006971",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#061c36",
+            "on-tertiary-fixed": "#002114",
+            "surface": "#f9f9ff",
+            "on-background": "#061c36",
+            "on-tertiary-container": "#7efbc4",
+            "tertiary-container": "#007451",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#006b74",
+            "surface-tint": "#0261a2",
+            "on-secondary-fixed": "#002023",
+            "inverse-on-surface": "#ebf1ff",
+            "on-tertiary-fixed-variant": "#005138",
+            "tertiary-fixed-dim": "#5fdca8",
+            "background": "#f9f9ff",
+            "on-primary-fixed": "#001d36",
+            "surface-container": "#e7eeff",
+            "primary-fixed-dim": "#9dcaff",
+            "error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#00497c",
+            "tertiary-fixed": "#7df9c3",
+            "surface-dim": "#c8dbfd",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#1769aa",
+            "primary-fixed": "#d1e4ff",
+            "surface-container-high": "#dee9ff",
+            "on-secondary-fixed-variant": "#004f55",
+            "inverse-surface": "#1e314c",
+            "secondary-fixed-dim": "#52d8e5",
+            "outline-variant": "#c1c7d2",
+            "on-surface-variant": "#414750",
+            "surface-container-low": "#f0f3ff",
+            "surface-bright": "#f9f9ff",
+            "surface-variant": "#d5e3ff",
+            "primary": "#005087"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Manrope"],
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-sm": ["Manrope"],
+            "label-lg": ["Public Sans"],
+            "headline-lg": ["Manrope"],
+            "display-lg-mobile": ["Manrope"],
+            "label-sm": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "display-lg": ["Manrope"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen flex flex-col antialiased">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface sticky top-0 z-30 shadow-sm">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-3">
+<!-- Brand Logo -->
+<a class="flex items-center gap-2.5 text-title-lg font-title-lg font-bold tracking-tight text-primary dark:text-inverse-primary" href="#">
+<span class="material-symbols-outlined text-primary-container" data-icon="shield" data-weight="fill" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span>ScamShield LK</span>
+</a>
+<!-- Desktop Navigation -->
+<nav aria-label="Main Navigation" class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg px-2 py-1 rounded hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high active:scale-98 transition-all duration-200" href="#">Dashboard</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg px-2 py-1 rounded hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high active:scale-98 transition-all duration-200" href="#">Check a message</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg px-2 py-1 rounded hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high active:scale-98 transition-all duration-200" href="#">Ask assistant</a>
+<a aria-current="page" class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-lg text-label-lg px-2 py-1 active:scale-98 transition-all duration-200" href="#">Learn</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg px-2 py-1 rounded hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high active:scale-98 transition-all duration-200" href="#">ScamRadar</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<!-- Segmented Trilingual Language Selector -->
+<div aria-label="Language selector" class="hidden sm:inline-flex items-center bg-surface-container-low rounded-full p-1 border border-outline-variant/40" role="group">
+<button class="px-3 py-1 rounded-full bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm transition-all" type="button">English</button>
+<span class="text-outline-variant text-label-sm px-0.5 select-none">/</span>
+<button class="px-2.5 py-1 rounded-full text-on-surface-variant hover:text-primary font-label-md text-label-md transition-all" type="button">සිංහල</button>
+<span class="text-outline-variant text-label-sm px-0.5 select-none">/</span>
+<button class="px-2.5 py-1 rounded-full text-on-surface-variant hover:text-primary font-label-md text-label-md transition-all" type="button">தமிழ்</button>
+</div>
+<a class="inline-flex items-center justify-center min-h-[40px] px-4 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low active:scale-98 transition-all duration-200" href="#">Sign in</a>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-6">
+<!-- 1. Top Breadcrumb & Status Pill -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<a class="inline-flex items-center gap-1.5 text-primary-container hover:text-primary font-label-lg text-label-lg transition-colors" href="#">
+<span>← Back to Scam Academy</span>
+</a>
+<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-tertiary-fixed/40 text-tertiary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Quiz Complete</span>
+</span>
+</div>
+<!-- 2. Hero Completion & Score Summary Card -->
+<section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 md:p-8 space-y-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<!-- Left: Encouraging Copy & Badge -->
+<div class="lg:col-span-7 space-y-4">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">
+            Well done — you completed the Fake Job &amp; Online Task Quiz!
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            Every practice scenario helps you spot red flags faster in real life.
+          </p>
+<!-- Earned Badge -->
+<div class="pt-2">
+<div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="workspace_premium" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Achievement Unlocked</p>
+<p class="font-label-lg text-label-lg text-on-surface">Badge Earned: Job Scam Spotter</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Score Ring -->
+<div class="lg:col-span-5 flex flex-col items-center justify-center bg-surface-container-low/60 border border-outline-variant/30 rounded-xl p-6 text-center">
+<div class="relative w-32 h-32 flex items-center justify-center mb-3">
+<svg aria-hidden="true" class="w-full h-full -rotate-90" viewbox="0 0 120 120">
+<circle class="text-surface-container-highest" cx="60" cy="60" fill="none" r="52" stroke="currentColor" stroke-width="10"></circle>
+<circle class="text-primary-container" cx="60" cy="60" fill="none" r="52" stroke="currentColor" stroke-dasharray="326.73" stroke-dashoffset="65.35" stroke-linecap="round" stroke-width="10"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-on-surface">80%</span>
+</div>
+</div>
+<p class="font-title-lg text-title-lg text-on-surface">4 out of 5 indicators spotted</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Strong awareness of common job scam tactics</p>
+</div>
+</div>
+<!-- Private Learning Progress Indicator -->
+<div class="pt-4 border-t border-outline-variant/30">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary-container" data-icon="lock">lock</span>
+<span class="font-body-md text-body-md">Your learning progress is saved privately on this device (3 of 6 lessons completed • 50%).</span>
+</div>
+<span class="font-label-md text-label-md text-primary-container shrink-0">50% Complete</span>
+</div>
+<div aria-label="Overall academy progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="50" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 50%;"></div>
+</div>
+</div>
+</section>
+<!-- 3. Breakdown of Answers -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Correctly Identified Scam Indicators -->
+<div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 space-y-4">
+<div class="flex items-center justify-between gap-3 pb-3 border-b border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[22px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Correctly Identified Scam Indicators</h2>
+</div>
+<span class="px-3 py-1 rounded-full bg-tertiary-fixed/40 text-tertiary font-label-md text-label-md shrink-0">Spotted</span>
+</div>
+<ul class="divide-y divide-outline-variant/30">
+<li class="py-3.5 first:pt-1 last:pb-1 flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5 shrink-0" data-icon="check">check</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Upfront registration fee</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Asking for a LKR 2,500 deposit before starting.</p>
+</div>
+</li>
+<li class="py-3.5 first:pt-1 last:pb-1 flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5 shrink-0" data-icon="check">check</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Guaranteed daily income</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Promising LKR 8,500/day for minimal work.</p>
+</div>
+</li>
+<li class="py-3.5 first:pt-1 last:pb-1 flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5 shrink-0" data-icon="check">check</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Artificial urgency</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Pressuring you to reply within 1 hour.</p>
+</div>
+</li>
+<li class="py-3.5 first:pt-1 last:pb-1 flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5 shrink-0" data-icon="check">check</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Unverified payment channel</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Requesting transfer to a personal mobile wallet.</p>
+</div>
+</li>
+</ul>
+</div>
+<!-- Missed Indicator — Gentle Explanation -->
+<div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 flex flex-col justify-between space-y-4">
+<div class="space-y-4">
+<div class="flex items-center justify-between gap-3 pb-3 border-b border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary-container text-[22px]" data-icon="info" style="font-variation-settings: 'FILL' 1;">info</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Missed Indicator — Gentle Explanation</h2>
+</div>
+<span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md shrink-0">Worth noting</span>
+</div>
+<div class="bg-surface-container-low/70 border border-outline-variant/30 rounded-xl p-4 space-y-2.5">
+<p class="font-label-lg text-label-lg text-on-surface">Lookalike sender name &amp; disabled link</p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              The sender used a generic name ("LankaTask Demo") and a shortened link. Legitimate employers use official company domains. No worries — this is one of the trickiest signs to catch!
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant pt-2">
+<span class="material-symbols-outlined text-[18px] text-primary-container" data-icon="lightbulb">lightbulb</span>
+<span class="font-body-sm text-body-sm">Tip: Always hover or inspect the full domain before trusting a job offer link.</span>
+</div>
+</div>
+</section>
+<!-- 4. Recommended Next Lesson Card -->
+<section class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-6 md:p-8">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-2.5 max-w-2xl">
+<p class="font-label-md text-label-md text-primary-container">Recommended Next Step</p>
+<h2 class="font-headline-md text-headline-md text-on-surface">Checking Lookalike Links &amp; Phishing Pages Safely</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Learn how to inspect sender details and avoid lookalike websites without clicking.
+          </p>
+<div class="flex flex-wrap items-center gap-2 pt-1">
+<span class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">5 min</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Intermediate</span>
+<span class="px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm">Safe simulation</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+<button class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low active:scale-98 transition-all duration-200" type="button">
+            Retry this quiz
+          </button>
+<a class="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-98 transition-all duration-200" href="#">
+            Continue to next lesson →
+          </a>
+</div>
+</div>
+</section>
+<!-- 5. Educational Disclaimer Banner -->
+<aside aria-label="Educational disclaimer" class="bg-surface-container-low border border-outline-variant/40 rounded-xl p-4 md:p-5 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container text-[22px] mt-0.5 shrink-0" data-icon="shield">shield</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="font-semibold text-on-surface">Educational purposes only:</strong> Quiz results help build awareness and do not guarantee detection of all real-world scams. If you are unsure about a real message, use the ScamShield LK message checker or contact official authorities.
+      </p>
+</aside>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-6 gap-4">
+<p class="text-on-surface-variant dark:text-surface-variant font-body-sm text-body-sm">
+        © 2025 ScamShield LK. All rights reserved.
+      </p>
+<nav aria-label="Footer Navigation" class="flex flex-wrap items-center justify-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-200" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-200" href="#">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-200" href="#">Accessibility</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-200" href="#">Contact</a>
+</nav>
+</div>
+</footer>
+</body></html>

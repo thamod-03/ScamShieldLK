@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScamShield LK — Scam Academy: Spotting Fake Job &amp; Online Task Offers</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Public+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#d5e3ff",
+            "tertiary-fixed": "#7df9c3",
+            "secondary-container": "#6deffd",
+            "primary": "#005087",
+            "on-surface-variant": "#414750",
+            "on-surface": "#061c36",
+            "surface-container-low": "#f0f3ff",
+            "on-primary-fixed": "#001d36",
+            "secondary-fixed": "#85f3ff",
+            "tertiary-fixed-dim": "#5fdca8",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed": "#002114",
+            "on-tertiary-fixed-variant": "#005138",
+            "outline": "#717781",
+            "inverse-primary": "#9dcaff",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "background": "#f9f9ff",
+            "on-secondary-container": "#006b74",
+            "inverse-on-surface": "#ebf1ff",
+            "surface-container-high": "#dee9ff",
+            "surface-tint": "#0261a2",
+            "tertiary": "#00593d",
+            "on-primary-fixed-variant": "#00497c",
+            "secondary": "#006971",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#d1e4ff",
+            "surface-dim": "#c8dbfd",
+            "surface-bright": "#f9f9ff",
+            "surface-container": "#e7eeff",
+            "on-secondary-fixed-variant": "#004f55",
+            "on-background": "#061c36",
+            "primary-fixed-dim": "#9dcaff",
+            "surface": "#f9f9ff",
+            "outline-variant": "#c1c7d2",
+            "on-primary-container": "#d4e6ff",
+            "secondary-fixed-dim": "#52d8e5",
+            "inverse-surface": "#1e314c",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#1769aa",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d5e3ff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#7efbc4",
+            "on-secondary-fixed": "#002023",
+            "tertiary-container": "#007451"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-md": ["Manrope"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "display-lg": ["Manrope"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Manrope"],
+            "label-lg": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "headline-sm": ["Manrope"],
+            "display-lg-mobile": ["Manrope"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .text-scale-normal { font-size: 100%; }
+    .text-scale-large { font-size: 112.5%; }
+    .text-scale-xlarge { font-size: 125%; }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md text-body-md antialiased">
+<header class="bg-surface-container-lowest dark:bg-inverse-surface w-full sticky top-0 z-30 shadow-sm">
+<nav aria-label="Primary Navigation" class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-3">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 text-title-lg font-title-lg text-primary dark:text-inverse-primary font-bold tracking-tight" href="#">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span>ScamShield LK</span>
+</a>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary px-2 py-1.5 rounded-lg transition-all duration-200" href="#">Dashboard</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary px-2 py-1.5 rounded-lg transition-all duration-200" href="#">Check a message</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary px-2 py-1.5 rounded-lg transition-all duration-200" href="#">Ask assistant</a>
+<a aria-current="page" class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-lg text-label-lg px-2 py-1.5 transition-all duration-200" href="#">Learn</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary px-2 py-1.5 rounded-lg transition-all duration-200" href="#">ScamRadar</a>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div aria-label="Language selector" class="hidden sm:flex items-center bg-surface-container-low rounded-lg p-1 border border-outline-variant/40" role="group">
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm" type="button">English</button>
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors" type="button">සිංහල</button>
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors" type="button">தமிழ்</button>
+</div>
+<a class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all duration-200" href="#">Sign in</a>
+</div>
+</nav>
+</header>
+<main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-8 text-scale-normal transition-all duration-200" id="lesson-content">
+<section class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/40 space-y-5">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<a class="inline-flex items-center gap-2 text-primary font-label-lg text-label-lg hover:underline min-h-[44px]" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+<span>Back to Scam Academy</span>
+</a>
+<div class="flex items-center gap-4">
+<div aria-label="Text size" class="flex items-center gap-2" role="group">
+<span class="text-on-surface-variant font-label-md text-label-md hidden sm:inline">Text size:</span>
+<div class="inline-flex items-center bg-surface-container-low rounded-lg p-1 border border-outline-variant/40">
+<button class="size-btn px-3 py-1.5 rounded-md bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm min-h-[36px]" data-size="normal" title="Normal text size" type="button">A-</button>
+<button class="size-btn px-3 py-1.5 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md min-h-[36px]" data-size="large" title="Large text size" type="button">A</button>
+<button class="size-btn px-3 py-1.5 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md min-h-[36px]" data-size="xlarge" title="Extra large text size" type="button">A+</button>
+</div>
+</div>
+<a class="inline-flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-label-lg text-label-lg transition-colors" href="#">Skip lesson</a>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Spotting Fake Job &amp; Online Task Offers</h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span>5 min • Beginner</span>
+</span>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Lesson 2 of 6 • Part-Time &amp; Online Task Job Scams</span>
+<span class="text-primary">35% complete</span>
+</div>
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="35" class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden" role="progressbar">
+<div class="h-full bg-primary-container rounded-full" style="width: 35%;"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="bg-surface-container-lowest rounded-xl p-6 md:p-8 border border-outline-variant/40 space-y-5">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-fixed/40 text-on-secondary-container font-label-lg text-label-lg">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span>Practice scenario — not a real offer</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">This is a safe, fictional example for learning. No links work or can be clicked.</p>
+</div>
+<div class="relative rounded-xl border-2 border-dashed border-secondary/40 bg-surface-container-low p-6 md:p-8">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Fictional Sender (Example Only)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Simulated WhatsApp Message</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm tracking-wide">SIMULATED EXAMPLE</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/40 shadow-sm max-w-3xl">
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+            "Hello! Our company 'LankaTask Demo' is hiring part-time product reviewers. Earn <span class="font-semibold text-on-surface">LKR 8,500 guaranteed every day</span> working 30 mins from home! <span class="font-semibold text-on-surface">Only 3 spots left—reply within 1 hour</span> to claim yours. To activate your account, <span class="font-semibold text-on-surface">pay a refundable LKR 2,500 registration fee</span>. <span class="text-on-surface-variant italic">[Link disabled in practice mode]</span>"
+          </p>
+</div>
+</div>
+</section>
+<section class="bg-surface-container-lowest rounded-xl p-6 md:p-8 border border-outline-variant/40 space-y-6">
+<div class="space-y-1">
+<h2 class="font-headline-md text-headline-md text-on-surface">Which warning signs do you spot in this practice message?</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Select all that apply.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="options-grid">
+<button class="option-card selected group text-left p-5 rounded-xl border-2 border-primary-container bg-primary-fixed/30 transition-all duration-200 min-h-[88px] flex items-start gap-4" data-correct="true" type="button">
+<span class="checkbox-icon material-symbols-outlined text-primary text-[24px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_box</span>
+<div class="space-y-1">
+<p class="font-title-lg text-title-lg text-on-surface">Upfront registration fee</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Asking you to pay LKR 2,500 before starting.</p>
+</div>
+</button>
+<button class="option-card selected group text-left p-5 rounded-xl border-2 border-primary-container bg-primary-fixed/30 transition-all duration-200 min-h-[88px] flex items-start gap-4" data-correct="true" type="button">
+<span class="checkbox-icon material-symbols-outlined text-primary text-[24px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_box</span>
+<div class="space-y-1">
+<p class="font-title-lg text-title-lg text-on-surface">Guaranteed daily income</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Promising LKR 8,500/day for minimal work.</p>
+</div>
+</button>
+<button class="option-card selected group text-left p-5 rounded-xl border-2 border-primary-container bg-primary-fixed/30 transition-all duration-200 min-h-[88px] flex items-start gap-4" data-correct="true" type="button">
+<span class="checkbox-icon material-symbols-outlined text-primary text-[24px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_box</span>
+<div class="space-y-1">
+<p class="font-title-lg text-title-lg text-on-surface">Pressure to act</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Saying 'only 3 spots left' and 'reply within 1 hour'.</p>
+</div>
+</button>
+<button class="option-card group text-left p-5 rounded-xl border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 min-h-[88px] flex items-start gap-4" data-correct="false" type="button">
+<span class="checkbox-icon material-symbols-outlined text-outline text-[24px] mt-0.5">check_box_outline_blank</span>
+<div class="space-y-1">
+<p class="font-title-lg text-title-lg text-on-surface">Friendly greeting</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Starting the message with 'Hello!'.</p>
+</div>
+</button>
+</div>
+<div class="hidden rounded-xl bg-surface-container-low p-4 border border-outline-variant/40 flex items-start gap-3" id="hint-box">
+<span class="material-symbols-outlined text-primary mt-0.5">lightbulb</span>
+<p class="font-body-md text-body-md text-on-surface">Look closely at what the sender is asking you to pay, how realistic the daily pay sounds, and whether they are rushing you to reply.</p>
+</div>
+<div class="flex flex-wrap items-center justify-end gap-4 pt-2">
+<button class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-colors" id="hint-btn" type="button">Show hint</button>
+<button class="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors" id="submit-btn" type="button">Submit answer</button>
+</div>
+</section>
+<section class="bg-surface-container-lowest rounded-xl p-6 md:p-8 border border-outline-variant/40 space-y-6" id="feedback-section">
+<div class="flex items-center gap-3 p-4 rounded-xl bg-tertiary-fixed/30 border border-tertiary/20">
+<span class="material-symbols-outlined text-tertiary text-[28px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<h2 class="font-headline-sm text-headline-sm text-on-tertiary-fixed">Great job — you spotted all 3 warning signs!</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<h3 class="font-title-lg text-title-lg text-on-surface">Upfront registration fee</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Legitimate employers never ask job seekers to pay a deposit or activation fee to get hired.</p>
+</div>
+<div class="p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+<h3 class="font-title-lg text-title-lg text-on-surface">Guaranteed daily income</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Unrealistic, guaranteed payouts for simple online tasks are a common hook in task-based job scams.</p>
+</div>
+<div class="p-5 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-2">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+<h3 class="font-title-lg text-title-lg text-on-surface">Pressure to act</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Artificial urgency is used to rush your decision before you can verify the offer.</p>
+</div>
+</div>
+<div class="rounded-xl bg-surface-container-low p-6 border border-outline-variant/40 space-y-4">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">shield</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Safe Next Steps</h3>
+</div>
+<ul class="space-y-3">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5">check</span>
+<span class="font-body-lg text-body-lg text-on-surface">Do not pay any registration, deposit, or "VIP task" fee.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5">check</span>
+<span class="font-body-lg text-body-lg text-on-surface">Verify the company independently through official websites or phone numbers.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5">check</span>
+<span class="font-body-lg text-body-lg text-on-surface">If you're unsure about a real message, check it with ScamShield LK's message checker.</span>
+</li>
+</ul>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-outline-variant/40">
+<a class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-label-lg text-label-lg transition-colors" href="#">Skip lesson</a>
+<a class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors" href="#">
+<span>Next lesson</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</a>
+</div>
+</section>
+</main>
+<footer class="bg-surface-container-low dark:bg-inverse-surface w-full mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-6 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">© 2025 ScamShield LK. All rights reserved.</p>
+<div class="flex flex-wrap items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Accessibility</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Contact</a>
+</div>
+</div>
+</footer>
+<script>
+    const sizeButtons = document.querySelectorAll('.size-btn');
+    const lessonContent = document.getElementById('lesson-content');
+    sizeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sizeButtons.forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        btn.classList.remove('text-on-surface-variant');
+        lessonContent.classList.remove('text-scale-normal', 'text-scale-large', 'text-scale-xlarge');
+        lessonContent.classList.add('text-scale-' + btn.dataset.size);
+      });
+    });
+
+    const optionCards = document.querySelectorAll('.option-card');
+    optionCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const isSelected = card.classList.toggle('selected');
+        const icon = card.querySelector('.checkbox-icon');
+        if (isSelected) {
+          card.classList.remove('border', 'border-outline-variant/60', 'bg-surface-container-lowest');
+          card.classList.add('border-2', 'border-primary-container', 'bg-primary-fixed/30');
+          icon.textContent = 'check_box';
+          icon.classList.remove('text-outline');
+          icon.classList.add('text-primary');
+          icon.style.fontVariationSettings = "'FILL' 1";
+        } else {
+          card.classList.remove('border-2', 'border-primary-container', 'bg-primary-fixed/30');
+          card.classList.add('border', 'border-outline-variant/60', 'bg-surface-container-lowest');
+          icon.textContent = 'check_box_outline_blank';
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-outline');
+          icon.style.fontVariationSettings = "'FILL' 0";
+        }
+      });
+    });
+
+    const hintBtn = document.getElementById('hint-btn');
+    const hintBox = document.getElementById('hint-box');
+    hintBtn.addEventListener('click', () => {
+      hintBox.classList.toggle('hidden');
+    });
+
+    const submitBtn = document.getElementById('submit-btn');
+    const feedbackSection = document.getElementById('feedback-section');
+    submitBtn.addEventListener('click', () => {
+      feedbackSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  </script>
+</body></html>

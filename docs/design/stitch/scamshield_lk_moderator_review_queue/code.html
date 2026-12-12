@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScamShield LK — ScamRadar Moderator Queue</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Public+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#002114",
+            "surface-tint": "#0261a2",
+            "primary-fixed": "#d1e4ff",
+            "secondary-fixed-dim": "#52d8e5",
+            "outline": "#717781",
+            "on-primary-fixed": "#001d36",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#9dcaff",
+            "tertiary-fixed-dim": "#5fdca8",
+            "surface-container-low": "#f0f3ff",
+            "secondary": "#006971",
+            "surface-container-high": "#dee9ff",
+            "secondary-fixed": "#85f3ff",
+            "surface-container": "#e7eeff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#d5e3ff",
+            "surface": "#f9f9ff",
+            "tertiary-container": "#007451",
+            "tertiary": "#00593d",
+            "secondary-container": "#6deffd",
+            "error-container": "#ffdad6",
+            "primary-container": "#1769aa",
+            "surface-variant": "#d5e3ff",
+            "on-tertiary-container": "#7efbc4",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#061c36",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#006b74",
+            "on-primary": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "outline-variant": "#c1c7d2",
+            "on-error-container": "#93000a",
+            "primary": "#005087",
+            "tertiary-fixed": "#7df9c3",
+            "inverse-surface": "#1e314c",
+            "on-secondary-fixed": "#002023",
+            "background": "#f9f9ff",
+            "surface-dim": "#c8dbfd",
+            "inverse-on-surface": "#ebf1ff",
+            "on-background": "#061c36",
+            "on-surface-variant": "#414750",
+            "on-primary-fixed-variant": "#00497c",
+            "on-secondary-fixed-variant": "#004f55",
+            "on-tertiary-fixed-variant": "#005138",
+            "inverse-primary": "#9dcaff",
+            "on-primary-container": "#d4e6ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "title-lg": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "label-md": ["Public Sans"],
+            "display-lg-mobile": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "label-lg": ["Public Sans"],
+            "body-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Manrope"],
+            "display-lg": ["Manrope"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Public Sans"]
+          },
+          "fontSize": {
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .redacted-mask {
+      background-color: #061c36;
+      color: #061c36;
+      border-radius: 0.25rem;
+      padding: 0 0.25rem;
+      user-select: none;
+      transition: all 150ms ease;
+    }
+    .pii-highlight-name {
+      background-color: #ffdad6;
+      color: #93000a;
+      border-radius: 0.25rem;
+      padding: 0 0.25rem;
+      font-weight: 500;
+    }
+    .pii-highlight-phone {
+      background-color: #d1e4ff;
+      color: #001d36;
+      border-radius: 0.25rem;
+      padding: 0 0.25rem;
+      font-weight: 500;
+    }
+    .pii-highlight-bank {
+      background-color: #85f3ff;
+      color: #002023;
+      border-radius: 0.25rem;
+      padding: 0 0.25rem;
+      font-weight: 500;
+    }
+    .pii-highlight-url {
+      background-color: #dee9ff;
+      color: #00497c;
+      border-radius: 0.25rem;
+      padding: 0 0.25rem;
+      font-weight: 500;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- Restricted Internal Admin Header (No public navigation) -->
+<header class="bg-surface-container-lowest sticky top-0 z-30 shadow-[0_2px_12px_rgba(6,28,54,0.05)]">
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+<div class="flex items-center gap-3 flex-wrap">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+</div>
+<div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">ScamRadar Moderator Queue</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+                RESTRICTED INTERNAL WORKSPACE
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">ScamShield LK • Civic Trust Operations &amp; PII Redaction</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3 self-start sm:self-center">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/50">
+<span class="material-symbols-outlined text-[18px] text-primary">verified_user</span>
+<span class="font-label-md text-label-md text-on-surface">Reviewer: A. Perera (Senior Moderator) • Role: L2</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<!-- Queue Status Tabs & Search/Filter Bar -->
+<section aria-label="Queue Controls" class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-4 space-y-4">
+<!-- Status Tabs -->
+<div aria-label="Moderation queue status" class="flex flex-wrap items-center gap-2" role="tablist">
+<button aria-selected="true" class="queue-tab px-4 py-2 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary transition-colors min-h-[44px] flex items-center gap-2" data-status-filter="all" role="tab" type="button">
+<span>All Reports</span>
+<span class="px-2 py-0.5 rounded-full bg-on-primary/20 text-on-primary font-label-sm text-label-sm">61</span>
+</button>
+<button aria-selected="false" class="queue-tab px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors min-h-[44px] flex items-center gap-2" data-status-filter="Pending" role="tab" type="button">
+<span>Pending (14)</span>
+</button>
+<button aria-selected="false" class="queue-tab px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors min-h-[44px] flex items-center gap-2" data-status-filter="Duplicate" role="tab" type="button">
+<span>Duplicate (5)</span>
+</button>
+<button aria-selected="false" class="queue-tab px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors min-h-[44px] flex items-center gap-2" data-status-filter="Needs redaction" role="tab" type="button">
+<span>Needs redaction (4)</span>
+</button>
+<button aria-selected="false" class="queue-tab px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors min-h-[44px] flex items-center gap-2" data-status-filter="Approved" role="tab" type="button">
+<span>Approved (38)</span>
+</button>
+</div>
+<!-- Search and Filter Controls -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-outline-variant/40">
+<div class="md:col-span-5 relative">
+<label class="sr-only" for="queue-search">Search internal report ID, category, district, or date</label>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full min-h-[44px] pl-10 pr-4 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="queue-search" placeholder="Search Report ID (e.g. RPT-2025-0842), category, district, or date..." type="text"/>
+</div>
+<div class="md:col-span-3">
+<label class="sr-only" for="filter-category">Filter by Category</label>
+<select class="w-full min-h-[44px] px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="filter-category">
+<option value="">All Categories</option>
+<option value="Bank Impersonation">Bank Impersonation</option>
+<option value="Fake Job Offer">Fake Job Offer</option>
+<option value="Parcel Delivery Fee">Parcel Delivery Fee</option>
+<option value="Mobile Wallet">Mobile Wallet</option>
+<option value="Investment/Crypto">Investment/Crypto</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<label class="sr-only" for="filter-district">Filter by District</label>
+<select class="w-full min-h-[44px] px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="filter-district">
+<option value="">All Districts</option>
+<option value="Colombo">Colombo</option>
+<option value="Kandy">Kandy</option>
+<option value="Gampaha">Gampaha</option>
+<option value="Galle">Galle</option>
+<option value="Kurunegala">Kurunegala</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<label class="sr-only" for="filter-date">Filter by Date</label>
+<select class="w-full min-h-[44px] px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="filter-date">
+<option value="">All Dates</option>
+<option value="2025-05-14">2025-05-14</option>
+<option value="2025-05-13">2025-05-13</option>
+<option value="2025-05-12">2025-05-12</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Split-View Workspace: Table (Left) + Detail Panel (Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left: Accessible Queue Table -->
+<section aria-label="Submitted Scam Reports" class="lg:col-span-5 bg-surface-container-lowest rounded-xl border border-outline-variant/50 overflow-hidden">
+<div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant/40 flex items-center justify-between">
+<h2 class="font-title-lg text-title-lg text-on-surface">Incoming Queue</h2>
+<span class="font-label-md text-label-md text-on-surface-variant">Showing 5 of 61</span>
+</div>
+<div class="overflow-x-auto">
+<table aria-label="ScamRadar Moderator Queue Table" class="w-full text-left border-collapse" role="grid">
+<thead>
+<tr class="border-b border-outline-variant/50 bg-surface text-on-surface-variant font-label-md text-label-md">
+<th class="py-3 px-4" scope="col">Report ID</th>
+<th class="py-3 px-3" scope="col">Category</th>
+<th class="py-3 px-3" scope="col">District</th>
+<th class="py-3 px-3" scope="col">Submitted Date</th>
+<th class="py-3 px-4" scope="col">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40" id="queue-table-body">
+<!-- Row 1: Actively Selected -->
+<tr aria-selected="true" class="queue-row cursor-pointer bg-primary-fixed/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-container transition-colors" data-category="Bank Impersonation" data-date="2025-05-14" data-district="Colombo" data-report-id="RPT-2025-0842" data-status="Needs redaction" tabindex="0">
+<td class="py-3.5 px-4 font-label-lg text-label-lg text-primary whitespace-nowrap">RPT-2025-0842</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface">Bank Impersonation</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface-variant">Colombo</td>
+<td class="py-3.5 px-3 font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">2025-05-14</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[15px]">ink_eraser</span>
+                    Needs redaction
+                  </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr aria-selected="false" class="queue-row cursor-pointer hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-container transition-colors" data-category="Fake Job Offer" data-date="2025-05-14" data-district="Kandy" data-report-id="RPT-2025-0841" data-status="Pending" tabindex="0">
+<td class="py-3.5 px-4 font-label-lg text-label-lg text-primary whitespace-nowrap">RPT-2025-0841</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface">Fake Job Offer</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface-variant">Kandy</td>
+<td class="py-3.5 px-3 font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">2025-05-14</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-primary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[15px]">schedule</span>
+                    Pending
+                  </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr aria-selected="false" class="queue-row cursor-pointer hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-container transition-colors" data-category="Parcel Delivery Fee" data-date="2025-05-13" data-district="Gampaha" data-report-id="RPT-2025-0839" data-status="Duplicate" tabindex="0">
+<td class="py-3.5 px-4 font-label-lg text-label-lg text-primary whitespace-nowrap">RPT-2025-0839</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface">Parcel Delivery Fee</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface-variant">Gampaha</td>
+<td class="py-3.5 px-3 font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">2025-05-13</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[15px]">content_copy</span>
+                    Duplicate
+                  </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr aria-selected="false" class="queue-row cursor-pointer hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-container transition-colors" data-category="Mobile Wallet" data-date="2025-05-13" data-district="Galle" data-report-id="RPT-2025-0836" data-status="Pending" tabindex="0">
+<td class="py-3.5 px-4 font-label-lg text-label-lg text-primary whitespace-nowrap">RPT-2025-0836</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface">Mobile Wallet</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface-variant">Galle</td>
+<td class="py-3.5 px-3 font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">2025-05-13</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-primary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[15px]">schedule</span>
+                    Pending
+                  </span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr aria-selected="false" class="queue-row cursor-pointer hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-container transition-colors" data-category="Investment/Crypto" data-date="2025-05-12" data-district="Kurunegala" data-report-id="RPT-2025-0831" data-status="Approved" tabindex="0">
+<td class="py-3.5 px-4 font-label-lg text-label-lg text-primary whitespace-nowrap">RPT-2025-0831</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface">Investment/Crypto</td>
+<td class="py-3.5 px-3 font-body-md text-body-md text-on-surface-variant">Kurunegala</td>
+<td class="py-3.5 px-3 font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap">2025-05-12</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[15px]">check_circle</span>
+                    Approved
+                  </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Right: Detail Panel (Split-View) -->
+<section aria-label="Report Review Detail Panel" class="lg:col-span-7 space-y-6">
+<!-- Active Report Header Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+<div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface" id="detail-report-id">RPT-2025-0842</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-md text-label-md" id="detail-category-badge">Bank Impersonation</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md" id="detail-district-badge">Colombo</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Submitted 2025-05-14 09:42 IST • Source: Public Web Form (Sinhala/English)</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">ink_eraser</span>
+              Needs redaction
+            </span>
+</div>
+</div>
+<!-- Section 1: Private Submitted Evidence (Restricted — Never Published) -->
+<div class="bg-surface-container-lowest rounded-xl border border-error/30 overflow-hidden">
+<div class="px-5 py-3.5 bg-error-container/40 border-b border-error/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[20px]">visibility_off</span>
+<h3 class="font-title-lg text-title-lg text-on-error-container">Private Submitted Evidence (Restricted — Never Published)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-error-container uppercase tracking-wider">Internal Eyes Only</span>
+</div>
+<div class="p-5 space-y-4">
+<!-- Raw Message with Highlighted PII -->
+<div class="p-4 rounded-lg bg-surface border border-outline-variant/50 font-body-md text-body-md text-on-surface leading-relaxed">
+              "Dear <span class="pii-target pii-highlight-name" data-pii="name">K. D. Silva</span>, your Sampath Bank account <span class="pii-target pii-highlight-bank" data-pii="bank">1004 5829 3310</span> has been temporarily suspended due to KYC mismatch. Please verify immediately via <span class="pii-target pii-highlight-url" data-pii="url">http://sampath-kyc-verify-lk.com/login</span> or call our officer <span class="pii-target pii-highlight-name" data-pii="name">Nimal Perera</span> on <span class="pii-target pii-highlight-phone" data-pii="phone">+94 77 482 9104</span> within 2 hours to avoid permanent block."
+            </div>
+<!-- Interactive Redaction Controls -->
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-2.5">Interactive PII Redaction Toggles (click to mask/unmask):</p>
+<div class="flex flex-wrap gap-2.5">
+<button aria-pressed="false" class="pii-toggle min-h-[44px] px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-2 transition-colors" data-toggle-pii="name" type="button">
+<span class="material-symbols-outlined text-[18px] text-error">person_off</span>
+<span>Redact Names (2)</span>
+</button>
+<button aria-pressed="false" class="pii-toggle min-h-[44px] px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-2 transition-colors" data-toggle-pii="phone" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">phone_disabled</span>
+<span>Redact Phone numbers (1)</span>
+</button>
+<button aria-pressed="false" class="pii-toggle min-h-[44px] px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-2 transition-colors" data-toggle-pii="bank" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">account_balance</span>
+<span>Redact Bank/account data (1)</span>
+</button>
+<button aria-pressed="false" class="pii-toggle min-h-[44px] px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low font-label-md text-label-md text-on-surface flex items-center gap-2 transition-colors" data-toggle-pii="url" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">link_off</span>
+<span>Redact URLs (1)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: Proposed Public Summary (Anonymized Preview) -->
+<div class="bg-surface-container-lowest rounded-xl border border-tertiary/30 overflow-hidden">
+<div class="px-5 py-3.5 bg-tertiary-fixed/30 border-b border-tertiary/20 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">public</span>
+<h3 class="font-title-lg text-title-lg text-on-tertiary-fixed-variant">Proposed Public Summary (Anonymized Preview)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant uppercase tracking-wider">Public ScamRadar</span>
+</div>
+<div class="p-5 space-y-4">
+<div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant/40 space-y-2">
+<p class="font-label-lg text-label-lg text-on-surface">Pattern: Urgent Bank KYC Suspension Phishing (Colombo)</p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Scammers impersonate local commercial banks via SMS, claiming the recipient's account is suspended due to a KYC mismatch. Victims are urged to click a lookalike verification link or call a fraudulent mobile number within 2 hours.
+              </p>
+</div>
+<!-- Prominent Anonymization Notice -->
+<div class="flex items-start gap-3 p-3.5 rounded-lg bg-secondary-fixed/30 border border-secondary/20">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">shield</span>
+<p class="font-body-sm text-body-sm text-on-secondary-fixed-variant">
+<strong>Public alerts are aggregate and anonymized.</strong> No personal data, phone numbers, or account details are ever published.
+              </p>
+</div>
+</div>
+</div>
+<!-- Duplicate Grouping & Moderation Actions -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-5 space-y-5">
+<!-- Duplicate Grouping -->
+<div class="space-y-2 pb-4 border-b border-outline-variant/40">
+<label class="font-title-lg text-title-lg text-on-surface block" for="duplicate-group">Duplicate Grouping</label>
+<div class="flex flex-col sm:flex-row gap-3">
+<select class="flex-1 min-h-[44px] px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" id="duplicate-group">
+<option value="">Not a duplicate — keep as standalone pattern</option>
+<option selected="" value="RPT-2025-0819">Group as duplicate of RPT-2025-0819 — Bank Impersonation (Colombo)</option>
+<option value="RPT-2025-0794">Group as duplicate of RPT-2025-0794 — Commercial Bank KYC SMS (Gampaha)</option>
+</select>
+<button class="min-h-[44px] px-4 py-2 rounded-lg border border-primary-container text-primary-container hover:bg-primary-fixed/30 font-label-lg text-label-lg transition-colors whitespace-nowrap" type="button">
+                Link Report
+              </button>
+</div>
+</div>
+<!-- Explicit Confirmation Checkbox -->
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50">
+<label class="flex items-start gap-3 cursor-pointer">
+<input class="mt-0.5 w-5 h-5 rounded border-outline text-primary-container focus:ring-2 focus:ring-primary-container" id="confirm-redaction-checkbox" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">
+                I confirm all personal data, phone numbers, bank details, and URLs have been redacted and this summary is safe for public ScamRadar.
+              </span>
+</label>
+</div>
+<!-- Action Buttons + Reject Reason -->
+<div class="space-y-3">
+<div class="flex flex-wrap items-center gap-3">
+<button class="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center gap-2 transition-opacity opacity-50 cursor-not-allowed" disabled="" id="approve-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+                Approve for publication
+              </button>
+<button class="min-h-[44px] px-4 py-2.5 rounded-lg border border-primary-container text-primary-container hover:bg-primary-fixed/30 font-label-lg text-label-lg flex items-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+                Request edits
+              </button>
+<button class="min-h-[44px] px-4 py-2.5 rounded-lg border border-error text-error hover:bg-error-container/40 font-label-lg text-label-lg flex items-center gap-2 transition-colors" id="reject-toggle-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+                Reject with reason
+              </button>
+</div>
+<!-- Reject Reason Selector (Hidden until toggled) -->
+<div class="hidden p-3.5 rounded-lg bg-error-container/20 border border-error/30 space-y-2" id="reject-reason-box">
+<label class="font-label-md text-label-md text-on-error-container block" for="reject-reason-select">Select rejection reason:</label>
+<div class="flex flex-col sm:flex-row gap-2">
+<select class="flex-1 min-h-[44px] px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-error" id="reject-reason-select">
+<option value="Insufficient evidence">Insufficient evidence / unverifiable claim</option>
+<option value="Not a scam">Not a scam / legitimate service notification</option>
+<option value="Spam or test">Spam or test submission</option>
+<option value="Unredactable PII">Contains unredactable sensitive PII</option>
+</select>
+<button class="min-h-[44px] px-4 py-2 rounded-lg bg-error text-on-error font-label-lg text-label-lg" type="button">Confirm Reject</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Audit History & Reviewer Identity -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-5">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">history</span>
+            Audit History &amp; Reviewer Identity
+          </h3>
+<ol class="space-y-3 border-l-2 border-outline-variant/60 ml-2 pl-4">
+<li class="relative">
+<span class="font-label-md text-label-md text-on-surface">2025-05-14 09:42 IST — Report Submitted</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ingested via Public Web Form • District: Colombo</p>
+</li>
+<li class="relative">
+<span class="font-label-md text-label-md text-on-surface">2025-05-14 09:42 IST — Automated PII Scan</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">System flagged 2 Names, 1 Phone Number, 1 Bank Account, 1 URL • Status set to Needs redaction</p>
+</li>
+<li class="relative">
+<span class="font-label-md text-label-md text-on-surface">2025-05-14 10:05 IST — Assigned to A. Perera (MOD-L2-04)</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Opened in ScamRadar Moderator Queue for redaction verification</p>
+</li>
+</ol>
+</div>
+</section>
+</div>
+</main>
+<script>
+    // Interactive PII Redaction Toggles
+    document.querySelectorAll('.pii-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-toggle-pii');
+        const isPressed = btn.getAttribute('aria-pressed') === 'true';
+        btn.setAttribute('aria-pressed', String(!isPressed));
+        btn.classList.toggle('bg-primary-fixed/40', !isPressed);
+        btn.classList.toggle('border-primary-container', !isPressed);
+
+        document.querySelectorAll(`.pii-target[data-pii="${type}"]`).forEach(span => {
+          span.classList.toggle('redacted-mask', !isPressed);
+        });
+      });
+    });
+
+    // Explicit Confirmation Checkbox enables/disables Approve button
+    const confirmCheckbox = document.getElementById('confirm-redaction-checkbox');
+    const approveBtn = document.getElementById('approve-btn');
+    confirmCheckbox.addEventListener('change', () => {
+      if (confirmCheckbox.checked) {
+        approveBtn.disabled = false;
+        approveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        approveBtn.classList.add('hover:bg-primary');
+      } else {
+        approveBtn.disabled = true;
+        approveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        approveBtn.classList.remove('hover:bg-primary');
+      }
+    });
+
+    // Reject Reason Toggle
+    document.getElementById('reject-toggle-btn').addEventListener('click', () => {
+      document.getElementById('reject-reason-box').classList.toggle('hidden');
+    });
+
+    // Queue Row Selection & Keyboard Navigation
+    const rows = document.querySelectorAll('.queue-row');
+    rows.forEach(row => {
+      const selectRow = () => {
+        rows.forEach(r => {
+          r.setAttribute('aria-selected', 'false');
+          r.classList.remove('bg-primary-fixed/40');
+        });
+        row.setAttribute('aria-selected', 'true');
+        row.classList.add('bg-primary-fixed/40');
+        document.getElementById('detail-report-id').textContent = row.dataset.reportId;
+        document.getElementById('detail-category-badge').textContent = row.dataset.category;
+        document.getElementById('detail-district-badge').textContent = row.dataset.district;
+      };
+      row.addEventListener('click', selectRow);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectRow();
+        }
+      });
+    });
+
+    // Queue Status Tabs Filtering
+    const tabs = document.querySelectorAll('.queue-tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-primary-container', 'text-on-primary');
+          t.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.add('bg-primary-container', 'text-on-primary');
+        tab.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+
+        const filter = tab.dataset.statusFilter;
+        rows.forEach(row => {
+          if (filter === 'all' || row.dataset.status === filter) {
+            row.classList.remove('hidden');
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

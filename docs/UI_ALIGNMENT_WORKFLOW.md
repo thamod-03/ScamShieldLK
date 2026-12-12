@@ -1,0 +1,278 @@
+# UI alignment workflow: Stitch screens → production frontend
+
+This plan closes the gap between the approved Google Stitch screens and the frontend currently in the repository, and folds in the outstanding fixes from the December 2026 repository review. It follows [`FEATURE_BASED_AGENT_WORKFLOW.md`](FEATURE_BASED_AGENT_WORKFLOW.md): one slice per branch and PR, Codex as lead implementer, Claude Code as specialist/reviewer, product owner approves decisions marked **Decision**.
+
+## Source of truth
+
+- **Screens:** [`docs/design/stitch/<screen>/screen.png`](design/stitch/) (visual target) and `code.html` (token and copy reference only).
+- **Rules that override the screens:** `CLAUDE.md`, `AGENTS.md`, `SECURITY_AND_PRIVACY.md`, `AI_SAFETY.md`, `DATA_AND_MODERATION.md`. Where a screen conflicts with these, the rule wins and the conflict is listed under the slice.
+- **Do not paste Stitch `code.html` into the app.** It loads Tailwind and Google Fonts from CDNs and uses Material Symbols, all of which the nonce Content Security Policy in `proxy.ts` blocks, and it hard-codes sample data. Rebuild each screen from shared components.
+
+| Stitch folder | Route | Slice |
+|---|---|---|
+| `scamshield_lk_home_dashboard` | `/` | UI-04 |
+| `scamshield_lk_detector_input` | `/detector` | UI-05 |
+| `scamshield_lk_analysis_result` | `/detector/[analysisId]` | UI-06 |
+| `scamshield_lk_ai_assistant` | `/assistant` | UI-07 |
+| `scamshield_lk_scam_academy` | `/academy` | UI-08 |
+| `scamshield_lk_academy_lesson` | `/academy/[lessonSlug]` | UI-09 |
+| `scamshield_lk_quiz_completion` | `/academy/[lessonSlug]/quiz` | UI-10 |
+| `scamshield_lk_scamradar_trends` | `/radar` | UI-11 |
+| `scamshield_lk_report_scam_pattern` | `/radar/report` | UI-12 |
+| `scamshield_lk_moderator_review_queue` | `/moderation` | UI-13 |
+| `scamshield_lk_sign_in`, `scamshield_lk_sign_in_create_account` | `/sign-in`, `/account` | UI-14 |
+| *(no screen)* | `/assistant/review`, footer pages | UI-03, UI-15 |
+
+## Gap summary
+
+What differs on every screen, so it is handled once in the foundation slices rather than per page:
+
+| Area | Stitch target | Current frontend |
+|---|---|---|
+| Styling system | Tailwind tokens (Material 3 palette, spacing, radius, type scale) | One hand-minified `app/globals.css`; Tailwind installed but unused |
+| Typography | Manrope headings, Inter body, Public Sans labels | Arial everywhere |
+| Sinhala/Tamil glyphs | Not addressed in exports | Not addressed; Manrope/Inter have no Sinhala or Tamil glyphs, so a Noto fallback is required |
+| Icons | Material Symbols (CDN) | lucide-react (keep lucide; CSP-safe) |
+| Header | Underlined active nav item, segmented EN/සිං/தமி switcher, filled "Sign in" button | Similar structure, different styling |
+| Footer | Privacy Policy, Terms of Service, Accessibility, Contact | Pages do not exist |
+| Page header pattern | Pill eyebrow with icon, large heading, intro | Plain uppercase eyebrow text |
+| Callouts | Tinted privacy/info/warning panels with icon | Inconsistent per page |
+| Mobile | Exports are desktop-only | Basic breakpoints exist; mobile behaviour must be specified in each slice |
+
+## Design decisions
+
+**Status (2026-12-12):** the product owner approved the recommended default for every decision below. Treat the last column as the resolved outcome; reopen a decision only with a new product-owner direction and an update to the affected feature brief.
+
+| # | Decision | Screens | Conflict | Resolved outcome |
+|---|---|---|---|---|
+| D1 | Self-service account creation | Sign-in screens show a "Create account" tab with name, password and confirm fields | F-02 and `scamshield-plan.md` exclude self-service sign-up | Keep sign-up excluded and build the single sign-in card; revisit with a new F-02 brief if wanted |
+| D2 | "Forgot password?" link | Sign-in | Not in F-02 scope; needs Supabase reset-email flow and new pages | Omit until F-02 is extended; show "Contact your administrator" help text |
+| D3 | Anonymous Academy progress "saved on this device" | Academy catalogue, quiz completion | Anonymous progress is currently page memory only | Allow lesson-completion markers (no answers or scores) in `localStorage` with a clear-progress control; update F-08 and privacy docs |
+| D4 | Partial progress ("60% complete", "Resume lesson") and badges | Academy catalogue, lesson, quiz | No step-level progress or badge model exists | Phase in: completion-only status first; badges as local display derived from completion, no new server data |
+| D5 | Optional "retain for pattern analysis and trend research" consent | Report form | No documented purpose, retention period or minimisation for research use | Do not add; keep the existing required moderation-storage acknowledgement |
+| D6 | District required on report form | Report form marks it required | Current form keeps it optional for privacy | Keep optional with a "Prefer not to say" option |
+| D7 | Human-readable report IDs (e.g. `RPT-2025-0842`) and reviewer name/role badge | Moderator queue | Reports use opaque UUIDs; moderator profile names are not stored | Display a short opaque prefix (first 8 chars); show the signed-in moderator's email only to themselves |
+| D8 | "Request edits" moderator action | Moderator queue | The API has triage / needs_redaction / duplicate_candidate / rejected only | Map the button to `needs_redaction` |
+| D9 | Multi-turn assistant chat | Assistant | Sending prior turns to Groq widens data sent to the provider | Keep single-question requests; show the current question and answer in chat layout without history |
+| D10 | Footer pages content | All | No approved privacy policy, terms, accessibility statement or contact | Create routes with clearly marked draft content, or hide links until content is approved |
+
+## Slice plan
+
+Order is dependency-driven. UI-00 to UI-03 are serial; UI-04 to UI-14 can run in parallel once UI-03 merges (one agent per slice); UI-15 closes. The fix track (FX) runs alongside and does not touch page styling.
+
+```text
+UI-00 → UI-01 → UI-02 → UI-03 ─┬─ UI-04 Home
+                               ├─ UI-05 Detector input ── UI-06 Result
+                               ├─ UI-07 Assistant
+                               ├─ UI-08 Academy ── UI-09 Lesson ── UI-10 Quiz
+                               ├─ UI-11 Radar trends ── UI-12 Report form
+                               ├─ UI-13 Moderation
+                               └─ UI-14 Sign-in / account
+                                              ↓
+                                         UI-15 QA and cleanup
+FX-01 … FX-06 run in parallel (backend/docs/tests)
+```
+
+Each slice must: preserve existing API contracts unless stated, keep all three locales working (new strings added in en/si/ta, si/ta marked draft), provide loading/empty/error/success states, remove the legacy CSS it replaces, and update `DEVELOPMENT_STATUS.md` / `FRONTEND_IMPLEMENTATION.md` where behaviour changes.
+
+---
+
+### UI-00 Baseline and repository hygiene
+
+**Branch:** `chore/ui-baseline`
+
+- Split the uncommitted work on `feat/radar-intake` (≈96 files spanning F-02, F-06, F-07, F-09, F-10, F-11) into feature-scoped commits or branches and push, before any UI work branches from it.
+- Commit the Stitch exports under `docs/design/stitch/` as reference (PNG + HTML), with a README noting `code.html` is not production code.
+- Record the approved defaults for D1–D10.
+- Fix the contradictory CSP statements in `DEVELOPMENT_STATUS.md` (lines 28 and 31).
+- Update `scamshield-plan.md` repository structure to the real layout (FastAPI routes, `messages/*.ts`, no `app/api/*`).
+
+**Done when:** working tree is clean on a pushed branch; docs agree with code.
+
+### UI-01 Design tokens and typography
+
+**Branch:** `feat/ui-tokens` · **Reference:** `<script id="tailwind-config">` in any `code.html`
+
+- Define Tailwind v4 `@theme` tokens in `app/globals.css` from the Stitch config: colours (`primary #005087`, `primary-container #1769aa`, `secondary #006971`, `secondary-container #6deffd`, `tertiary #00593d`, `tertiary-fixed #7df9c3`, `error #ba1a1a`, `error-container #ffdad6`, `background/surface #f9f9ff`, `surface-container-low #f0f3ff`, `surface-container #e7eeff`, `on-surface #061c36`, `on-surface-variant #414750`, `outline #717781`, `outline-variant #c1c7d2`), radius (`lg 0.5rem`, `xl 0.75rem`), spacing aliases, and the type scale (`display-lg 40/48`, `headline-lg 32/40`, `headline-md 24/32`, `headline-sm 20/28`, `title-lg 18/26`, `body-lg 16/24`, `body-md 14/20`, `body-sm 12/18`, `label-lg 14/20`, `label-md 12/16`, `label-sm 11/16`).
+- Load Manrope, Inter and Public Sans with `next/font` (self-hosted, CSP-safe), plus Noto Sans Sinhala and Noto Sans Tamil as fallbacks in each font stack.
+- Accessibility guardrails: verify every text/background token pair against WCAG 2.2 AA; restrict `label-sm`/`body-sm` to metadata, never instructions or safety copy; global visible focus ring; 44px minimum height for primary controls.
+- Leave existing class styles working so pages do not break; only the base font and colour variables change visibly.
+
+**Done when:** tokens usable as Tailwind utilities; Sinhala and Tamil render in the intended fallback font; contrast table recorded in this doc or the PR.
+
+### UI-02 Shared component primitives
+
+**Branch:** `feat/ui-primitives` · **Location:** `components/ui/`
+
+Build once, styled from tokens, keyboard and screen-reader complete:
+
+- `Button` (primary, outline, soft, destructive; sizes; icon slot; loading state), `LinkButton`.
+- `Card`, `Panel` (with tinted variants: privacy/info, success, warning, restricted/danger).
+- `Badge`/`Chip` (category, status with icon, "Safe simulation", "Reviewed pattern", count pill). Status never by colour alone.
+- `PageHeader` (pill eyebrow + icon, heading, intro), `BackLink`.
+- `Callout` (icon + bold lead + body), `StatusMessage` (loading/error/success, `role="status"`/`alert`).
+- `Tabs` / `SegmentedControl` (ARIA tabs pattern), `ChipFilter` group, `ToggleButtonGroup` (radio semantics).
+- Form: `Field`, `Input`, `Textarea`, `Select`, `Checkbox`/`CheckboxCard`, `FileDrop`, hint and error wiring.
+- `ProgressBar` (native `<progress>`, no inline styles), `ScoreRing` (SVG with text equivalent), `Accordion` (`<details>`), `EmptyState`, `Timeline`.
+
+**Done when:** each primitive used by at least one screen in later slices; no inline `style` attributes (CSP blocks them).
+
+### UI-03 App shell
+
+**Branch:** `feat/ui-shell` · **Reference:** header and footer of every screen
+
+- Header: shield logo, nav with underline active indicator and `aria-current`, segmented language switcher, filled "Sign in" button / signed-in account menu. Mobile: collapsible menu or scrollable nav, language switcher still reachable.
+- Footer: copyright with current year, links to Privacy Policy, Terms of Service, Accessibility, Contact (**D10**).
+- Route groups so `/moderation` and `/assistant/review` render a restricted internal shell (no public nav), per the moderator screen.
+- Fix language flash: render the correct `lang` and dictionary on first paint (cookie-based locale read on the server, `localStorage` kept as fallback).
+
+**Done when:** all routes use the new shell; skip link and focus behaviour preserved.
+
+### UI-04 Home dashboard
+
+**Branch:** `feat/ui-home` · **Screen:** `scamshield_lk_home_dashboard`
+
+- Centred hero with "Free civic-tech protection for Sri Lanka" pill, heading, intro.
+- Embedded checker card: tabs, textarea, "Try example: Fake job offer" chip, "Analyze safely" button, privacy reminder line. Keep the AI-explanation consent control (screen omits it; consent is mandatory).
+- Four feature cards with tinted icon tiles.
+- "Latest community alerts": fetch the 3–4 most recent **published** alerts from the existing radar API (category chip, district, relative date, report count, summary); empty state "No reviewed alerts yet" and unavailable state. Never show the sample alerts from the screen.
+- Safety tip card with outline "Read more tips" button → `/academy`.
+- Fixes the duplicated `radarPageIntro` text in the current alerts panel.
+
+### UI-05 Detector input
+
+**Branch:** `feat/ui-detector-input` · **Screen:** `scamshield_lk_detector_input`
+
+- Page header ("Free & private check"), privacy callout (never submit OTPs…; content not retained). Remove the screen's "optional retention later" sentence; no retention feature exists.
+- Filled segmented tabs; per-mode heading; "Try safe example" chip; textarea / URL input / screenshot drop zone with limits ("PNG, JPG, or WEBP up to 5 MB").
+- Action row: "Analyze safely" + advisory sentence. AI consent checkbox stays.
+- In Message mode, "Checking a link?" and "Have a screenshot?" helper cards that switch tabs.
+- "Need more help?" cards: AI Safety Assistant, Official Help & Reporting (generic channel names only until FX-06 verifies contacts).
+
+### UI-06 Analysis result
+
+**Branch:** `feat/ui-detector-result` · **Screen:** `scamshield_lk_analysis_result` · **Depends on:** UI-05
+
+- Header card: risk badge with icon and text ("High risk indicators found" / "Some warning signs" / "Inconclusive"), "This is not proof…" line, retention pill.
+- "Observed signals" with "N patterns detected"; one card per signal with icon, **"What the message said"** and **"Why this may be risky"**. Both are static per-signal-code copy (new en/si/ta strings in `messages/detector.ts`); the user's text is never echoed.
+- "Practical next steps" checklist from `safe_next_steps`.
+- "Why this result?" accordion: limitations, rules version, OCR status, consented AI explanation.
+- Actions: Check another message, Ask the assistant, "Learn about …" (signal → Academy lesson map), "Submit an anonymized report" → `/radar/report`.
+- Design suspicious and inconclusive variants (screen shows only high risk) and the existing expired-result state.
+
+### UI-07 AI Safety Assistant
+
+**Branch:** `feat/ui-assistant` · **Screen:** `scamshield_lk_ai_assistant`
+
+- Page header ("Civic Safety Guidance"), disclaimer intro.
+- Chat layout: user question bubble; assistant answer card with "General safety guidance" badge, checklist rendering, highlighted key fact, citation chips ("Reviewed: …") linking only to approved sources returned by the API, "Was this helpful?" buttons (existing aggregate feedback).
+- "Already shared details or paid?" panel with numbered steps and three official channel cards (wording gated by FX-06).
+- Suggested question chips that fill the composer; composer with Send; persistent "Never paste OTPs…" line. Consent checkbox stays (screen omits it).
+- Unavailable state (current reality): same layout, composer disabled with the reason, recovery panel still visible. Single-turn only (**D9**).
+
+### UI-08 Scam Academy catalogue
+
+**Branch:** `feat/ui-academy-catalogue` · **Screen:** `scamshield_lk_scam_academy`
+
+- Header pill, heading, intro; privacy callout (text depends on **D3**).
+- "Continue learning" card (most recent unfinished lesson; hidden when none).
+- Search input, category chip filters (replaces the select), "Showing N of M lessons".
+- Lesson cards: category icon tile, "Safe simulation" badge, title, description, duration • level (from existing `duration`/`level`), status (Not started / Completed / % per **D4**), language line, Start / Resume / Review button.
+- Keep the existing opt-in sync control, placed in the privacy callout.
+
+### UI-09 Academy lesson
+
+**Branch:** `feat/ui-academy-lesson` · **Screen:** `scamshield_lk_academy_lesson` · **Depends on:** UI-08
+
+- Lesson header card: back link, text-size control (A-/A/A+, persisted locally), Skip lesson, duration badge, "Lesson X of Y • category", progress bar.
+- Practice card: "Practice scenario — not a real offer" pill, dashed simulated-message card with fictional sender and "SIMULATED EXAMPLE" label, links rendered inert.
+- "Which warning signs do you spot?" as checkbox cards with a short description each, including at least one distractor; Show hint; Submit answer.
+- Feedback: result banner, per-sign explanation cards, Safe Next Steps panel, Next lesson / Skip.
+- **Content work:** add per-sign descriptions, distractor options and hints for all six lessons in en/si/ta (`messages/academy.ts`); si/ta remain draft.
+
+### UI-10 Quiz completion
+
+**Branch:** `feat/ui-academy-quiz` · **Screen:** `scamshield_lk_quiz_completion` · **Depends on:** UI-09
+
+- Header row: back link, "Quiz Complete" badge.
+- Score card: heading, encouragement line, `ScoreRing` with percentage plus "X out of Y" text, badge tile (**D4**), overall progress bar with private-progress note (**D3**).
+- "Correctly identified" list and "Missed — gentle explanation" panel with tip; no shaming language.
+- Recommended next lesson card with Retry / Continue buttons; educational-purposes disclaimer.
+- Quiz answers and scores stay unpersisted.
+
+### UI-11 ScamRadar trends
+
+**Branch:** `feat/ui-radar-trends` · **Screen:** `scamshield_lk_scamradar_trends`
+
+- Header with "Report a suspicious pattern" button top-right; remove the "Back home" link.
+- "Last updated / Source" strip (latest `last_reviewed_at` from the response) and the count disclaimer callout.
+- Filter card with four selects; replace from/to date inputs with presets (Last 7 / 30 / 90 days, All time) mapped to `date_from`; apply on change.
+- Pattern cards: category chip, "Reviewed pattern" badge, count pill, summary, district, first/last seen.
+- Sidebar: "Reported patterns by district" bars computed from published alerts only (hide districts below the publication threshold); "Official Safety Guidance" links (FX-06 gate; link to Academy/Assistant until verified).
+- Mobile: sidebar stacks below list.
+
+### UI-12 Report a suspicious pattern
+
+**Branch:** `feat/ui-radar-report` · **Screen:** `scamshield_lk_report_scam_pattern` · **Depends on:** UI-11
+
+- Back link, "Privacy-First Community Report" pill, header, warning callout (add NIC numbers to the list, as the screen does).
+- Form card: category select; "Where encountered" as a toggle-button grid (radio semantics; extend channel enum only if the API supports each option, otherwise map to existing values); district (**D6**); date; language; optional description with privacy hint; evidence drop zone with redaction guidance.
+- Anonymous-by-default badge, follow-up consent that reveals the contact field, existing required retention acknowledgement (**D5**), "What may be published" and "How moderation works" notes, Submit + Cancel.
+- Confirmation state: thank-you card, don't-confront guidance, official channels list (FX-06 gate), "View ScamRadar trends" / "Submit another report".
+- Intake-disabled state styled consistently (current reality).
+
+### UI-13 Moderator review queue
+
+**Branch:** `feat/ui-moderation` · **Screen:** `scamshield_lk_moderator_review_queue` · **Depends on:** UI-03 restricted shell
+
+- Restricted header: "ScamRadar Moderator Queue", "Restricted internal workspace" badge, reviewer identity (**D7**).
+- Status tabs with counts (All / Pending / Duplicate / Needs redaction / Approved) derived from the queue response; search and category/district/date filters.
+- Queue table (ID, category, district, date, status chip) with keyboard row selection; detail panel to the right (stacked on narrow screens).
+- Detail: header with status; **Private submitted evidence** panel (restricted styling) with inline highlighting of detected emails, phone-like numbers, long digit sequences and URLs, and per-type mask toggles. Use the existing client-side pattern detection; toggles are local and never persisted. Signed-URL evidence image as today.
+- **Proposed public summary** panel with anonymisation notice; duplicate grouping select + Link; confirmation checkbox; Approve for publication / Request edits (**D8**) / Reject with reason.
+- Audit timeline (fixed codes, opaque IDs, timestamps only).
+- Keep existing analytics and published-alert correction/withdrawal as secondary tabs (not in screen; already implemented).
+
+### UI-14 Sign-in and account
+
+**Branch:** `feat/ui-auth` · **Screens:** `scamshield_lk_sign_in` (sign-in tab only unless **D1** changes)
+
+- Heading "Sign in", optional-account explanation, info callout (what an account enables, never asks for credentials).
+- Sign-in card: email, password with show/hide toggle, Sign in button, "Continue without signing in", policy links (**D10**), forgot-password handling (**D2**).
+- Feedback states from the screen (signing in, incorrect credentials, success), plus not-configured state.
+- `/account`: restyle with primitives following plan prompt 11 (no Stitch screen); deletion panel with destructive styling and email confirmation.
+
+### UI-15 Cross-screen QA and cleanup
+
+**Branch:** `chore/ui-qa`
+
+- Responsive pass at 360, 768, 1024, 1440 px for every route; define mobile layouts the exports omit.
+- Sinhala/Tamil pass: text expansion, line height, no clipped buttons or chips.
+- Accessibility: keyboard-only walkthrough, screen-reader labels, focus after navigation, contrast, 44px targets, no colour-only status.
+- Visual comparison against each `screen.png`; record accepted deviations (rule-driven ones above) in this doc.
+- Delete remaining legacy CSS from `app/globals.css`; restyle `/assistant/review` with primitives.
+- Update `FRONTEND_IMPLEMENTATION.md` and `DEVELOPMENT_STATUS.md`.
+
+---
+
+## Fix track (parallel, non-styling)
+
+| Slice | Branch | Work |
+|---|---|---|
+| FX-01 | `fix/detector-url-consistency` | Make in-message URL checks match `analyze_url` (subdomain shortener match, IDNA conversion, trailing-dot strip) by sharing one helper in `backend/app/features/detector/service.py`. |
+| FX-02 | `fix/detector-rule-gaps` | Negation handling for urgency and income rules; review `_PAYMENT_CONTEXT` breadth; expand shortener list; run Sinhala/Tamil rules regardless of UI language hint; evaluate romanised Sinhala ("Singlish") terms with fluent reviewers. |
+| FX-03 | `fix/trusted-proxy` | Already a launch gate in F-11: document and configure uvicorn `--proxy-headers` / `--forwarded-allow-ips` for the chosen host so rate limits key on the real client. |
+| FX-04 | `test/api-core` | With product-owner approval for tests: pytest coverage for detector rules, URL analysis, auth verification, report validation, PII-pattern detection and publication preconditions; add to CI. |
+| FX-05 | `test/frontend-core` | With approval: component tests for primitives and API response validators in `lib/api/`. |
+| FX-06 | `content/official-contacts` | Verified directory of official channels (Sri Lanka CERT, Police cyber-crime reporting, bank fraud guidance) with source URLs and review date; until approved, UI shows generic channel names without numbers or links. |
+
+## Agent brief for a UI slice
+
+Use the template in `FEATURE_BASED_AGENT_WORKFLOW.md` and add:
+
+1. Stitch folder and route.
+2. Gap list for that screen (copy from the slice above).
+3. Decisions resolved for this slice (D-numbers with the chosen option).
+4. Strings to add in en/si/ta.
+5. Legacy CSS classes to remove.
+6. Evidence for review: screenshot of the implemented page beside `screen.png` at desktop and mobile widths, in English and one of Sinhala/Tamil.
