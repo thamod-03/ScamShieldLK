@@ -364,6 +364,16 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Audit timeline (fixed codes, opaque IDs, timestamps only).
 - Keep existing analytics and published-alert correction/withdrawal as secondary tabs (not in screen; already implemented).
 
+**Implemented (UI-13):**
+
+- **Header (D7):** `PageHeader` with "Signed in as {email}" and a note that other moderators see only a short reviewer ID; restricted privacy `Callout`. The internal header keeps the "Restricted workspace" badge. Audit rows show "You" for the signed-in moderator and "Reviewer {8-character ID}" for others.
+- **Sections:** `Tabs` for Review queue, Published alerts, Analytics and Audit log. Alerts, analytics (now `ProgressBar`s) and the audit table live in `components/moderation/moderation-panels.tsx`.
+- **Queue:** status chips (All plus the five active statuses) with counts derived from the loaded queue, search (report ID, category, district or date), and category and district selects. Date presets are not added, because the queue already holds at most 50 retained reports. The table's ID cell is a button (`aria-current` on the open row; arrow keys move between rows). The detail panel sits to the right on large screens and stacks below on narrow ones.
+- **Detail (`report-detail.tsx`):** status badge, meta, and a restricted "Private submitted evidence" panel. Emails, phone-like numbers, long digit runs and URLs are highlighted inline by `components/moderation/pii.ts`; per-type toggles mask them in the view only (React state, never stored). A note explains that names and addresses are not detected. Signed-URL evidence, consented follow-up email, possible-duplicate buttons that open the candidate, and "Draft public summary from report" are unchanged in behaviour.
+- **Decisions (D8):** reason select plus Mark triaged (or Resolve duplicate), **Request edits** (maps to `needs_redaction`), Mark possible duplicate and Reject. "Add to public summary group" replaces the per-card checkbox. A per-report timeline is built from audit events for that report.
+- **Publication:** `publication-panel.tsx` keeps the group rule (at least three reports), the privacy flag, preview, confirmation and retention reminder, and adds the anonymisation notice. There is no per-report "Approve" and no "Link" action, because the API publishes only groups and has no duplicate-link endpoint.
+- **Cleanup:** removed 81 `.moderation-*` and `.radar-category` rules plus the unused `.spin` animation. The `.moderation-label/-select/-error/-success` rules stay for `/assistant/review`. Seven unused moderation strings were removed and the new copy lives in `messages/moderation.ts`.
+
 ### UI-14 Sign-in and account
 
 **Branch:** `feat/ui-auth` · **Screens:** `scamshield_lk_sign_in` (sign-in tab only unless **D1** changes)

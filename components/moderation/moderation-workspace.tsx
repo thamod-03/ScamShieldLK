@@ -1,8 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { AlertTriangle, Check, CircleAlert, Clock3, LoaderCircle, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { BarChart3, Globe, History, Inbox, Search, ShieldCheck } from "lucide-react";
 import { createClient } from "../../lib/supabase/client";
 import {
   decideModerationReport,
@@ -23,61 +22,55 @@ import {
   type ModerationReport,
 } from "../../lib/api/moderation";
 import { radarCategories, radarDistricts, type RadarCategory, type RadarDistrict } from "../../lib/api/radar";
+import { districtName } from "../../lib/i18n/district-names";
+import { cn } from "../../lib/cn";
+import type { MessageKey } from "../../messages/en";
+import { moderationScreenCopy } from "../../messages/moderation";
 import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
-import type { MessageKey } from "../../messages/en";
-
-const categoryLabel: Record<RadarCategory, MessageKey> = {
-  bank_impersonation: "radarCategory_bank_impersonation",
-  fake_job: "radarCategory_fake_job",
-  investment: "radarCategory_investment",
-  delivery_fee: "radarCategory_delivery_fee",
-  prize: "radarCategory_prize",
-  phishing: "radarCategory_phishing",
-  other: "radarCategory_other",
-};
+import { Callout, Field, Input, LinkButton, Button, PageHeader, Select, StatusMessage, TabPanel, Tabs, ToggleGroup, EmptyState } from "../ui";
+import { AlertsPanel, AnalyticsPanel, AuditPanel } from "./moderation-panels";
+import { categoryLabel, fill, queueStatuses, shortId, StatusBadge, type QueueStatus } from "./moderation-shared";
+import { PublicationPanel, type PublicationDraft } from "./publication-panel";
+import { redactPrivateText } from "./pii";
+import { ReportDetail } from "./report-detail";
 
 type State = "loading" | "ready" | "signin" | "forbidden" | "unavailable";
 type ActionError = "conflict" | "invalid" | "privacy_review" | "unavailable" | null;
+type Section = "queue" | "alerts" | "analytics" | "audit";
+type Reviewer = { id: string; email: string | null };
 
-function hasLikelyPrivateData(value: string): boolean {
-  return /\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|(?<!\w)\+?\d[\d ()-]{7,}\d(?!\w)|(?<!\d)\d{8,}(?!\d)|\b(?:https?:\/\/|www\.)\S+/i.test(value);
-}
+const errorKey: Record<Exclude<ActionError, null>, MessageKey> = {
+  conflict: "moderationConflict",
+  privacy_review: "moderationPrivacyReview",
+  invalid: "moderationInvalid",
+  unavailable: "moderationUnavailable",
+};
 
-function redactReportText(value: string, locale: "en" | "si" | "ta"): string {
-  const removed = {
-    en: { email: "[email removed]", url: "[link removed]", number: "[number removed]" },
-    si: { email: "[විද්‍යුත් තැපෑල ඉවත් කළා]", url: "[සබැඳිය ඉවත් කළා]", number: "[අංකය ඉවත් කළා]" },
-    ta: { email: "[மின்னஞ்சல் நீக்கப்பட்டது]", url: "[இணைப்பு நீக்கப்பட்டது]", number: "[எண் நீக்கப்பட்டது]" },
-  }[locale];
-  return value
-    .replace(/\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g, removed.email)
-    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, removed.url)
-    .replace(/(?<!\w)\+?\d[\d ()-]{7,}\d(?!\w)/g, removed.number)
-    .replace(/(?<!\d)\d{8,}(?!\d)/g, removed.number);
+function toActionError(code: string): Exclude<ActionError, null> {
+  return code === "conflict" || code === "privacy_review" || code === "invalid" ? code : "unavailable";
 }
 
 export function ModerationWorkspace() {
   const { locale, t } = useLocale();
+  const text = moderationScreenCopy[locale];
   const [state, setState] = useState<State>("loading");
+  const [reviewer, setReviewer] = useState<Reviewer | null>(null);
+  const [section, setSection] = useState<Section>("queue");
   const [reports, setReports] = useState<ModerationReport[]>([]);
   const [alerts, setAlerts] = useState<ModerationAlert[]>([]);
   const [analytics, setAnalytics] = useState<ModerationAnalytics | null>(null);
   const [auditEvents, setAuditEvents] = useState<ModerationAuditEvent[]>([]);
+  const [statusFilter, setStatusFilter] = useState<QueueStatus | "all">("all");
+  const [categoryFilter, setCategoryFilter] = useState<RadarCategory | "">("");
+  const [districtFilter, setDistrictFilter] = useState<RadarDistrict | "">("");
+  const [query, setQuery] = useState("");
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [reason, setReason] = useState<ModerationReason | "">("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [summary, setSummary] = useState("");
-  const [category, setCategory] = useState<RadarCategory>("other");
-  const [district, setDistrict] = useState<RadarDistrict | "">("");
-  const [language, setLanguage] = useState<"en" | "si" | "ta">(locale);
+  const [draft, setDraft] = useState<PublicationDraft>({ category: "other", district: "", language: locale, summary: "", reason: "", confirmed: false });
   const [actionError, setActionError] = useState<ActionError>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
-  const [alertSummary, setAlertSummary] = useState("");
-  const [alertReason, setAlertReason] = useState<AlertManagementReason | "">("");
-  const [alertConfirmed, setAlertConfirmed] = useState(false);
   const [evidenceUrls, setEvidenceUrls] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
@@ -91,6 +84,8 @@ export function ModerationWorkspace() {
       setState("signin");
       return;
     }
+    // D7: the email is shown only to the signed-in moderator; others are shown as short opaque IDs.
+    setReviewer({ id: session.user.id, email: session.user.email ?? null });
     try {
       const [nextReports, nextAlerts, nextAudit, nextAnalytics] = await Promise.all([
         getModerationQueue(session.access_token),
@@ -103,7 +98,7 @@ export function ModerationWorkspace() {
       setAuditEvents(nextAudit);
       setAnalytics(nextAnalytics);
       setSelectedIds((current) => current.filter((id) => nextReports.some((report) => report.id === id && report.status !== "duplicate_candidate")));
-      setSelectedAlertId((current) => current && nextAlerts.some((alert) => alert.id === current) ? current : null);
+      setActiveId((current) => current && nextReports.some((report) => report.id === current) ? current : nextReports[0]?.id ?? null);
       setState("ready");
     } catch (caught) {
       const code = caught instanceof Error ? caught.message : "unavailable";
@@ -126,10 +121,36 @@ export function ModerationWorkspace() {
     return session.access_token;
   }
 
+  /** Shared error handling for every write. Returns true on success. */
+  async function run(write: (token: string) => Promise<unknown>, successNotice: string): Promise<boolean> {
+    setBusy(true);
+    setActionError(null);
+    setNotice("");
+    try {
+      await write(await tokenOrFail());
+      setNotice(successNotice);
+      await load();
+      return true;
+    } catch (caught) {
+      const code = caught instanceof Error ? caught.message : "unavailable";
+      if (code === "sign_in") { setState("signin"); return false; }
+      if (code === "forbidden") { setState("forbidden"); return false; }
+      if (code === "conflict") {
+        setDraft((current) => ({ ...current, confirmed: false }));
+        await load();
+      }
+      setActionError(toActionError(code));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function revealEvidence(reportId: string) {
     try {
       const url = await getModerationEvidenceUrl(await tokenOrFail(), reportId);
       setEvidenceUrls((current) => ({ ...current, [reportId]: url }));
+      // The signed URL lasts 60 seconds; hide the image before it expires.
       window.setTimeout(() => setEvidenceUrls((current) => {
         if (current[reportId] !== url) return current;
         const next = { ...current };
@@ -141,312 +162,290 @@ export function ModerationWorkspace() {
     }
   }
 
-  async function decide(reportId: string, action: ModerationAction, reasonOverride?: ModerationReason) {
-    setBusy(true);
-    setActionError(null);
-    setNotice("");
-    try {
-      const decisionReason = reasonOverride || reason;
-      if (!decisionReason) {
-        setActionError("invalid");
-        return;
-      }
-      await decideModerationReport(await tokenOrFail(), reportId, action, decisionReason);
-      if (action === "duplicate_candidate") {
-        setSelectedIds((current) => current.filter((id) => id !== reportId));
-        setConfirmed(false);
-      }
-      setReason("");
-      setConfirmed(false);
-      setNotice(t("moderationDecisionSaved"));
-      await load();
-    } catch (caught) {
-      const code = caught instanceof Error ? caught.message : "unavailable";
-      if (code === "sign_in") { setState("signin"); return; }
-      if (code === "forbidden") { setState("forbidden"); return; }
-      if (code === "conflict") {
-        setConfirmed(false);
-        await load();
-      }
-      setActionError(code === "conflict" ? "conflict" : code === "privacy_review" ? "privacy_review" : code === "invalid" ? "invalid" : "unavailable");
-    } finally {
-      setBusy(false);
+  function hideEvidence(reportId: string) {
+    setEvidenceUrls((current) => {
+      const next = { ...current };
+      delete next[reportId];
+      return next;
+    });
+  }
+
+  async function decide(reportId: string, action: ModerationAction, reason: ModerationReason) {
+    const saved = await run((token) => decideModerationReport(token, reportId, action, reason), t("moderationDecisionSaved"));
+    if (saved && action === "duplicate_candidate") {
+      setSelectedIds((current) => current.filter((id) => id !== reportId));
+      setDraft((current) => ({ ...current, confirmed: false }));
     }
   }
 
-  async function publish(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setActionError(null);
-    setNotice("");
+  async function publish() {
     const selected = reports.filter((report) => selectedIds.includes(report.id));
-    const sortedDates = selected.map((report) => report.occurred_on).sort();
-    try {
-      await publishModeratedAlert(await tokenOrFail(), {
-        report_ids: selectedIds,
-        category,
-        district: district || null,
-        first_seen: sortedDates[0] ?? "",
-        last_seen: sortedDates.at(-1) ?? "",
-        language,
-        public_summary: summary,
-        reason: reason as ModerationReason,
-        confirm_publication: true,
-      });
+    const dates = selected.map((report) => report.occurred_on).sort();
+    const saved = await run((token) => publishModeratedAlert(token, {
+      report_ids: selectedIds,
+      category: draft.category,
+      district: draft.district || null,
+      first_seen: dates[0] ?? "",
+      last_seen: dates.at(-1) ?? "",
+      language: draft.language,
+      public_summary: draft.summary,
+      reason: draft.reason as ModerationReason,
+      confirm_publication: true,
+    }), t("moderationPublished"));
+    if (saved) {
       setSelectedIds([]);
-      setSummary("");
-      setReason("");
-      setConfirmed(false);
-      setNotice(t("moderationPublished"));
-      await load();
-    } catch (caught) {
-      const code = caught instanceof Error ? caught.message : "unavailable";
-      if (code === "sign_in") { setState("signin"); return; }
-      if (code === "forbidden") { setState("forbidden"); return; }
-      if (code === "conflict") {
-        setConfirmed(false);
-        await load();
-      }
-      setActionError(code === "conflict" ? "conflict" : code === "privacy_review" ? "privacy_review" : code === "invalid" ? "invalid" : "unavailable");
-    } finally {
-      setBusy(false);
+      setDraft((current) => ({ ...current, summary: "", reason: "", confirmed: false }));
     }
   }
 
-  async function manageAlert(action: AlertManagementAction) {
-    if (!selectedAlertId || !alertReason || !alertConfirmed) return;
-    const selectedAlert = alerts.find((alert) => alert.id === selectedAlertId);
-    if (!selectedAlert) return;
-    setBusy(true);
-    setActionError(null);
-    setNotice("");
-    try {
-      await manageModeratedAlert(
-        await tokenOrFail(),
-        selectedAlert.id,
-        selectedAlert.last_reviewed_at,
-        action,
-        alertReason,
-        action === "correct_summary" ? alertSummary : undefined,
-      );
-      setNotice(t(action === "withdraw" ? "moderationAlertWithdrawn" : "moderationAlertCorrected"));
-      setSelectedAlertId(null);
-      setAlertReason("");
-      setAlertConfirmed(false);
-      await load();
-    } catch (caught) {
-      const code = caught instanceof Error ? caught.message : "unavailable";
-      if (code === "sign_in") { setState("signin"); return; }
-      if (code === "forbidden") { setState("forbidden"); return; }
-      if (code === "conflict") await load();
-      setActionError(code === "conflict" ? "conflict" : code === "privacy_review" ? "privacy_review" : code === "invalid" ? "invalid" : "unavailable");
-    } finally {
-      setBusy(false);
-    }
+  function manageAlert(alert: ModerationAlert, action: AlertManagementAction, reason: AlertManagementReason, summary: string) {
+    return run(
+      (token) => manageModeratedAlert(token, alert.id, alert.last_reviewed_at, action, reason, action === "correct_summary" ? summary : undefined),
+      t(action === "withdraw" ? "moderationAlertWithdrawn" : "moderationAlertCorrected"),
+    );
   }
 
-  function toggleReport(id: string) {
-    setConfirmed(false);
+  function toggleGroup(id: string) {
+    setDraft((current) => ({ ...current, confirmed: false }));
     setSelectedIds((current) => current.includes(id)
       ? current.filter((item) => item !== id)
       : current.length < 50 ? [...current, id] : current);
   }
 
+  function draftFromReport(report: ModerationReport) {
+    setDraft((current) => ({
+      ...current,
+      summary: redactPrivateText(report.description ?? "", text.removed),
+      language: report.language,
+      confirmed: false,
+    }));
+    setNotice(t("moderationRedactedDraftNotice"));
+  }
+
+  function openReport(id: string) {
+    setStatusFilter("all");
+    setCategoryFilter("");
+    setDistrictFilter("");
+    setQuery("");
+    setActiveId(id);
+    window.requestAnimationFrame(() => document.getElementById("report-detail-title")?.focus());
+  }
+
+  const formatDate = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const report of reports) counts[report.status] = (counts[report.status] ?? 0) + 1;
+    return counts;
+  }, [reports]);
+
+  const needle = query.trim().toLowerCase();
+  const visibleReports = reports.filter((report) => {
+    if (statusFilter !== "all" && report.status !== statusFilter) return false;
+    if (categoryFilter && report.category !== categoryFilter) return false;
+    if (districtFilter && report.district !== districtFilter) return false;
+    if (!needle) return true;
+    const haystack = [
+      report.id,
+      t(categoryLabel[report.category]),
+      report.district ? districtName(report.district, locale) : t("radarNoDistrict"),
+      report.occurred_on,
+      formatDate(report.occurred_on),
+    ].join(" ").toLowerCase();
+    return haystack.includes(needle);
+  });
+  const activeReport = reports.find((report) => report.id === activeId) ?? null;
   const selectedReports = reports.filter((report) => selectedIds.includes(report.id));
-  const selectedDates = selectedReports.map((report) => report.occurred_on).sort();
-  const statusCounts = analytics?.status_counts ?? [];
-  const reviewCount = statusCounts
-    .filter(({ status }) => status !== "published" && status !== "rejected")
-    .reduce((total, item) => total + item.count, 0);
-  const duplicateCandidateCount = statusCounts.find(({ status }) => status === "duplicate_candidate")?.count ?? 0;
-  const dailyPeak = Math.max(1, ...(analytics?.daily_counts.map(({ count }) => count) ?? []));
-  const formatDate = (value?: string) => value
-    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value))
-    : "—";
-  const formatTimestamp = (value: string) => new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Colombo",
-  }).format(new Date(value));
+
+  function handleRowKeys(event: KeyboardEvent<HTMLTableSectionElement>) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-report-row]"));
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (index === -1) return;
+    event.preventDefault();
+    const next = buttons[Math.min(buttons.length - 1, Math.max(0, index + (event.key === "ArrowDown" ? 1 : -1)))];
+    next.focus();
+    setActiveId(next.dataset.reportRow ?? null);
+  }
+
+  const tabs = [
+    { id: "queue" as const, label: `${text.tabQueue} (${reports.length})`, icon: <Inbox size={16} aria-hidden="true" /> },
+    { id: "alerts" as const, label: `${text.tabAlerts} (${alerts.length})`, icon: <Globe size={16} aria-hidden="true" /> },
+    { id: "analytics" as const, label: text.tabAnalytics, icon: <BarChart3 size={16} aria-hidden="true" /> },
+    { id: "audit" as const, label: text.tabAudit, icon: <History size={16} aria-hidden="true" /> },
+  ];
 
   return (
-    <main id="main-content" tabIndex={-1} className="moderation-page">
-      <div className="shell moderation-shell">
+    <main id="main-content" tabIndex={-1}>
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 md:py-10">
         <TranslationNotice />
-        <div className="moderation-heading">
-          <span className="eyebrow">ScamShield LK · ScamRadar</span>
-          <h1>{t("moderationTitle")}</h1>
-          <p>{t("moderationIntro")}</p>
-        </div>
-        <div className="moderation-safety" role="note">
-          <ShieldCheck size={19} aria-hidden="true" />
-          <p>{t("moderationPrivacyNote")}</p>
-        </div>
+        <PageHeader
+          eyebrow="ScamRadar"
+          eyebrowIcon={<ShieldCheck size={16} aria-hidden="true" />}
+          title={t("moderationTitle")}
+          intro={t("moderationIntro")}
+          actions={reviewer?.email ? (
+            <div className="grid max-w-xs gap-1 text-right">
+              <p className="m-0 font-label text-label-lg text-on-surface">{fill(text.reviewer, { email: reviewer.email })}</p>
+              <p className="m-0 text-body-sm text-on-surface-variant">{text.reviewerNote}</p>
+            </div>
+          ) : undefined}
+        />
+        <Callout tone="restricted" className="mb-6">{t("moderationPrivacyNote")}</Callout>
 
-        {state === "loading" && <p className="moderation-state" role="status" aria-live="polite"><LoaderCircle size={18} className="spin" />{t("moderationLoading")}</p>}
-        {state === "signin" && <section className="moderation-state" role="alert"><CircleAlert size={20} /><p>{t("moderationSignIn")}</p><Link className="button" href="/sign-in">{t("signIn")}</Link></section>}
-        {state === "forbidden" && <section className="moderation-state" role="alert"><ShieldCheck size={20} /><p>{t("moderationForbidden")}</p></section>}
-        {state === "unavailable" && <section className="moderation-state" role="alert"><CircleAlert size={20} /><p>{t("moderationUnavailable")}</p><button className="button button-secondary" onClick={() => void load()}>{t("retryAction")}</button></section>}
+        {state === "loading" && <StatusMessage state="loading">{t("moderationLoading")}</StatusMessage>}
+        {state === "signin" && <StatusMessage state="error" action={<LinkButton href="/sign-in" size="sm">{t("signIn")}</LinkButton>}>{t("moderationSignIn")}</StatusMessage>}
+        {state === "forbidden" && <StatusMessage state="error">{t("moderationForbidden")}</StatusMessage>}
+        {state === "unavailable" && <StatusMessage state="error" action={<Button variant="outline" size="sm" onClick={() => void load()}>{t("retryAction")}</Button>}>{t("moderationUnavailable")}</StatusMessage>}
 
-        {state === "ready" && <>
-          {busy && <p className="moderation-state" role="status" aria-live="polite"><LoaderCircle size={18} className="spin" />{t("moderationSaving")}</p>}
-          {notice && <p className="moderation-success" role="status" aria-live="polite"><Check size={17} />{notice}</p>}
-          {actionError && <p className="moderation-error" role="alert">{t(actionError === "conflict" ? "moderationConflict" : actionError === "privacy_review" ? "moderationPrivacyReview" : actionError === "invalid" ? "moderationInvalid" : "moderationUnavailable")}</p>}
-          {analytics && <section className="moderation-analytics" aria-labelledby="moderation-analytics-title">
-            <div className="moderation-section-heading"><div><h2 id="moderation-analytics-title">{t("moderationAnalyticsTitle")}</h2><p>{t("moderationAnalyticsHint")}</p></div><span className="moderation-status">{t("moderationAnalyticsUpdated")} {formatTimestamp(analytics.generated_at)}</span></div>
-            <div className="moderation-analytics-summary">
-              <article><span>{t("moderationAnalyticsTotal")}</span><strong>{analytics.report_count}</strong></article>
-              <article><span>{t("moderationAnalyticsOpen")}</span><strong>{reviewCount}</strong></article>
-              <article><span>{t("moderationAnalyticsDuplicate")}</span><strong>{duplicateCandidateCount}</strong></article>
+        {state === "ready" && (
+          <>
+            <div className="mb-4 grid gap-2" aria-live="polite">
+              {busy && <StatusMessage state="loading">{t("moderationSaving")}</StatusMessage>}
+              {notice && <StatusMessage state="success">{notice}</StatusMessage>}
+              {actionError && <StatusMessage state="error">{t(errorKey[actionError])}</StatusMessage>}
             </div>
-            <div className="moderation-analytics-grid">
-              <section aria-labelledby="moderation-category-counts-title"><h3 id="moderation-category-counts-title">{t("moderationAnalyticsCategory")}</h3>
-                {analytics.category_counts.length === 0 ? <p>{t("moderationAnalyticsEmpty")}</p> : <ul>{analytics.category_counts.map((item) => <li key={item.category}><span>{t(categoryLabel[item.category])}</span><strong>{item.count}</strong></li>)}</ul>}
-              </section>
-              <section aria-labelledby="moderation-status-counts-title"><h3 id="moderation-status-counts-title">{t("moderationAnalyticsStatus")}</h3>
-                {analytics.status_counts.length === 0 ? <p>{t("moderationAnalyticsEmpty")}</p> : <ul>{analytics.status_counts.map((item) => <li key={item.status}><span>{t(`moderationStatus_${item.status}` as MessageKey)}</span><strong>{item.count}</strong></li>)}</ul>}
-              </section>
-              <section className="moderation-analytics-trend" aria-labelledby="moderation-trend-title"><h3 id="moderation-trend-title">{t("moderationAnalyticsTrend")}</h3>
-                <ol>{analytics.daily_counts.map((item) => <li key={item.day}><time dateTime={item.day}>{formatDate(item.day)}</time><progress className="moderation-analytics-track" max={dailyPeak} value={item.count} aria-label={formatDate(item.day)} /><strong>{item.count}</strong></li>)}</ol>
-              </section>
-            </div>
-          </section>}
-          <div className="moderation-layout">
-            <section className="moderation-queue" aria-labelledby="queue-title">
-              <div className="moderation-section-heading"><div><h2 id="queue-title">{t("moderationQueue")}</h2><p>{t("moderationQueueHint")}</p></div><span className="moderation-count">{reports.length}</span></div>
-              {reports.length === 0 && <p className="moderation-empty">{t("moderationEmpty")}</p>}
-              {reports.map((report) => <article className="moderation-report" id={`report-${report.id}`} key={report.id} tabIndex={-1}>
-                <div className="moderation-report-top">
-                  <span className="radar-category">{t(categoryLabel[report.category])}</span>
-                  <span className="moderation-status">{t(`moderationStatus_${report.status}` as MessageKey)}</span>
-                </div>
-                <dl className="moderation-meta">
-                  <div><dt>{t("moderationChannel")}</dt><dd>{t(`radarChannel_${report.encounter_channel}` as MessageKey)}</dd></div>
-                  <div><dt>{t("moderationDistrict")}</dt><dd>{report.district ? report.district.split("_").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ") : t("radarNoDistrict")}</dd></div>
-                  <div><dt>{t("moderationDate")}</dt><dd>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(report.occurred_on))}</dd></div>
-                  <div><dt>{t("moderationLanguage")}</dt><dd>{t(report.language === "en" ? "localeEnglish" : report.language === "si" ? "localeSinhala" : "localeTamil")}</dd></div>
-                  <div><dt>{t("moderationExpires")}</dt><dd>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(report.delete_at))}</dd></div>
-                </dl>
-                {report.description && <div className="moderation-private"><strong>{t("moderationPrivateDescription")}</strong>{hasLikelyPrivateData(report.description) && <p className="moderation-warning" role="status"><AlertTriangle size={15} aria-hidden="true" />{t("moderationPrivacyReview")}</p>}<p>{report.description}</p><button className="button button-secondary" type="button" disabled={busy} onClick={() => { setSummary(redactReportText(report.description ?? "", locale)); setConfirmed(false); setNotice(t("moderationRedactedDraftNotice")); }}>{t("moderationDraftFromReport")}</button></div>}
-                {report.evidence_available && <div className="moderation-private"><button className="button button-secondary" type="button" onClick={() => void revealEvidence(report.id)}>{t("moderationEvidenceView")}</button>{evidenceUrls[report.id] && <>
-                  {/* Private 60-second Supabase signed URL is shown only in this moderator view. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="moderation-evidence-preview" src={evidenceUrls[report.id]} alt={t("moderationEvidenceAlt")} referrerPolicy="no-referrer" />
-                  <button className="button button-secondary" type="button" onClick={() => setEvidenceUrls((current) => { const next = { ...current }; delete next[report.id]; return next; })}>{t("moderationEvidenceHide")}</button></>}</div>}
-                {report.possible_duplicate_ids.length > 0 && <aside className="moderation-safety" role="note">
-                  <AlertTriangle size={16} aria-hidden="true" />
-                  <div><strong>{t("moderationDuplicateSuggestion")}</strong>
-                    <p>{t("moderationDuplicateMethod")}</p>
-                    <ul>{report.possible_duplicate_ids.map((id) => <li key={id}><a href={`#report-${id}`}>{t("moderationOpenCandidate")} · {id.slice(0, 8)}</a></li>)}</ul>
-                  </div>
-                </aside>}
-                {report.follow_up_consent && report.follow_up_email && <p className="moderation-contact"><strong>{t("moderationContactConsented")}</strong> {report.follow_up_email}</p>}
-                {report.status === "duplicate_candidate"
-                  ? <p className="moderation-warning" role="note"><AlertTriangle size={15} aria-hidden="true" />{t("moderationDuplicateGroupingBlocked")}</p>
-                  : <label className="moderation-select"><input type="checkbox" checked={selectedIds.includes(report.id)} onChange={() => toggleReport(report.id)} />{t("moderationSelectForAlert")}</label>}
-                <label className="moderation-label">{t("moderationReason")}<select value={reason} onChange={(event) => setReason(event.target.value as ModerationReason | "")}><option value="">{t("moderationChooseReason")}</option>{(["routine_triage", "redaction_required", "possible_duplicate", "submission_policy", "summary_reviewed"] as const).map((code) => <option key={code} value={code}>{t(`moderationReason_${code}` as MessageKey)}</option>)}</select></label>
-                <div className="moderation-actions">
-                  <button className="button button-secondary" disabled={busy || (report.status !== "duplicate_candidate" && !reason.trim())} onClick={() => void decide(report.id, "triage", report.status === "duplicate_candidate" ? "duplicate_reviewed_distinct" : undefined)}>{t(report.status === "duplicate_candidate" ? "moderationResolveDuplicate" : "moderationMarkTriage")}</button>
-                  <button className="button button-secondary" disabled={busy || !reason.trim()} onClick={() => void decide(report.id, "needs_redaction")}>{t("moderationNeedsRedaction")}</button>
-                  <button className="button button-secondary" disabled={busy || !reason.trim()} onClick={() => void decide(report.id, "duplicate_candidate")}>{t("moderationMarkDuplicate")}</button>
-                  <button className="button button-danger" disabled={busy || !reason.trim()} onClick={() => void decide(report.id, "rejected")}>{t("moderationReject")}</button>
-                </div>
-              </article>)}
-            </section>
 
-            <form className="moderation-publish" onSubmit={(event) => void publish(event)}>
-              <div className="moderation-publish-icon"><AlertTriangle size={20} /></div>
-              <h2>{t("moderationPublishTitle")}</h2>
-              <p>{t("moderationPublishHint")}</p>
-              <p className="moderation-selected">{t("moderationSelectedCount")}: <strong>{selectedIds.length}</strong></p>
-              <label className="moderation-label">{t("reportCategory")}<select value={category} onChange={(event) => { setCategory(event.target.value as RadarCategory); setConfirmed(false); }}>{radarCategories.map((item) => <option key={item} value={item}>{t(categoryLabel[item])}</option>)}</select></label>
-              <label className="moderation-label">{t("reportDistrict")}<select value={district} onChange={(event) => { setDistrict(event.target.value as RadarDistrict | ""); setConfirmed(false); }}><option value="">{t("radarAllDistricts")}</option>{radarDistricts.map((item) => <option key={item} value={item}>{item.split("_").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ")}</option>)}</select></label>
-              <label className="moderation-label">{t("reportLanguage")}<select value={language} onChange={(event) => { setLanguage(event.target.value as "en" | "si" | "ta"); setConfirmed(false); }}><option value="en">{t("localeEnglish")}</option><option value="si">{t("localeSinhala")}</option><option value="ta">{t("localeTamil")}</option></select></label>
-              <label className="moderation-label">{t("moderationPublicSummary")}<textarea value={summary} maxLength={500} rows={5} onChange={(event) => { setSummary(event.target.value); setConfirmed(false); }} required /></label>
-              {hasLikelyPrivateData(summary) && <p className="moderation-error" role="status">{t("moderationPrivacyReview")}</p>}
-              <label className="moderation-label">{t("moderationPublicationReason")}<select value={reason} onChange={(event) => setReason(event.target.value as ModerationReason | "")} required><option value="">{t("moderationChooseReason")}</option>{(["routine_triage", "redaction_required", "possible_duplicate", "submission_policy", "summary_reviewed"] as const).map((code) => <option key={code} value={code}>{t(`moderationReason_${code}` as MessageKey)}</option>)}</select></label>
-              <section className="moderation-preview" aria-live="polite" aria-label={t("moderationPreview")}>
-                <strong>{t("moderationPreview")}</strong>
-                <p className="moderation-preview-meta">{t(categoryLabel[category])} · {district ? district.split("_").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ") : t("radarNoDistrict")}<br />{t("radarFirstSeen")}: {formatDate(selectedDates[0])} · {t("radarLastSeen")}: {formatDate(selectedDates.at(-1))}<br />{t("moderationSelectedCount")}: {selectedIds.length} · {t(language === "en" ? "localeEnglish" : language === "si" ? "localeSinhala" : "localeTamil")}</p>
-                <p className="moderation-preview-summary">{summary.trim() || t("moderationPreviewEmpty")}</p>
+            <Tabs idBase="moderation" label={text.sectionsLabel} items={tabs} value={section} onChange={setSection} className="mb-6" />
+
+            <TabPanel idBase="moderation" id="queue" value={section} className="grid gap-6">
+              <section aria-labelledby="queue-title" className="grid gap-4">
+                <div>
+                  <h2 id="queue-title" className="m-0 text-headline-sm text-on-surface">{t("moderationQueue")}</h2>
+                  <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{t("moderationQueueHint")}</p>
+                </div>
+                <ToggleGroup
+                  name="moderation-status"
+                  legend={text.statusFilter}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  options={[
+                    { value: "all" as const, label: `${text.statusAll} (${reports.length})` },
+                    ...queueStatuses.map((status) => ({ value: status, label: `${t(`moderationStatus_${status}` as MessageKey)} (${statusCounts[status] ?? 0})` })),
+                  ]}
+                />
+                <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                  <Field id="moderation-search" label={text.search}>
+                    {(props) => (
+                      <div className="relative">
+                        <Search size={18} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-on-surface-variant" />
+                        <Input {...props} type="search" className="pl-10" value={query} onChange={(event) => setQuery(event.target.value)} />
+                      </div>
+                    )}
+                  </Field>
+                  <Field id="moderation-category" label={t("radarFilterCategory")}>
+                    {(props) => (
+                      <Select {...props} value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value as RadarCategory | "")}>
+                        <option value="">{t("radarAllCategories")}</option>
+                        {radarCategories.map((item) => <option key={item} value={item}>{t(categoryLabel[item])}</option>)}
+                      </Select>
+                    )}
+                  </Field>
+                  <Field id="moderation-district" label={t("radarFilterDistrict")}>
+                    {(props) => (
+                      <Select {...props} value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value as RadarDistrict | "")}>
+                        <option value="">{t("radarAllDistricts")}</option>
+                        {radarDistricts.map((item) => <option key={item} value={item}>{districtName(item, locale)}</option>)}
+                      </Select>
+                    )}
+                  </Field>
+                </div>
               </section>
-              <label className="moderation-select"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />{t("moderationConfirmText")}</label>
-              <p className="moderation-warning"><Clock3 size={16} />{t("moderationRetentionReminder")}</p>
-              <button className="button moderation-publish-button" disabled={busy || selectedIds.length < 3 || !summary.trim() || !reason || !confirmed}>{busy ? t("moderationSaving") : t("moderationPublishConfirm")}</button>
-            </form>
-          </div>
-          <section className="moderation-public-alerts" aria-labelledby="published-alerts-title">
-            <div className="moderation-section-heading">
-              <div><h2 id="published-alerts-title">{t("moderationAlertsTitle")}</h2><p>{t("moderationAlertsHint")}</p></div>
-              <span className="moderation-count">{alerts.length}</span>
-            </div>
-            {alerts.length === 0 && <p className="moderation-empty">{t("moderationAlertsEmpty")}</p>}
-            {alerts.map((alert) => {
-              const isSelected = selectedAlertId === alert.id;
-              const draftChanged = alertSummary.trim() !== alert.public_summary;
-              return <article className="moderation-report" key={alert.id}>
-                <div className="moderation-report-top">
-                  <span className="radar-category">{t(categoryLabel[alert.category])}</span>
-                  <span className="moderation-status">{alert.report_count} {t("moderationAlertCountLabel")}</span>
+
+              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+                <div className="grid gap-2">
+                  <p className="m-0 text-body-sm text-on-surface-variant" aria-live="polite">{fill(text.showing, { shown: visibleReports.length, total: reports.length })}</p>
+                  {reports.length === 0 ? <EmptyState title={t("moderationEmpty")} /> : visibleReports.length === 0 ? <EmptyState title={text.noMatch} /> : (
+                    <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+                      <table className="w-full border-collapse text-left text-body-md">
+                        <caption className="sr-only">{t("moderationQueue")}</caption>
+                        <thead className="bg-surface-container-low font-label text-label-md text-on-surface-variant">
+                          <tr>
+                            <th scope="col" className="px-3 py-3">{text.colId}</th>
+                            <th scope="col" className="px-3 py-3">{text.colCategory}</th>
+                            <th scope="col" className="px-3 py-3">{text.colDistrict}</th>
+                            <th scope="col" className="px-3 py-3">{text.colDate}</th>
+                            <th scope="col" className="px-3 py-3">{text.colStatus}</th>
+                          </tr>
+                        </thead>
+                        <tbody onKeyDown={handleRowKeys}>
+                          {visibleReports.map((report) => {
+                            const active = report.id === activeId;
+                            return (
+                              <tr key={report.id} className={cn("border-t border-outline-variant", active && "bg-secondary-container/40")}>
+                                <td className="px-1 py-1">
+                                  <button
+                                    type="button"
+                                    data-report-row={report.id}
+                                    aria-current={active ? "true" : undefined}
+                                    aria-label={fill(text.openReport, { id: shortId(report.id) })}
+                                    onClick={() => setActiveId(report.id)}
+                                    className={cn(
+                                      "min-h-touch rounded-lg px-2 font-mono text-label-lg text-primary-container underline-offset-2 hover:underline",
+                                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container",
+                                      active && "font-bold",
+                                    )}
+                                  >
+                                    {shortId(report.id)}
+                                    {selectedIds.includes(report.id) && <span aria-hidden="true"> •</span>}
+                                  </button>
+                                </td>
+                                <td className="px-3 py-2 text-on-surface">{t(categoryLabel[report.category])}</td>
+                                <td className="px-3 py-2 text-on-surface">{report.district ? districtName(report.district, locale) : t("radarNoDistrict")}</td>
+                                <td className="px-3 py-2 whitespace-nowrap text-on-surface">{formatDate(report.occurred_on)}</td>
+                                <td className="px-3 py-2"><StatusBadge status={report.status} label={t(`moderationStatus_${report.status}` as MessageKey)} /></td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
-                <dl className="moderation-meta">
-                  <div><dt>{t("moderationDistrict")}</dt><dd>{alert.district ? alert.district.split("_").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ") : t("radarNoDistrict")}</dd></div>
-                  <div><dt>{t("radarFirstSeen")}</dt><dd>{formatDate(alert.first_seen)}</dd></div>
-                  <div><dt>{t("radarLastSeen")}</dt><dd>{formatDate(alert.last_seen)}</dd></div>
-                  <div><dt>{t("moderationLanguage")}</dt><dd>{t(alert.language === "en" ? "localeEnglish" : alert.language === "si" ? "localeSinhala" : "localeTamil")}</dd></div>
-                </dl>
-                <div className="moderation-private"><strong>{t("moderationAlertSummary")}</strong><p>{alert.public_summary}</p></div>
-                <button
-                  className="button button-secondary"
-                  type="button"
-                  aria-expanded={isSelected}
-                  aria-controls={`alert-change-${alert.id}`}
-                  disabled={busy}
-                  onClick={() => {
-                    setSelectedAlertId(alert.id);
-                    setAlertSummary(alert.public_summary);
-                    setAlertReason("");
-                    setAlertConfirmed(false);
-                  }}
-                >{t("moderationAlertManage")}</button>
-                {isSelected && <div className="moderation-alert-change" id={`alert-change-${alert.id}`}>
-                  <label className="moderation-label">{t("moderationPublicSummary")}<textarea value={alertSummary} maxLength={500} rows={4} onChange={(event) => { setAlertSummary(event.target.value); setAlertConfirmed(false); }} /></label>
-                  {hasLikelyPrivateData(alertSummary) && <p className="moderation-error" role="status">{t("moderationPrivacyReview")}</p>}
-                  <section className="moderation-preview" aria-live="polite" aria-label={t("moderationPreview")}>
-                    <strong>{t("moderationPreview")}</strong>
-                    <p className="moderation-preview-summary">{alertSummary.trim() || t("moderationPreviewEmpty")}</p>
-                  </section>
-                  <label className="moderation-label">{t("moderationAlertReason")}<select value={alertReason} onChange={(event) => { setAlertReason(event.target.value as AlertManagementReason | ""); setAlertConfirmed(false); }} required><option value="">{t("moderationChooseReason")}</option>{(["verified_correction", "privacy_concern", "outdated_information", "other_policy"] as const).map((code) => <option key={code} value={code}>{t(`moderationAlertReason_${code}` as MessageKey)}</option>)}</select></label>
-                  <label className="moderation-select"><input type="checkbox" checked={alertConfirmed} onChange={(event) => setAlertConfirmed(event.target.checked)} />{t("moderationAlertConfirm")}</label>
-                  <div className="moderation-actions">
-                    <button className="button button-secondary" type="button" disabled={busy || !draftChanged || !alertSummary.trim() || !alertReason || !alertConfirmed} onClick={() => void manageAlert("correct_summary")}>{t("moderationAlertCorrect")}</button>
-                    <button className="button button-danger" type="button" disabled={busy || !alertReason || !alertConfirmed} onClick={() => void manageAlert("withdraw")}>{t("moderationAlertWithdraw")}</button>
-                  </div>
-                </div>}
-              </article>;
-            })}
-          </section>
-          <section className="moderation-public-alerts" aria-labelledby="moderation-audit-title">
-            <div className="moderation-section-heading">
-              <div><h2 id="moderation-audit-title">{t("moderationAuditTitle")}</h2><p>{t("moderationAuditHint")}</p></div>
-              <span className="moderation-count">{auditEvents.length}</span>
-            </div>
-            {auditEvents.length === 0 ? <p className="moderation-empty">{t("moderationAuditEmpty")}</p> : auditEvents.map((event) => (
-              <article className="moderation-report" key={`${event.kind}-${event.target_id}-${event.created_at}`}>
-                <div className="moderation-report-top">
-                  <span className="moderation-status">{t(event.kind === "report" ? "moderationAuditReport" : "moderationAuditAlert")}</span>
-                  <time dateTime={event.created_at}>{formatTimestamp(event.created_at)}</time>
-                </div>
-                <dl className="moderation-meta">
-                  <div><dt>{t("moderationAuditAction")}</dt><dd>{t(`moderationAuditAction_${event.action}` as MessageKey)}</dd></div>
-                  <div><dt>{t("moderationAuditReason")}</dt><dd>{t(`moderationAuditReason_${event.reason}` as MessageKey)}</dd></div>
-                  <div><dt>{t("moderationAuditState")}</dt><dd>{t(`moderationAuditStatus_${event.from_status}` as MessageKey)} → {t(`moderationAuditStatus_${event.to_status}` as MessageKey)}</dd></div>
-                  <div><dt>{t("moderationAuditActor")}</dt><dd>{event.moderator_id.slice(0, 8)}</dd></div>
-                </dl>
-              </article>
-            ))}
-          </section>
-        </>}
+
+                {activeReport ? (
+                  <ReportDetail
+                    key={activeReport.id}
+                    report={activeReport}
+                    text={text}
+                    auditEvents={auditEvents}
+                    reviewerId={reviewer?.id ?? null}
+                    evidenceUrl={evidenceUrls[activeReport.id]}
+                    inGroup={selectedIds.includes(activeReport.id)}
+                    busy={busy}
+                    onDecide={(action, reason) => void decide(activeReport.id, action, reason)}
+                    onToggleGroup={() => toggleGroup(activeReport.id)}
+                    onDraftSummary={() => draftFromReport(activeReport)}
+                    onRevealEvidence={() => void revealEvidence(activeReport.id)}
+                    onHideEvidence={() => hideEvidence(activeReport.id)}
+                    onOpenReport={openReport}
+                    canOpenReport={(id) => reports.some((report) => report.id === id)}
+                  />
+                ) : reports.length > 0 && <EmptyState title={text.selectPrompt} />}
+              </div>
+
+              <PublicationPanel
+                text={text}
+                draft={draft}
+                selected={selectedReports}
+                busy={busy}
+                onChange={(next) => setDraft((current) => ({ ...current, ...next }))}
+                onRemove={toggleGroup}
+                onPublish={() => void publish()}
+              />
+            </TabPanel>
+
+            <TabPanel idBase="moderation" id="alerts" value={section}>
+              <AlertsPanel alerts={alerts} busy={busy} onManage={manageAlert} />
+            </TabPanel>
+            <TabPanel idBase="moderation" id="analytics" value={section}>
+              <AnalyticsPanel analytics={analytics} />
+            </TabPanel>
+            <TabPanel idBase="moderation" id="audit" value={section}>
+              <AuditPanel events={auditEvents} text={text} reviewerId={reviewer?.id ?? null} />
+            </TabPanel>
+          </>
+        )}
       </div>
     </main>
   );
