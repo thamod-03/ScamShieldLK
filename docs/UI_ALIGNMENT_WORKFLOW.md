@@ -261,6 +261,14 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Lesson cards: category icon tile, "Safe simulation" badge, title, description, duration • level (from existing `duration`/`level`), status (Not started / Completed / % per **D4**), language line, Start / Resume / Review button.
 - Keep the existing opt-in sync control, placed in the privacy callout.
 
+**Implemented (UI-08):**
+
+- **Device progress (D3):** `lib/academy/local-progress.ts` stores completed lesson IDs and the last opened lesson ID in `localStorage` (`scamshield-academy-progress`) through `useSyncExternalStore`, so the server render shows no progress and the catalogue updates after hydration and across tabs. No answers or scores are stored. Displayed completion is the union of device markers and, when sync is on, account markers. Turning sync off or deleting account progress no longer removes device markers; "Clear progress on this device" does.
+- **Status (D4):** completion-only. A lesson is Completed, In progress (the last opened, unfinished lesson) or Not started; buttons read Start, Resume or Review. No percentages, because there is no step-level progress.
+- **Catalogue:** `components/academy/academy-catalogue.tsx` has the eyebrow, h1 and intro, the privacy callout with the sync checkbox, delete and clear controls (or a sign-in link), the "Continue learning" card, a search field, `ToggleGroup` category chips (replacing the select), a polite "Showing N of M lessons" count, lesson cards (category icon tile, "Safe simulation" badge, category, title, goal, duration • level, status, language names with `lang` attributes, action button) and an empty state with "Clear filters".
+- **Workspace:** `AcademyWorkspace` keeps the lesson, quiz and result screens and their legacy header and CSS until UI-09 and UI-10. Focus moves to the new h1 when returning to the catalogue.
+- **Legacy CSS:** removed 29 catalogue rules (`.academy-card`, `.academy-grid`, `.academy-progress*`, `.academy-filters` and others).
+
 ### UI-09 Academy lesson
 
 **Branch:** `feat/ui-academy-lesson` · **Screen:** `scamshield_lk_academy_lesson` · **Depends on:** UI-08

@@ -61,6 +61,29 @@ export type AcademyCopy = {
   deleteProgress: string;
   confirmDeleteProgress: string;
   educationalOnly: string;
+  catalogueEyebrow: string;
+  catalogueTitle: string;
+  catalogueIntro: string;
+  privacyTitle: string;
+  privacyBody: string;
+  syncSignInShort: string;
+  signIn: string;
+  clearDeviceProgress: string;
+  confirmClearDevice: string;
+  deviceProgressCleared: string;
+  continueLearning: string;
+  resume: string;
+  reviewLesson: string;
+  safeSimulation: string;
+  notStarted: string;
+  inProgress: string;
+  completedStatus: string;
+  showing: string;
+  noLessonsTitle: string;
+  noLessonsHint: string;
+  clearFilters: string;
+  lessonsHeading: string;
+  durationLevel: string;
   lessons: Lesson[];
   quiz: QuizQuestion[];
 };
@@ -107,6 +130,29 @@ const copy: Record<Locale, AcademyCopy> = {
     deleteProgress: "Delete saved progress",
     confirmDeleteProgress: "Delete all saved lesson progress? This cannot be undone.",
     educationalOnly: "Educational practice only. Do not use a quiz score as proof that a message or offer is safe.",
+    catalogueEyebrow: "Scam Academy · Free safety lessons",
+    catalogueTitle: "Learn to spot scams at your own pace",
+    catalogueIntro: "Short, practical guides using safe, simulated examples. They never include real or clickable scam links.",
+    privacyTitle: "Your learning progress is private and saved on this device.",
+    privacyBody: "Only which lessons you completed and the last lesson you opened are saved, never quiz answers or scores.",
+    syncSignInShort: "Sign in only if you want to sync completed lessons across devices.",
+    signIn: "Sign in",
+    clearDeviceProgress: "Clear progress on this device",
+    confirmClearDevice: "Clear the lesson progress saved on this device? This cannot be undone.",
+    deviceProgressCleared: "Progress on this device was cleared.",
+    continueLearning: "Continue learning",
+    resume: "Resume lesson",
+    reviewLesson: "Review lesson",
+    safeSimulation: "Safe simulation",
+    notStarted: "Not started",
+    inProgress: "In progress",
+    completedStatus: "Completed",
+    showing: "Showing {shown} of {total} lessons",
+    noLessonsTitle: "No matching lessons found",
+    noLessonsHint: "Try clearing your search or choosing All topics.",
+    clearFilters: "Clear filters",
+    lessonsHeading: "Lessons",
+    durationLevel: "{duration} min • {level}",
     lessons: [
       {
         id: "fake-job",
@@ -252,6 +298,29 @@ const copy: Record<Locale, AcademyCopy> = {
     deleteProgress: "සුරැකි ප්‍රගතිය මකන්න",
     confirmDeleteProgress: "සුරැකි සියලු පාඩම් ප්‍රගතිය මකන්නද? මෙය නැවත හැරවිය නොහැක.",
     educationalOnly: "අධ්‍යාපනික පුහුණුවක් පමණි. පණිවිඩයක් ආරක්ෂිත බව තහවුරු කිරීමට ප්‍රශ්නාවලි ලකුණු භාවිත නොකරන්න.",
+    catalogueEyebrow: "Scam Academy · නොමිලේ ආරක්ෂණ පාඩම්",
+    catalogueTitle: "ඔබේම වේගයෙන් වංචා හඳුනා ගැනීමට ඉගෙන ගන්න",
+    catalogueIntro: "ආරක්ෂිත, අනුකරණය කළ උදාහරණ භාවිත කරන කෙටි, ප්‍රායෝගික මාර්ගෝපදේශ. ඒවායේ සැබෑ හෝ ක්ලික් කළ හැකි වංචා සබැඳි කිසිවිටෙක නැත.",
+    privacyTitle: "ඔබේ ඉගෙනුම් ප්‍රගතිය පුද්ගලික වන අතර මෙම උපාංගයේ සුරැකේ.",
+    privacyBody: "ඔබ සම්පූර්ණ කළ පාඩම් සහ අවසන් වරට විවෘත කළ පාඩම පමණක් සුරැකේ; ප්‍රශ්නාවලි පිළිතුරු හෝ ලකුණු කිසිවිටෙක නොවේ.",
+    syncSignInShort: "උපාංග අතර සම්පූර්ණ කළ පාඩම් සමමුහුර්ත කිරීමට අවශ්‍ය නම් පමණක් පුරනය වන්න.",
+    signIn: "පුරනය වන්න",
+    clearDeviceProgress: "මෙම උපාංගයේ ප්‍රගතිය මකන්න",
+    confirmClearDevice: "මෙම උපාංගයේ සුරැකි පාඩම් ප්‍රගතිය මකන්නද? මෙය අහෝසි කළ නොහැක.",
+    deviceProgressCleared: "මෙම උපාංගයේ ප්‍රගතිය මකා දමන ලදී.",
+    continueLearning: "ඉගෙනීම දිගටම කරගෙන යන්න",
+    resume: "පාඩම නැවත අරඹන්න",
+    reviewLesson: "පාඩම සමාලෝචනය කරන්න",
+    safeSimulation: "ආරක්ෂිත අනුකරණය",
+    notStarted: "ආරම්භ කර නැත",
+    inProgress: "සිදු වෙමින් පවතී",
+    completedStatus: "සම්පූර්ණයි",
+    showing: "පාඩම් {total}න් {shown}ක් පෙන්වයි",
+    noLessonsTitle: "ගැළපෙන පාඩම් හමු නොවීය",
+    noLessonsHint: "සෙවුම ඉවත් කිරීමට හෝ සියලු මාතෘකා තෝරා ගැනීමට උත්සාහ කරන්න.",
+    clearFilters: "පෙරහන් ඉවත් කරන්න",
+    lessonsHeading: "පාඩම්",
+    durationLevel: "මිනිත්තු {duration} • {level}",
     lessons: [
       { id: "fake-job", categoryId: "fake-jobs", category: "ව්‍යාජ රැකියා", title: "පෙර ගාස්තුවක් ඉල්ලන රැකියා යෝජනාවක්", duration: "4", level: "මූලික", goal: "පෙර ගෙවීම් සහ සහතික කළ ආදායම් පොරොන්දු හඳුනාගන්න.", scenario: "දුරස්ථ රැකියාවකට ඔබ තෝරාගෙන ඇත. දිනකට රු. 25,000ක් උපයන්න. තැන තහවුරු කිරීමට අද රු. 1,500ක ලියාපදිංචි ගාස්තුවක් ගෙවා OTP එක එවන්න.", warningSigns: [{ id: "fee", label: "වැඩ ආරම්භයට පෙර ගාස්තුවක් ඉල්ලයි", explanation: "රැකියාවක් ලබාදීමට පෙර ගාස්තුවක් ඉල්ලීම අනතුරු ලකුණකි." }, { id: "income", label: "අසාමාන්‍ය දෛනික ආදායමක් සහතික කරයි", explanation: "ඉහළ ආදායම් පොරොන්දු ඉක්මන් තීරණයකට තල්ලු කළ හැක." }, { id: "otp", label: "OTP එකක් ඉල්ලයි", explanation: "OTP එකකින් ගිණුමකට හෝ ගනුදෙනුවකට ප්‍රවේශ විය හැක. එය බෙදා නොගන්න." }], safeActions: ["ගෙවීමක් හෝ OTP එකක් ලබා නොදෙන්න.", "ඔබම සොයාගත් නිල තොරතුරු භාවිතයෙන් සේවායෝජකයා සහ පුරප්පාඩුව තහවුරු කරන්න."] },
       { id: "bank-impersonation", categoryId: "bank-impersonation", category: "බැංකු ලෙස පෙනී සිටීම", title: "ඔබේ බැංකුවෙන් බව කියන ඇමතුමක්", duration: "3", level: "මූලික", goal: "එක්වර කේත ආරක්ෂා කර අනපේක්ෂිත ඉල්ලීම් තහවුරු කරන්න.", scenario: "ඔබේ ගිණුමේ හදිසි ගැටලුවක් ඇති බව ඇමතුම්කරු කියයි. ගනුදෙනුවක් නවත්වන්න ලැබුණු OTP එක කියන ලෙස ඉල්ලයි.", warningSigns: [{ id: "otp", label: "OTP එක බෙදාගන්නැයි ඉල්ලයි", explanation: "බැංකුවක් දුරකථනයෙන් එක්වර භාවිත කේතයක් හෙළි කරන ලෙස ඉල්ලා නොසිටිය යුතුය." }, { id: "urgency", label: "වහාම ක්‍රියා කිරීමට බල කරයි", explanation: "හදිසිය නිසා ඇමතුම්කරු තහවුරු කිරීමට ඇති කාලය අඩු විය හැක." }, { id: "unverified", label: "ඇමතුම්කරු කවුදැයි තහවුරු කර නැත", explanation: "ඇමතුම්කරුගේ හැඳුනුම ව්‍යාජ කළ හැක. ඇමතුම නවතා බැංකුව අමතන්න." }], safeActions: ["OTP හෝ PIN බෙදා නොගන්න.", "ඇමතුම නවතා බැංකුවේ නිල යෙදුමෙන් හෝ ඔබම සොයාගත් අංකයකින් අමතන්න."] },
@@ -304,6 +373,29 @@ const copy: Record<Locale, AcademyCopy> = {
     deleteProgress: "சேமித்த முன்னேற்றத்தை நீக்கு",
     confirmDeleteProgress: "சேமித்த எல்லா பாட முன்னேற்றத்தையும் நீக்கவா? இதை மீட்டெடுக்க முடியாது.",
     educationalOnly: "கல்விப் பயிற்சி மட்டுமே. ஒரு செய்தி அல்லது சலுகை பாதுகாப்பானது என்பதற்குச் சான்றாக வினாடி வினா மதிப்பெண்ணைப் பயன்படுத்த வேண்டாம்.",
+    catalogueEyebrow: "Scam Academy · இலவச பாதுகாப்புப் பாடங்கள்",
+    catalogueTitle: "உங்கள் வேகத்தில் மோசடிகளைக் கண்டறியக் கற்றுக்கொள்ளுங்கள்",
+    catalogueIntro: "பாதுகாப்பான, உருவகப்படுத்தப்பட்ட உதாரணங்களைப் பயன்படுத்தும் குறுகிய, நடைமுறை வழிகாட்டிகள். அவற்றில் உண்மையான அல்லது கிளிக் செய்யக்கூடிய மோசடி இணைப்புகள் ஒருபோதும் இல்லை.",
+    privacyTitle: "உங்கள் கற்றல் முன்னேற்றம் தனிப்பட்டது; இந்தச் சாதனத்தில் சேமிக்கப்படுகிறது.",
+    privacyBody: "நீங்கள் முடித்த பாடங்களும் கடைசியாகத் திறந்த பாடமும் மட்டுமே சேமிக்கப்படும்; வினாடி வினா பதில்களோ மதிப்பெண்களோ ஒருபோதும் இல்லை.",
+    syncSignInShort: "சாதனங்களுக்கு இடையே முடித்த பாடங்களை ஒத்திசைக்க விரும்பினால் மட்டுமே உள்நுழையுங்கள்.",
+    signIn: "உள்நுழைக",
+    clearDeviceProgress: "இந்தச் சாதனத்திலுள்ள முன்னேற்றத்தை அழிக்கவும்",
+    confirmClearDevice: "இந்தச் சாதனத்தில் சேமிக்கப்பட்ட பாட முன்னேற்றத்தை அழிக்கவா? இதைத் திரும்பப் பெற முடியாது.",
+    deviceProgressCleared: "இந்தச் சாதனத்திலுள்ள முன்னேற்றம் அழிக்கப்பட்டது.",
+    continueLearning: "தொடர்ந்து கற்றுக்கொள்ளுங்கள்",
+    resume: "பாடத்தைத் தொடரவும்",
+    reviewLesson: "பாடத்தை மீளாய்வு செய்யவும்",
+    safeSimulation: "பாதுகாப்பான உருவகப்படுத்தல்",
+    notStarted: "தொடங்கவில்லை",
+    inProgress: "நடைபெறுகிறது",
+    completedStatus: "முடிந்தது",
+    showing: "{total} பாடங்களில் {shown} காட்டப்படுகின்றன",
+    noLessonsTitle: "பொருந்தும் பாடங்கள் எதுவும் இல்லை",
+    noLessonsHint: "தேடலை அழிக்கவும் அல்லது அனைத்து தலைப்புகளையும் தேர்ந்தெடுக்கவும்.",
+    clearFilters: "வடிகட்டிகளை அழிக்கவும்",
+    lessonsHeading: "பாடங்கள்",
+    durationLevel: "{duration} நிமிடம் • {level}",
     lessons: [
       { id: "fake-job", categoryId: "fake-jobs", category: "போலி வேலைகள்", title: "முன்பணம் கேட்கும் வேலை வாய்ப்பு", duration: "4", level: "தொடக்கநிலை", goal: "முன்கட்டணம் மற்றும் உறுதியான வருமான வாக்குறுதிகளை அறிதல்.", scenario: "தொலைவேலைக்கு நீங்கள் தேர்ந்தெடுக்கப்பட்டதாகச் செய்தி கூறுகிறது. தினமும் ரூ. 25,000 சம்பாதிக்கலாம். இடத்தை உறுதி செய்ய இன்று ரூ. 1,500 பதிவு கட்டணம் செலுத்தி OTP அனுப்பச் சொல்கிறது.", warningSigns: [{ id: "fee", label: "வேலை தொடங்கும் முன் கட்டணம் கேட்கப்படுகிறது", explanation: "வேலை கிடைக்க முன்பணம் கோருவது எச்சரிக்கை அறிகுறி." }, { id: "income", label: "அசாதாரண தினசரி வருமானம் உறுதி செய்யப்படுகிறது", explanation: "அதிக வருமான வாக்குறுதிகள் உடனடி முடிவுக்கு அழுத்தலாம்." }, { id: "otp", label: "OTP கேட்கப்படுகிறது", explanation: "OTP கணக்கு அல்லது பரிவர்த்தனை அணுகலை வழங்கலாம். பகிர வேண்டாம்." }], safeActions: ["பணம் செலுத்தவோ OTP பகிரவோ வேண்டாம்.", "நீங்களே கண்டறிந்த அதிகாரப்பூர்வ விவரங்கள் மூலம் நிறுவனத்தையும் வேலைவாய்ப்பையும் சரிபார்க்கவும்."] },
       { id: "bank-impersonation", categoryId: "bank-impersonation", category: "வங்கி ஆள்மாறாட்டம்", title: "வங்கியிலிருந்து பேசுவதாகக் கூறும் அழைப்பு", duration: "3", level: "தொடக்கநிலை", goal: "ஒருமுறை குறியீடுகளைப் பாதுகாத்து எதிர்பாராத கோரிக்கைகளைச் சரிபார்த்தல்.", scenario: "உங்கள் கணக்கில் அவசரப் பிரச்சினை இருப்பதாக அழைப்பாளர் கூறுகிறார். பரிவர்த்தனையை நிறுத்த நீங்கள் பெற்ற OTP-ஐச் சொல்லுமாறு கேட்கிறார்.", warningSigns: [{ id: "otp", label: "OTP பகிருமாறு கேட்கிறார்", explanation: "வங்கி தொலைபேசியில் ஒருமுறை குறியீட்டை வெளிப்படுத்தச் சொல்லக்கூடாது." }, { id: "urgency", label: "உடனே செயல்பட அழுத்தம் தருகிறார்", explanation: "அவசரம் அழைப்பாளரைத் தனியாகச் சரிபார்க்கும் நேரத்தைக் குறைக்கலாம்." }, { id: "unverified", label: "அழைப்பாளரின் அடையாளம் சரிபார்க்கப்படவில்லை", explanation: "அழைப்பாளர் அடையாளத்தைப் போலியாகக் காட்டலாம். அழைப்பை முடித்து வங்கியை நீங்களே தொடர்புகொள்ளுங்கள்." }], safeActions: ["OTP அல்லது PIN பகிர வேண்டாம்.", "அழைப்பை முடித்து வங்கியின் அதிகாரப்பூர்வ செயலி அல்லது நீங்களே கண்டறிந்த எண்ணைப் பயன்படுத்துங்கள்."] },

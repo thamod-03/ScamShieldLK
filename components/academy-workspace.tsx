@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Search, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ShieldCheck, Trophy } from "lucide-react";
+import { AcademyCatalogue } from "./academy/academy-catalogue";
 import { TranslationNotice } from "./localization/translation-notice";
 import { useLocale } from "./localization/locale-provider";
 import { academyCopy } from "../messages/academy";
 import { createClient } from "../lib/supabase/client";
 import { deleteAcademyProgress, loadAcademyProgress, saveAcademyCompletion, type AcademyLessonId } from "../lib/api/academy";
+import { clearLocalAcademyProgress, markLessonCompleted, markLessonOpened, useLocalAcademyProgress } from "../lib/academy/local-progress";
 
 type Screen = "catalog" | "lesson" | "quiz" | "result";
 
@@ -21,8 +23,11 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   const [signsChecked, setSignsChecked] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
-  const [completed, setCompleted] = useState<string[]>([]);
+  // Completion = markers saved on this device (D3) plus, when sync is on, markers loaded from the account.
+  const localProgress = useLocalAcademyProgress();
   const [syncedCompleted, setSyncedCompleted] = useState<string[]>([]);
+  const completed = useMemo(() => new Set([...localProgress.completed, ...syncedCompleted]), [localProgress.completed, syncedCompleted]);
+  const [deviceMessage, setDeviceMessage] = useState("");
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
@@ -36,10 +41,14 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
     const changed = previousRoute.current.screen !== screen || previousRoute.current.selectedId !== selectedId;
     previousRoute.current = { screen, selectedId };
     if (!changed) return;
-    const target = screen === "catalog"
-      ? ".academy-header h1"
-      : screen === "lesson"
-        ? ".academy-lesson-heading h2, .academy-lesson h2"
+    if (screen === "catalog") {
+      const heading = document.getElementById("academy-title");
+      heading?.setAttribute("tabindex", "-1");
+      heading?.focus();
+      return;
+    }
+    const target = screen === "lesson"
+      ? ".academy-lesson-heading h2, .academy-lesson h2"
         : screen === "quiz"
           ? ".academy-quiz-heading h2"
           : ".academy-result h2";
@@ -60,7 +69,6 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
       const nextAccountId = session?.user.id ?? null;
       if (accountId.current !== nextAccountId) {
         accountId.current = nextAccountId;
-        setCompleted([]);
         setSyncedCompleted([]);
         setSyncEnabled(false);
         setSyncMessage("");
@@ -70,15 +78,12 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   }, []);
 
   const lesson = copy.lessons.find((item) => item.id === selectedId) ?? null;
-  const categories = useMemo(
-    () => [...new Map(copy.lessons.map((item) => [item.categoryId, item.category])).entries()],
-    [copy.lessons],
-  );
-  const filteredLessons = copy.lessons.filter((item) => {
-    const matchesCategory = category === "all" || item.categoryId === category;
-    const matchesSearch = `${item.title} ${item.category} ${item.goal}`.toLocaleLowerCase(locale).includes(search.toLocaleLowerCase(locale));
-    return matchesCategory && matchesSearch;
-  });
+  const lessonId = lesson?.id ?? null;
+
+  // Remember the last opened lesson on this device for "Continue learning".
+  useEffect(() => {
+    if (screen !== "catalog" && lessonId) markLessonOpened(lessonId);
+  }, [screen, lessonId]);
 
   function navigateTo(nextScreen: Screen, nextLessonId: string | null = selectedId) {
     const path = nextScreen === "catalog" || !nextLessonId
@@ -143,7 +148,7 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
       return;
     }
     if (selectedId) {
-      if (!completed.includes(selectedId)) setCompleted((current) => [...current, selectedId]);
+      markLessonCompleted(selectedId);
       if (syncEnabled && accessToken && !syncedCompleted.includes(selectedId)) {
         setSyncBusy(true);
         try {
@@ -170,15 +175,13 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
       if (enabled) {
         const stored = await loadAcademyProgress(accessToken);
         setSyncedCompleted(stored);
-        setCompleted((current) => [...new Set([...current, ...stored])]);
         setSyncEnabled(true);
         setSyncError(false);
         setSyncMessage(copy.syncSaved);
       } else {
         if (!window.confirm(copy.confirmDeleteProgress)) return;
         await deleteAcademyProgress(accessToken);
-        setCompleted((current) => current.filter((id) => !syncedCompleted.includes(id)));
-        setSyncedCompleted([]);
+          setSyncedCompleted([]);
         setSyncEnabled(false);
         setSyncError(false);
         setSyncMessage(copy.progressPrivate);
@@ -196,7 +199,6 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
     setSyncBusy(true);
     try {
       await deleteAcademyProgress(accessToken);
-      setCompleted((current) => current.filter((id) => !syncedCompleted.includes(id)));
       setSyncedCompleted([]);
       setSyncEnabled(false);
       setSyncError(false);
@@ -209,17 +211,26 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
     }
   }
 
+  function clearDeviceProgress() {
+    if (!window.confirm(copy.confirmClearDevice)) return;
+    clearLocalAcademyProgress();
+    setDeviceMessage(copy.deviceProgressCleared);
+  }
+
   const quizScore = copy.quiz.reduce((score, question, index) => score + (quizAnswers[index] === question.answer ? 1 : 0), 0);
 
   return (
-    <main id="main-content" tabIndex={-1} className="academy-page">
-      <div className="shell academy-shell" ref={contentRef}>
+    <main id="main-content" tabIndex={-1} className={screen === "catalog" ? undefined : "academy-page"}>
+      <div className={screen === "catalog" ? "mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14" : "shell academy-shell"} ref={contentRef}>
         <TranslationNotice />
-        <header className="academy-header">
-          <span className="eyebrow">ScamShield LK · {copy.practice}</span>
-          <h1 tabIndex={-1}>{copy.title}</h1>
-          <p>{copy.intro}</p>
-        </header>
+        {/* Lesson, quiz and result screens keep the legacy header until UI-09 and UI-10. */}
+        {screen !== "catalog" && (
+          <header className="academy-header">
+            <span className="eyebrow">ScamShield LK · {copy.practice}</span>
+            <h1 tabIndex={-1}>{copy.title}</h1>
+            <p>{copy.intro}</p>
+          </header>
+        )}
 
         {screen !== "catalog" && !lesson && <section className="academy-lesson" role="status">
           <h2 tabIndex={-1}>{copy.noLessons}</h2>
@@ -227,52 +238,29 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
         </section>}
 
         {screen === "catalog" && (
-          <>
-            <section className="academy-progress" aria-label={copy.progress}>
-              <div className="academy-progress-icon"><Trophy size={19} aria-hidden="true" /></div>
-              <div><strong>{copy.progress}: {completed.length} / {copy.lessons.length}</strong><p>{copy.progressPrivate}</p></div>
-            </section>
-            <section className="academy-progress-sync" aria-label={copy.syncProgress}>
-              {accessToken ? (
-                <>
-                  <label className="academy-option">
-                    <input type="checkbox" checked={syncEnabled} disabled={syncBusy} onChange={(event) => void changeSync(event.target.checked)} />
-                    <span><strong>{copy.syncProgress}</strong><br />{copy.syncProgressHelp}</span>
-                  </label>
-                  {syncMessage && <p role="status" aria-live="polite" className={syncError ? "analysis-error" : "analysis-loading"}>{syncMessage}</p>}
-                  <button className="academy-back" type="button" disabled={syncBusy} onClick={() => void clearSavedProgress()}>{copy.deleteProgress}</button>
-                </>
-              ) : <p>{copy.syncSignIn}</p>}
-              {!accessToken && <p className="academy-progress-private">{copy.progressPrivate}</p>}
-            </section>
-            <div className="academy-filters">
-              <label className="academy-search"><Search size={17} aria-hidden="true" /><span className="visually-hidden">{copy.search}</span>
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search} />
-              </label>
-              <label className="academy-category"><span>{copy.category}</span>
-                <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                  <option value="all">{copy.allCategories}</option>
-                  {categories.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                </select>
-              </label>
-            </div>
-            <section className="academy-grid" aria-label={copy.title}>
-              {filteredLessons.map((item) => (
-                <article className="academy-card" key={item.id}>
-                  <div className="academy-card-top"><span className="academy-tag">{item.category}</span>
-                    {completed.includes(item.id) && <span className="academy-complete"><Check size={14} /> {copy.resultTitle}</span>}
-                  </div>
-                  <div className="academy-book"><BookOpen size={20} aria-hidden="true" /></div>
-                  <h2>{item.title}</h2>
-                  <p>{item.goal}</p>
-                  <div className="academy-meta"><span><Clock3 size={14} /> {item.duration} {copy.duration}</span><span>{copy.level}: {item.level}</span></div>
-                  <button className="button academy-start" type="button" onClick={() => openLesson(item.id)}>{copy.start} <ArrowRight size={16} /></button>
-                </article>
-              ))}
-              {filteredLessons.length === 0 && <p className="academy-empty">{copy.noLessons}</p>}
-            </section>
-            <p className="academy-disclaimer"><ShieldCheck size={16} aria-hidden="true" />{copy.educationalOnly}</p>
-          </>
+          <AcademyCatalogue
+            copy={copy}
+            locale={locale}
+            completed={completed}
+            lastLessonId={localProgress.lastLessonId}
+            search={search}
+            category={category}
+            onSearch={setSearch}
+            onCategory={setCategory}
+            onOpen={openLesson}
+            hasDeviceProgress={localProgress.completed.length > 0 || localProgress.lastLessonId !== null}
+            deviceMessage={deviceMessage}
+            onClearDevice={clearDeviceProgress}
+            sync={{
+              accessToken,
+              syncEnabled,
+              syncBusy,
+              syncError,
+              syncMessage,
+              onChangeSync: (enabled) => void changeSync(enabled),
+              onDeleteSaved: () => void clearSavedProgress(),
+            }}
+          />
         )}
 
         {screen === "lesson" && lesson && (
