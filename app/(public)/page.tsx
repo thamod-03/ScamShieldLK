@@ -1,66 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, GraduationCap, MessageCircle, Radar, SearchCheck, Sparkles } from "lucide-react";
-import { DetectorTool } from "../../components/detector-tool";
+import type { ReactNode } from "react";
+import { ArrowRight, GraduationCap, Lightbulb, MessagesSquare, Radar, ScanSearch, ShieldCheck } from "lucide-react";
+import { DetectorChecker } from "../../components/detector/detector-checker";
+import { CommunityAlerts } from "../../components/home/community-alerts";
 import { useLocale } from "../../components/localization/locale-provider";
+import { TranslationNotice } from "../../components/localization/translation-notice";
+import { Card, LinkButton, PageHeader } from "../../components/ui";
+import { cn } from "../../lib/cn";
 import type { MessageKey } from "../../messages/en";
+
+type Feature = { icon: ReactNode; tint: string; title: MessageKey; copy: MessageKey; href: string; action: MessageKey };
+
+const features: Feature[] = [
+  { icon: <ScanSearch size={22} />, tint: "bg-primary-fixed text-primary", title: "detectorTitle", copy: "detectorCopy", href: "/detector", action: "detectorAction" },
+  { icon: <MessagesSquare size={22} />, tint: "bg-secondary-container/60 text-on-secondary-fixed-variant", title: "assistantTitle", copy: "assistantCopy", href: "/assistant", action: "assistantAction" },
+  { icon: <GraduationCap size={22} />, tint: "bg-tertiary-fixed text-on-tertiary-fixed-variant", title: "academyTitle", copy: "academyCopy", href: "/academy", action: "academyAction" },
+  { icon: <Radar size={22} />, tint: "bg-primary-fixed text-primary", title: "radarTitle", copy: "radarCopy", href: "/radar", action: "radarAction" },
+];
 
 export default function HomePage() {
   const { t } = useLocale();
 
   return (
-    <main id="main-content" tabIndex={-1}>
-      <DetectorTool embedded />
-      <section className="section">
-        <div className="shell">
-          <div className="section-title">
-            <div><h2>{t("featuresTitle")}</h2><p className="section-intro">{t("featuresIntro")}</p></div>
-          </div>
-          <div className="feature-grid">
-            <Feature icon={<SearchCheck size={21} />} title="detectorTitle" copy="detectorCopy" href="/detector" action="detectorAction" />
-            <Feature icon={<MessageCircle size={21} />} title="assistantTitle" copy="assistantCopy" href="/assistant" action="assistantAction" />
-            <Feature icon={<GraduationCap size={21} />} title="academyTitle" copy="academyCopy" href="/academy" action="academyAction" />
-            <Feature icon={<Radar size={21} />} title="radarTitle" copy="radarCopy" href="/radar" action="radarAction" />
-          </div>
+    <main id="main-content" tabIndex={-1} className="bg-background">
+      <section className="bg-linear-to-b from-surface-container-low to-background">
+        <div className="mx-auto max-w-4xl px-4 pt-10 pb-8 md:px-6 md:pt-16">
+          <TranslationNotice />
+          <PageHeader align="center" eyebrow={t("homeEyebrow")} eyebrowIcon={<ShieldCheck size={14} />} title={t("homeTitle")} intro={t("homeIntro")} />
+          <DetectorChecker variant="home" />
         </div>
       </section>
 
-      <section className="section lower-section">
-        <div className="shell lower-grid">
-          <div className="panel" id="radar">
-            <div className="section-title">
-              <div><h2>{t("recentAlerts")}</h2><p className="section-intro">{t("radarPageIntro")}</p></div>
-              <Link className="feature-link" href="/radar">{t("radarAction")} <ArrowUpRight size={13} aria-hidden="true" /></Link>
-            </div>
-            <p className="radar-home-note">{t("radarPageIntro")}</p>
+      <section aria-labelledby="home-features-title" className="mx-auto max-w-7xl px-4 py-10 md:px-6">
+        <h2 id="home-features-title" className="sr-only">{t("featuresTitle")}</h2>
+        <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((feature) => (
+            <li key={feature.href}>
+              <Card as="article" className="flex h-full flex-col">
+                <span className={cn("mb-4 grid size-11 place-items-center rounded-lg", feature.tint)} aria-hidden="true">{feature.icon}</span>
+                <h3 className="m-0 text-headline-sm text-on-surface">{t(feature.title)}</h3>
+                <p className="mt-2 mb-4 flex-1 text-body-md text-on-surface-variant">{t(feature.copy)}</p>
+                <Link href={feature.href} className="inline-flex min-h-touch items-center gap-1.5 self-start font-label text-label-lg text-primary-container hover:underline underline-offset-4">
+                  {t(feature.action)}<ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 pb-14 md:px-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
+        <CommunityAlerts />
+        <Card as="aside" aria-labelledby="home-tip-title" tone="info" padding="lg">
+          <div className="mb-4 flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-container text-on-primary" aria-hidden="true"><Lightbulb size={20} /></span>
+            <p className="m-0 font-label text-label-md tracking-wide text-primary">{t("quickTip")}</p>
           </div>
-          <div className="panel tip">
-            <div className="tip-mark"><Sparkles size={15} aria-hidden="true" /> {t("quickTip")}</div>
-            <h2>{t("tipTitle")}</h2>
-            <p className="section-intro">{t("tipCopy")}</p>
-            <Link className="feature-link more-tips" href="/academy">{t("moreTips")} <ArrowUpRight size={13} aria-hidden="true" /></Link>
-          </div>
-        </div>
+          <h2 id="home-tip-title" className="m-0 text-title-lg text-on-surface">{t("tipTitle")}</h2>
+          <p className="mt-3 mb-5 text-body-md text-on-surface-variant">{t("tipCopy")}</p>
+          <LinkButton href="/academy" variant="outline" trailingIcon={<ArrowRight size={16} aria-hidden="true" />}>{t("moreTips")}</LinkButton>
+        </Card>
       </section>
     </main>
-  );
-}
-
-function Feature({ icon, title, copy, href, action }: {
-  icon: React.ReactNode;
-  title: MessageKey;
-  copy: MessageKey;
-  href: string;
-  action: MessageKey;
-}) {
-  const { t } = useLocale();
-  return (
-    <article className="feature-card">
-      <div className="feature-icon">{icon}</div>
-      <h3>{t(title)}</h3>
-      <p>{t(copy)}</p>
-      <Link className="feature-link" href={href}>{t(action)} <ArrowUpRight size={13} aria-hidden="true" /></Link>
-    </article>
   );
 }

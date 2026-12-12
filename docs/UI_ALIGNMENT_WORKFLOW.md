@@ -181,6 +181,14 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Safety tip card with outline "Read more tips" button → `/academy`.
 - Fixes the duplicated `radarPageIntro` text in the current alerts panel.
 
+**Implemented:**
+- **Shared checker:** the checker card is now `components/detector/detector-checker.tsx` (`variant="home"` uses soft tabs, `variant="page"` filled tabs), built from `Tabs`/`TabPanel`, `Textarea`, `Input` (link mode), `FileDrop` (screenshot mode), `Checkbox` (AI consent, unchanged rules), `Button` and `StatusMessage`. The analysis logic, consent reset rules, 5 MiB check and result handoff are unchanged. The mode-specific privacy notice stays visible under the "never share" line; the screen omits it, but it is a required disclosure.
+- **Home page:** `app/(public)/page.tsx` has the centred `PageHeader` hero, the four feature cards with tinted icon tiles, `CommunityAlerts` and the safety-tip card.
+- **Community alerts:** `components/home/community-alerts.tsx` requests the four most recent published alerts (`getPublicAlerts({}, { limit: 4 })`). It shows the category badge, localized district, relative date (`lib/i18n/relative-day.ts`, Sri Lanka time), report count and summary (with its own `lang`), plus loading, empty and unavailable states and the count disclaimer. No sample alerts are rendered.
+- **`/detector` page:** it already uses the new checker card under a `PageHeader`; UI-05 adds the rest of that screen.
+- **Strings:** removed the unused demo-alert strings (`recentAlerts`, `examplePattern`, `alertJob`, and others); added the `homeAlerts*` strings and `imageRemove` in en/si/ta.
+- **Legacy CSS:** removed 57 hero, checker, feature, panel, tip and screenshot rules.
+
 ### UI-05 Detector input
 
 **Branch:** `feat/ui-detector-input` · **Screen:** `scamshield_lk_detector_input`

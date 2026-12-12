@@ -1,4 +1,4 @@
-/** Join class names, skipping falsy values. Kept dependency-free on purpose. */
-export function cn(...classes: Array<string | false | null | undefined>): string {
-  return classes.filter(Boolean).join(" ");
+/** Join class names, skipping falsy values (false, null, undefined, 0, ""). Kept dependency-free on purpose. */
+export function cn(...classes: Array<string | number | bigint | boolean | null | undefined>): string {
+  return classes.filter((value): value is string => typeof value === "string" && value.length > 0).join(" ");
 }

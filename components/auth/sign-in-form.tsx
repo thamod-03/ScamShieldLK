@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useLocale } from "../localization/locale-provider";
-import { signIn, type SignInState } from "../../app/sign-in/actions";
+import { signIn, type SignInState } from "../../app/(public)/sign-in/actions";
 
 const initialState: SignInState = { status: "idle" };
 

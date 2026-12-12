@@ -13,6 +13,7 @@ export type DetectorCopy = {
   imageUploadHint: string;
   imageSelect: string;
   imageSelected: string;
+  imageRemove: string;
   imageTooLarge: string;
   imageInvalid: string;
   imageRateLimited: string;
@@ -48,6 +49,7 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
     imageUploadHint: "Choose one JPEG, PNG, or WebP image up to 5 MiB. OCR quality has not yet been validated across languages; do not rely on this check alone.",
     imageSelect: "Choose screenshot",
     imageSelected: "Screenshot selected. It will be sent only after you choose Analyze safely.",
+    imageRemove: "Remove selected screenshot",
     imageTooLarge: "This image is larger than 5 MiB. Choose a smaller image.",
     imageInvalid: "This image could not be read. Choose a valid, single-page JPEG, PNG, or WebP image.",
     imageRateLimited: "Too many image checks were requested. Wait a minute and try again.",
@@ -112,6 +114,7 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
     imageUploadHint: "5 MiB දක්වා JPEG, PNG හෝ WebP රූපයක් තෝරන්න. භාෂා අනුව OCR ගුණාත්මකභාවය තවම තහවුරු කර නැත; මෙම පරීක්ෂාව පමණක් විශ්වාස නොකරන්න.",
     imageSelect: "තිර රුව තෝරන්න",
     imageSelected: "තිර රුව තෝරා ඇත. ආරක්ෂිතව විශ්ලේෂණය කරන්න තෝරාගත් පසුව පමණක් එය යවනු ලැබේ.",
+    imageRemove: "තෝරාගත් තිර රුව ඉවත් කරන්න",
     imageTooLarge: "මෙම රූපය 5 MiB සීමාවට වඩා විශාලයි. කුඩා රූපයක් තෝරන්න.",
     imageInvalid: "මෙම රූපය කියවිය නොහැක. වලංගු තනි JPEG, PNG හෝ WebP රූපයක් තෝරන්න.",
     imageRateLimited: "රූප පරීක්ෂා බොහොමයක් ඉල්ලා ඇත. මිනිත්තුවක් රැඳී නැවත උත්සාහ කරන්න.",
@@ -176,6 +179,7 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
     imageUploadHint: "5 MiB வரை JPEG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும். மொழிகளுக்கிடையிலான OCR தரம் இன்னும் சரிபார்க்கப்படவில்லை; இதை மட்டும் நம்ப வேண்டாம்.",
     imageSelect: "திரைப்பிடிப்பைத் தேர்ந்தெடுக்கவும்",
     imageSelected: "திரைப்பிடிப்பு தேர்ந்தெடுக்கப்பட்டது. பாதுகாப்பாகப் பகுப்பாய்வு என்பதைத் தேர்ந்தெடுத்த பிறகே அது அனுப்பப்படும்.",
+    imageRemove: "தேர்ந்தெடுத்த திரைப்பிடிப்பை அகற்று",
     imageTooLarge: "இந்தப் படம் 5 MiB வரம்பை விடப் பெரியது. சிறிய படத்தைத் தேர்ந்தெடுக்கவும்.",
     imageInvalid: "இந்தப் படத்தைப் படிக்க முடியவில்லை. சரியான ஒற்றை JPEG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும்.",
     imageRateLimited: "பல படச் சரிபார்ப்புகள் கோரப்பட்டுள்ளன. ஒரு நிமிடம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
