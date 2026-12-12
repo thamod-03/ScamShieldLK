@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "../../../lib/supabase/server";
 
 export type SignInState = {
-  status: "idle" | "invalid" | "unavailable" | "error";
+  status: "idle" | "invalid" | "unavailable" | "error" | "unconfirmed";
   /** The submitted email, echoed back so the field is not cleared after a failed attempt. Never the password. */
   email?: string;
 };
@@ -35,7 +35,7 @@ export async function signIn(
     const supabase = await createClient();
     if (!supabase) return { status: "unavailable", email };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { status: "error", email };
+    if (error) return { status: error.code === "email_not_confirmed" ? "unconfirmed" : "error", email };
   } catch {
     return { status: "unavailable", email };
   }

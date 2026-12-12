@@ -45,8 +45,8 @@ What differs on every screen, so it is handled once in the foundation slices rat
 
 | # | Decision | Screens | Conflict | Resolved outcome |
 |---|---|---|---|---|
-| D1 | Self-service account creation | Sign-in screens show a "Create account" tab with name, password and confirm fields | F-02 and `scamshield-plan.md` exclude self-service sign-up | Keep sign-up excluded and build the single sign-in card; revisit with a new F-02 brief if wanted |
-| D2 | "Forgot password?" link | Sign-in | Not in F-02 scope; needs Supabase reset-email flow and new pages | Omit until F-02 is extended; show "Contact your administrator" help text |
+| D1 | Self-service account creation | Sign-in screens show a "Create account" tab with name, password and confirm fields | F-02 and `scamshield-plan.md` exclude self-service sign-up | **Changed by the product owner (2026-12-12):** build sign-up with email verification. The Name field is left out (no feature needs it) |
+| D2 | "Forgot password?" link | Sign-in | Not in F-02 scope; needs Supabase reset-email flow and new pages | **Changed by the product owner (2026-12-12):** build the emailed reset flow (`/forgot-password` → email → `/auth/confirm` → `/reset-password`) |
 | D3 | Anonymous Academy progress "saved on this device" | Academy catalogue, quiz completion | Anonymous progress is currently page memory only | Allow lesson-completion markers (no answers or scores) in `localStorage` with a clear-progress control; update F-08 and privacy docs |
 | D4 | Partial progress ("60% complete", "Resume lesson") and badges | Academy catalogue, lesson, quiz | No step-level progress or badge model exists | Phase in: completion-only status first; badges as local display derived from completion, no new server data |
 | D5 | Optional "retain for pattern analysis and trend research" consent | Report form | No documented purpose, retention period or minimisation for research use | Do not add; keep the existing required moderation-storage acknowledgement |
@@ -390,6 +390,22 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - **Account:** `components/auth/account-settings.tsx` replaces `account-deletion.tsx`. It has a "Signed in as" card with the data-scope note, and a danger-tone deletion card with a warning callout, audit note, email confirmation field, destructive button and Cancel. A deletion failure keeps the form with an error, a failed status check offers Try again, and success moves focus to the confirmation.
 - **Cleanup:** removed 32 `.signin-*`, `.continue-guest`, `.account-delete-audit-note`, `.visually-hidden` and `.brand-mark` rules and four unused strings (`signInTitle`, `signInSubtitle`, `signInDescription`, `accountSafetyTitle`). `components/features/feature-status-page.tsx` is unused and is left for UI-15.
 
+### UI-14b Sign-up, email verification and password reset
+
+The product owner reversed D1 and D2 on 2026-12-12.
+
+- **Pages:** `/sign-up` (email, password, confirmation; no Name field), `/forgot-password`, `/reset-password` and `/auth/confirm`. All use `components/auth/auth-page.tsx` (header, benefits callout) and, for sign-in and sign-up, the `AuthTabs` link pair that stands in for the screen's in-page tabs. Copy is in `messages/auth.ts` (Sinhala and Tamil draft).
+- **Server actions** (`lib/auth/actions.ts`): `signUp`, `resendVerification`, `requestPasswordReset`, `updatePassword` and `confirmEmailLink`. The password rules are shared in `lib/auth/password-policy.ts`: 8–72 bytes with a letter and a number. Supabase's `weak_password` is also handled.
+- **Privacy:** replies never reveal whether an email has an account. Passwords are never echoed back. After a failed submit, focus moves to the first invalid field. `next` paths are restricted to same-site relative paths (`lib/auth/redirects.ts`). Emailed links are verified only on button press. A password change signs out other sessions.
+- **Sign-in:** a "Forgot password?" label action, an `email_not_confirmed` state with resend, and banners for `?verified=1` and `?link=invalid`.
+- **Config:** `SITE_URL` in `.env.example`; the Supabase settings and email templates are listed in `OPERATIONS_RUNBOOK.md` step 5.
+- **Header:** `SiteHeader` measures whether the brand, links and account controls fit on one row. If not (Tamil and Sinhala labels, or the wider signed-in controls), the links move to a second, wrapping row.
+
+**Username and demo report form (2026-12-12):**
+
+- **Username:** `UsernameField` (format check, then a `checkUsername` server action on blur) on `/sign-up` and in a new `UsernameSection` on `/account` (`loadMyProfile` / `saveUsername`). Rules live in `lib/auth/username.ts`, mirrored by the migration. Sign-up checks availability before `auth.signUp` and passes the username as user metadata; the trigger creates the profile and a uniqueness race comes back as "taken". The sign-up email field uses `autocomplete="username"` so password managers save the email as the login.
+- **Demo report form:** `ReportForm mode="demo"` at `/radar/report/demo` (copy in `messages/report-demo.ts`).
+
 ### UI-15 Cross-screen QA and cleanup
 
 **Branch:** `chore/ui-qa`
@@ -431,7 +447,7 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 | ScamRadar trends | Districts under 3 reports hidden; no map | Small-count privacy rule |
 | Report form | No research-retention consent; no "Mixed / Other" language; channels mapped to the 7 API values; district optional | D5, D6, API contract |
 | Moderator queue | No per-report Approve, no duplicate "Link", no date filter, no name detection; "Request edits" stored as `needs_redaction`; own email shown only to self | API supports group publication only; D7, D8 |
-| Sign-in | No "Create account" tab, no "Forgot password?" link, no report follow-up claim | D1, D2; follow-up uses the report's own email |
+| Sign-in / Create account | Separate `/sign-in` and `/sign-up` pages joined by a tab-style link pair instead of in-page tabs; no Name field; no report follow-up claim; no policy links | Linkable pages for emailed links; data minimisation; follow-up uses the report's own email; D10 |
 | Account | No Stitch screen; built from plan prompt 11 | — |
 
 ---

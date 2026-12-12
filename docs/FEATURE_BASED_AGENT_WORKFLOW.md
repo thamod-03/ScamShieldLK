@@ -6,7 +6,7 @@ Build the complete proposal-aligned ScamShield LK product through small, end-to-
 
 ## Current baseline
 
-- The repository has a Next.js UI for public home, message and URL checkers, provisioned-account sign-in, interactive Scam Academy with opt-in progress sync, an Assistant source-review gate, ScamRadar feed/intake screens, and a moderator workspace.
+- The repository has a Next.js UI for public home, message and URL checkers, email/password sign-in with self-service sign-up, email verification and password reset, interactive Scam Academy with opt-in progress sync, an Assistant source-review gate, ScamRadar feed/intake screens, and a moderator workspace.
 - FastAPI provides health, Supabase token verification, deterministic message/URL analysis, optional Groq explanation behind explicit consent, Assistant availability, ScamRadar APIs, role-checked moderation, and opt-in Academy progress endpoints. Supabase Auth uses SSR sessions; database-backed features need credentials and ordered migrations.
 - The plan and safety constraints are in `scamshield-plan.md` and `docs/`.
 - The project has a configured GitHub origin and feature branches. Keep changes local until the user asks to push or open a PR.
@@ -58,7 +58,7 @@ This ordering reflects dependencies and risk; it does not split the product into
 |---|---|---|
 | F-00 Git and delivery foundation | Local Git repo on `main`, remote-host decision, branch/PR standards, CI skeleton, secret-safe config, FastAPI app skeleton, API versioning and health endpoint. | None |
 | F-01 Shared frontend shell and localization | Responsive navigation, route structure, shared ScamShield tokens/components, real language switching, accessible mobile/desktop states. | F-00 |
-| F-02 Accounts and consent | Supabase Auth sign-in for provisioned accounts, cookie/session handling, optional account boundaries, consent and deletion UX. No self-service sign-up. | F-00, F-01 |
+| F-02 Accounts and consent | Supabase Auth sign-in, self-service sign-up with email verification, emailed password reset, cookie/session handling, optional account boundaries, consent and deletion UX. No passwordless or social sign-in. | F-00, F-01 |
 | F-03 Text scam detector | Message input, privacy processing, explainable rule catalog, structured advisory outcomes, safe next steps, retention defaults. | F-00, F-01 |
 | F-04 URL checker | Safe URL parsing and explainable indicators without arbitrary server-side fetching; limitations and safe next steps. | F-03 |
 | F-05 LLM explanation provider | FastAPI provider interface, Groq adapter, configured baseline model candidate, bounded evidence explanation, schema validation and fallback behavior. | F-03 |

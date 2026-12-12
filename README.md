@@ -8,7 +8,7 @@ ScamShield LK is an integrated digital-safety product for Sri Lanka: advisory sc
 2. Run `npm install`.
 3. Run `npm run dev` and open the local URL printed by Next.js.
 
-The home message and URL checkers call the local FastAPI service for deterministic advisory analysis. To enable provisioned-account sign-in, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Do not add a service-role key to any `NEXT_PUBLIC_` variable. Self-service sign-up and passwordless sign-in are excluded. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
+The home message and URL checkers call the local FastAPI service for deterministic advisory analysis. To enable accounts (sign-in, sign-up with email verification and password reset), copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project, and set `SITE_URL` for production. Do not add a service-role key to any `NEXT_PUBLIC_` variable. The Supabase Auth settings these flows need are listed in [`docs/OPERATIONS_RUNBOOK.md`](docs/OPERATIONS_RUNBOOK.md). Passwordless sign-in is excluded. See [`docs/DEVELOPMENT_STATUS.md`](docs/DEVELOPMENT_STATUS.md).
 
 ## Run the API locally
 
