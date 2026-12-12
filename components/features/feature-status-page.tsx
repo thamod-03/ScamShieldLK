@@ -8,7 +8,7 @@ import { TranslationNotice } from "../localization/translation-notice";
 export function FeatureStatusPage({ titleKey }: { titleKey: MessageKey }) {
   const { t } = useLocale();
   return (
-    <main id="main-content" className="feature-status-page">
+    <main id="main-content" tabIndex={-1} className="feature-status-page">
       <div className="shell feature-status-content">
         <TranslationNotice />
         <span className="eyebrow">ScamShield LK</span>
