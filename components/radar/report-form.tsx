@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Eye, Flag, Landmark, LockKeyhole, Radar, ShieldCheck, Siren, UsersRound } from "lucide-react";
 import { getReportIntakeAvailability, radarCategories, radarChannels, radarDistricts, submitCommunityReport, type RadarCategory, type RadarChannel, type RadarDistrict } from "../../lib/api/radar";
+import { districtName } from "../../lib/i18n/district-names";
+import type { MessageKey } from "../../messages/en";
 import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
-import type { MessageKey } from "../../messages/en";
-import { districtName } from "../../lib/i18n/district-names";
+import { BackLink, Badge, Button, Callout, Card, Checkbox, Field, FileDrop, Input, LinkButton, PageHeader, Select, StatusMessage, Textarea, ToggleGroup } from "../ui";
 
 const categoryKeys: Record<RadarCategory, MessageKey> = {
   bank_impersonation: "radarCategory_bank_impersonation", fake_job: "radarCategory_fake_job",
@@ -19,11 +19,15 @@ const channelKeys: Record<RadarChannel, MessageKey> = {
   social_media: "radarChannel_social_media", email: "radarChannel_email", website: "radarChannel_website",
   other: "radarChannel_other",
 };
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 function todayLocal() {
   const now = new Date();
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 }
 
+/** /radar/report (Stitch "report_scam_pattern"). Reports are private until a moderator publishes an anonymized summary. */
 export function ReportForm() {
   const { locale, t } = useLocale();
   const [intakeStatus, setIntakeStatus] = useState<"checking" | "enabled" | "disabled" | "unavailable">("checking");
@@ -45,9 +49,34 @@ export function ReportForm() {
     return () => { active = false; };
   }, [availabilityAttempt]);
 
+  useEffect(() => {
+    if (submitted) document.getElementById("report-success-title")?.focus();
+  }, [submitted]);
+
   function retryAvailability() {
     setIntakeStatus("checking");
     setAvailabilityAttempt((attempt) => attempt + 1);
+  }
+
+  function chooseEvidence(file: File | null) {
+    setEvidenceError(null);
+    if (file && !IMAGE_TYPES.includes(file.type)) {
+      setEvidenceFile(null);
+      setEvidenceError("invalid");
+    } else if (file && file.size > MAX_IMAGE_BYTES) {
+      setEvidenceFile(null);
+      setEvidenceError("large");
+    } else {
+      setEvidenceFile(file);
+    }
+  }
+
+  function startAnother() {
+    setSubmitted(false);
+    setFollowUp(false);
+    setError(null);
+    setEvidenceFile(null);
+    setEvidenceError(null);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -95,9 +124,9 @@ export function ReportForm() {
           evidence_image_base64,
         } : {}),
       });
-      setSubmitted(true);
       form.reset();
       setEvidenceFile(null);
+      setSubmitted(true);
     } catch (caught) {
       const reason = caught instanceof Error ? caught.message : "report_unavailable";
       if (reason === "report_intake_disabled") {
@@ -110,119 +139,184 @@ export function ReportForm() {
     }
   }
 
-  if (submitted) {
-    return (
-      <main id="main-content" tabIndex={-1} className="radar-page">
-        <div className="shell radar-shell">
-          <TranslationNotice />
-          <section className="report-success" role="status" aria-live="polite">
-            <div className="radar-icon"><ShieldCheck size={24} aria-hidden="true" /></div>
-            <h1>{t("reportSuccessTitle")}</h1>
-            <p>{t("reportSuccessCopy")}</p>
-            <p>{t("reportAfterSubmit")}</p>
-            <Link className="button" href="/radar">{t("reportBackToRadar")}</Link>
-          </section>
-        </div>
-      </main>
-    );
-  }
+  const channels = [
+    { icon: <Landmark size={20} />, name: t("reportChannelBank"), hint: t("reportChannelBankHint") },
+    { icon: <ShieldCheck size={20} />, name: t("reportChannelCert"), hint: t("reportChannelCertHint") },
+    { icon: <Siren size={20} />, name: t("reportChannelPolice"), hint: t("reportChannelPoliceHint") },
+  ];
 
-  if (intakeStatus !== "enabled") {
+  let body: React.ReactNode;
+  if (submitted) {
+    body = (
+      <Card as="section" aria-labelledby="report-success-title" padding="lg" className="shadow-sm">
+        <span className="grid size-14 place-items-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant" aria-hidden="true"><BadgeCheck size={28} /></span>
+        <h1 id="report-success-title" tabIndex={-1} className="mt-4 mb-0 text-headline-lg text-on-surface">{t("reportSuccessTitle")}</h1>
+        <p className="mt-2 mb-0 text-body-lg text-on-surface-variant">{t("reportSuccessCopy")}</p>
+        <Callout tone="info" className="mt-5">{t("reportAfterSubmit")}</Callout>
+        <h2 className="mt-6 mb-3 text-title-lg text-on-surface">{t("reportChannelsTitle")}</h2>
+        <ul className="m-0 grid list-none gap-3 p-0">
+          {channels.map((channel) => (
+            <li key={channel.name} className="flex items-start gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-container text-primary-container" aria-hidden="true">{channel.icon}</span>
+              <span>
+                <span className="block font-label text-label-lg text-on-surface">{channel.name}</span>
+                <span className="block text-body-md text-on-surface-variant">{channel.hint}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <LinkButton href="/radar" icon={<Radar size={18} aria-hidden="true" />}>{t("reportViewTrends")}</LinkButton>
+          <Button variant="outline" icon={<Flag size={16} aria-hidden="true" />} onClick={startAnother}>{t("reportSubmitAnother")}</Button>
+        </div>
+      </Card>
+    );
+  } else if (intakeStatus !== "enabled") {
     const checking = intakeStatus === "checking";
     const disabled = intakeStatus === "disabled";
-    return (
-      <main id="main-content" tabIndex={-1} className="radar-page">
-        <div className="shell radar-shell report-shell">
-          <TranslationNotice />
-          <Link className="radar-back" href="/radar"><ArrowLeft size={16} aria-hidden="true" /> {t("reportBackToRadar")}</Link>
-          <div className="radar-heading">
-            <span className="eyebrow">ScamShield LK</span>
-            <h1>{t("reportPageTitle")}</h1>
+    body = (
+      <>
+        <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole size={16} />} title={t("reportPageTitle")} />
+        {checking ? (
+          <StatusMessage state="loading">{t("reportIntakeChecking")}</StatusMessage>
+        ) : disabled ? (
+          <StatusMessage state="info" action={<LinkButton href="/radar" variant="outline" size="sm">{t("reportBackToRadar")}</LinkButton>}>
+            {t("reportIntakeDisabled")}
+          </StatusMessage>
+        ) : (
+          <StatusMessage state="error" action={<Button variant="outline" size="sm" onClick={retryAvailability}>{t("retryAction")}</Button>}>
+            {t("reportIntakeUnavailable")}
+          </StatusMessage>
+        )}
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole size={16} />} title={t("reportPageTitle")} intro={t("reportPageIntro")} />
+        <Callout tone="danger">{t("reportNeverShare")}</Callout>
+
+        <Card as="form" padding="lg" className="mt-6 grid gap-6 shadow-sm" onSubmit={(event: FormEvent<HTMLFormElement>) => void submit(event)} aria-labelledby="report-form-label">
+          <p id="report-form-label" className="m-0 text-body-md text-on-surface-variant">{t("reportRequiredNote")}</p>
+
+          <Field id="report-category" label={t("reportCategory")} required>
+            {(props) => (
+              <Select {...props} name="category" defaultValue="" disabled={pending}>
+                <option value="" disabled>{t("reportChooseCategory")}</option>
+                {radarCategories.map((value) => <option key={value} value={value}>{t(categoryKeys[value])}</option>)}
+              </Select>
+            )}
+          </Field>
+
+          <ToggleGroup<RadarChannel>
+            name="encounter_channel"
+            legend={t("reportChannel")}
+            variant="tile"
+            required
+            options={radarChannels.map((value) => ({ value, label: t(channelKeys[value]), disabled: pending }))}
+          />
+
+          <div className="grid gap-6 md:grid-cols-3">
+            <Field id="report-district" label={t("reportDistrict")} hint={t("reportDistrictHint")}>
+              {(props) => (
+                <Select {...props} name="district" defaultValue="" disabled={pending}>
+                  <option value="">{t("reportDistrictPreferNot")}</option>
+                  {radarDistricts.map((value) => <option key={value} value={value}>{districtName(value, locale)}</option>)}
+                </Select>
+              )}
+            </Field>
+            <Field id="report-date" label={t("reportOccurredOn")} required>
+              {(props) => <Input {...props} name="occurred_on" type="date" max={todayLocal()} defaultValue={todayLocal()} disabled={pending} />}
+            </Field>
+            <Field id="report-language" label={t("reportLanguage")} required>
+              {(props) => (
+                <Select {...props} name="language" defaultValue={locale} disabled={pending}>
+                  <option value="en" lang="en">{t("localeEnglish")}</option>
+                  <option value="si" lang="si">{t("localeSinhala")}</option>
+                  <option value="ta" lang="ta">{t("localeTamil")}</option>
+                </Select>
+              )}
+            </Field>
           </div>
-          <section className="radar-state" role={checking ? "status" : disabled ? "status" : "alert"} aria-live="polite">
-            <p>{checking ? t("reportIntakeChecking") : disabled ? t("reportIntakeDisabled") : t("reportIntakeUnavailable")}</p>
-            {!checking && !disabled && <button className="button button-secondary" type="button" onClick={retryAvailability}>{t("retryAction")}</button>}
-          </section>
-        </div>
-      </main>
+
+          <Field id="report-description" label={t("reportDescription")} hint={t("reportDescriptionHint")}>
+            {(props) => <Textarea {...props} name="description" maxLength={1500} rows={5} disabled={pending} />}
+          </Field>
+
+          <div className="grid gap-2">
+            <p className="m-0 font-label text-label-lg text-on-surface" id="report-evidence-label">{t("reportEvidenceLabel")}</p>
+            <FileDrop
+              id="report-evidence"
+              accept={IMAGE_TYPES.join(",")}
+              chooseLabel={t("reportEvidenceChoose")}
+              dropLabel={t("reportEvidenceDrop")}
+              hint={`${t("reportEvidenceFormatHint")} ${t("reportEvidenceInstructions")}`}
+              selectedName={evidenceFile ? `${t("reportEvidenceSelected")} · ${(evidenceFile.size / 1024 / 1024).toFixed(1)} MiB` : null}
+              removeLabel={t("reportEvidenceRemove")}
+              disabled={pending}
+              error={evidenceError === "large" ? t("reportEvidenceTooLarge") : evidenceError === "invalid" ? t("reportEvidenceInvalid") : undefined}
+              onFile={chooseEvidence}
+            />
+            <p className="m-0 flex items-start gap-2 text-body-md text-on-surface-variant">
+              <Eye size={16} aria-hidden="true" className="mt-0.5 shrink-0" />{t("reportEvidencePrivacy")}
+            </p>
+          </div>
+
+          <div className="grid gap-4 border-t border-outline-variant pt-5">
+            <Badge tone="success" icon={<BadgeCheck size={16} />} className="justify-self-start">{t("reportAnonymous")}</Badge>
+            <Checkbox
+              id="report-follow-up"
+              name="follow_up_consent"
+              label={t("reportFollowUpConsent")}
+              description={t("reportFollowUpHint")}
+              checked={followUp}
+              disabled={pending}
+              onChange={(event) => setFollowUp(event.target.checked)}
+            />
+            {followUp && (
+              <Field id="report-email" label={t("reportEmail")} required className="sm:max-w-md sm:pl-8">
+                {(props) => <Input {...props} name="follow_up_email" type="email" maxLength={254} autoComplete="email" disabled={pending} />}
+              </Field>
+            )}
+            <Checkbox id="report-retention" name="retention_acknowledged" required label={t("reportRetentionConsent")} disabled={pending} />
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-xl bg-surface-container-low p-4">
+              <h2 className="m-0 flex items-center gap-2 font-label text-label-lg text-on-surface"><Eye size={16} aria-hidden="true" />{t("reportPublishedTitle")}</h2>
+              <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{t("reportPublishedBody")}</p>
+            </div>
+            <div className="rounded-xl bg-surface-container-low p-4">
+              <h2 className="m-0 flex items-center gap-2 font-label text-label-lg text-on-surface"><UsersRound size={16} aria-hidden="true" />{t("reportModerationTitle")}</h2>
+              <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{t("reportModerationBody")}</p>
+            </div>
+          </div>
+
+          <div className="empty:hidden">
+            {error && (
+              <StatusMessage state="error">
+                {error === "invalid" ? t("reportValidationError") : error === "limited" ? t("reportRateLimited") : error === "consent" ? t("reportConsentRequired") : t("reportUnavailable")}
+              </StatusMessage>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" size="lg" loading={pending} disabled={pending || evidenceError !== null} icon={<Flag size={18} aria-hidden="true" />}>
+              {pending ? t("reportSubmitting") : t("reportSubmit")}
+            </Button>
+            <LinkButton href="/radar" variant="text">{t("reportCancel")}</LinkButton>
+          </div>
+        </Card>
+      </>
     );
   }
 
   return (
-    <main id="main-content" tabIndex={-1} className="radar-page">
-      <div className="shell radar-shell report-shell">
+    <main id="main-content" tabIndex={-1}>
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 md:px-6 md:py-14">
         <TranslationNotice />
-        <Link className="radar-back" href="/radar"><ArrowLeft size={16} aria-hidden="true" /> {t("reportBackToRadar")}</Link>
-        <div className="radar-heading">
-          <span className="eyebrow">ScamShield LK</span>
-          <h1>{t("reportPageTitle")}</h1>
-          <p>{t("reportPageIntro")}</p>
-        </div>
-        <div className="radar-disclaimer" role="note"><ShieldCheck size={19} aria-hidden="true" /><p>{t("reportNeverShare")}</p></div>
-
-        <form className="report-form" onSubmit={submit}>
-          <div className="report-form-grid">
-            <label>{t("reportCategory")}<select name="category" required defaultValue="">
-              <option value="" disabled>{t("reportCategory")}</option>
-              {radarCategories.map((value) => <option key={value} value={value}>{t(categoryKeys[value])}</option>)}
-            </select></label>
-            <label>{t("reportChannel")}<select name="encounter_channel" required defaultValue="">
-              <option value="" disabled>{t("reportChannel")}</option>
-              {radarChannels.map((value) => <option key={value} value={value}>{t(channelKeys[value])}</option>)}
-            </select></label>
-            <label>{t("reportDistrict")}<select name="district" defaultValue="">
-              <option value="">{t("radarAllDistricts")}</option>
-              {radarDistricts.map((value) => <option key={value} value={value}>{districtName(value, locale)}</option>)}
-            </select></label>
-            <label>{t("reportOccurredOn")}<input name="occurred_on" type="date" required max={todayLocal()} defaultValue={todayLocal()} /></label>
-            <label>{t("reportLanguage")}<select name="language" defaultValue={locale}>
-              <option value="en">{t("localeEnglish")}</option><option value="si">{t("localeSinhala")}</option><option value="ta">{t("localeTamil")}</option>
-            </select></label>
-          </div>
-          <label className="report-description-label" htmlFor="report-description">{t("reportDescription")}</label>
-          <textarea id="report-description" name="description" maxLength={1500} rows={5} aria-describedby="report-description-hint" />
-          <p className="report-hint" id="report-description-hint">{t("reportDescriptionHint")}</p>
-
-          <div className="report-evidence">
-            <label htmlFor="report-evidence">{t("reportEvidenceLabel")}</label>
-            <p className="report-hint">{t("reportEvidenceFormatHint")} {t("reportEvidenceInstructions")}</p>
-            <p className="report-hint">{t("reportEvidencePrivacy")}</p>
-            <input id="report-evidence" type="file" accept="image/jpeg,image/png,image/webp" disabled={pending}
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0] ?? null;
-                setEvidenceError(null);
-                if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-                  setEvidenceError("invalid");
-                  event.currentTarget.value = "";
-                }
-                else if (file && file.size > 5 * 1024 * 1024) {
-                  setEvidenceError("large");
-                  event.currentTarget.value = "";
-                }
-                else setEvidenceFile(file);
-                if (file && (file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) setEvidenceFile(null);
-              }} />
-            {evidenceFile && <p role="status">{t("reportEvidenceSelected")} · {(evidenceFile.size / 1024 / 1024).toFixed(1)} MiB <button type="button" className="button button-secondary" onClick={() => { setEvidenceFile(null); setEvidenceError(null); }}>{t("reportEvidenceRemove")}</button></p>}
-            {evidenceError && <p className="report-error" role="alert">{evidenceError === "large" ? t("reportEvidenceTooLarge") : t("reportEvidenceInvalid")}</p>}
-          </div>
-
-          <label className="report-check">
-            <input type="checkbox" name="retention_acknowledged" required />
-            <span>{t("reportRetentionConsent")}</span>
-          </label>
-          <label className="report-check">
-            <input type="checkbox" name="follow_up_consent" checked={followUp} onChange={(event) => setFollowUp(event.target.checked)} />
-            <span>{t("reportFollowUpConsent")}</span>
-          </label>
-          {followUp && <label className="report-email">{t("reportEmail")}<input name="follow_up_email" type="email" maxLength={254} autoComplete="email" required /></label>}
-
-          {error && <p className="report-error" role="alert" aria-live="polite">
-            {error === "invalid" ? t("reportValidationError") : error === "limited" ? t("reportRateLimited") : error === "consent" ? t("reportConsentRequired") : t("reportUnavailable")}
-          </p>}
-          <button className="button report-submit" type="submit" disabled={pending || evidenceError !== null} aria-busy={pending}>
-            {pending ? t("reportSubmitting") : t("reportSubmit")}
-          </button>
-        </form>
+        {!submitted && <BackLink href="/radar">{t("reportBackToRadar")}</BackLink>}
+        {body}
       </div>
     </main>
   );
