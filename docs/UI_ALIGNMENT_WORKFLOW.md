@@ -321,6 +321,17 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Sidebar: "Reported patterns by district" bars computed from published alerts only (hide districts below the publication threshold); "Official Safety Guidance" links (FX-06 gate; link to Academy/Assistant until verified).
 - Mobile: sidebar stacks below list.
 
+**Implemented (UI-11):**
+
+- **Header:** `PageHeader` with the "ScamRadar" eyebrow, existing title and intro, and "Report a suspicious pattern" as the header action. The "Back home" link is gone.
+- **Freshness and disclaimer:** "Last updated: <date, time>" from the newest `last_reviewed_at` in the response (Sri Lanka time) with the source line, shown only when alerts exist, followed by the count disclaimer callout.
+- **Filters:** a card with four `Field`/`Select` controls that reload on change. The date inputs are replaced by All time / Last 7 / 30 / 90 days, mapped to `date_from` as a Sri Lanka calendar date; `date_to` is no longer sent, so the invalid-range error and its strings were removed along with "Apply filters".
+- **Patterns:** "Showing N patterns" (polite), then cards with category and "Moderator reviewed" badges, a "N similar community reports" pill, the summary (with its own `lang`), district, first seen (date) and last seen (relative day). Loading, error (with Try again) and empty (with Clear filters) states. The per-card "Last reviewed" date moved to the page-level "Last updated" line.
+- **District panel:** totals of `report_count` per district across the alerts shown, top 8, as native progress bars; districts below 3 reports are hidden (interim rule recorded in SECURITY_AND_PRIVACY.md). The note says the figures come from the patterns shown, because the feed returns at most 50 alerts.
+- **Safety guidance:** links to the bank-impersonation and phishing lessons and the assistant's recovery steps, with a note that official contact links come after FX-06.
+- **Layout:** two columns from `lg`; the sidebar stacks below the list on smaller screens.
+- **Legacy CSS:** removed 18 radar list rules; `.report-form` and the shared `.radar-page/.radar-shell/.radar-heading` rules stay for the report page (UI-12).
+
 ### UI-12 Report a suspicious pattern
 
 **Branch:** `feat/ui-radar-report` · **Screen:** `scamshield_lk_report_scam_pattern` · **Depends on:** UI-11
