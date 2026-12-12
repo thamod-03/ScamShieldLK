@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { Info, ShieldCheck } from "lucide-react";
 import { useLocale } from "../../../components/localization/locale-provider";
 import { TranslationNotice } from "../../../components/localization/translation-notice";
 import { SignInForm } from "../../../components/auth/sign-in-form";
+import { PageHeader } from "../../../components/ui";
 
 export default function SignInPage() {
   const { t } = useLocale();
@@ -13,27 +13,24 @@ export default function SignInPage() {
   );
 
   return (
-    <main id="main-content" tabIndex={-1} className="signin-page">
-      <div className="shell signin-grid">
-        <section className="signin-intro">
-          <TranslationNotice />
-          <p className="eyebrow">{t("signInTitle")}</p>
-          <h1>{t("signInSubtitle")}</h1>
-          <p className="signin-description">{t("signInDescription")}</p>
-          <div className="signin-safety">
-            <strong>{t("accountSafetyTitle")}</strong>
-            <p>{t("accountSafetyCopy")}</p>
-          </div>
-        </section>
-        <section className="signin-card" aria-labelledby="signin-heading">
-          <div className="signin-brand"><span className="brand-mark"><ShieldCheck size={22} aria-hidden="true" /></span><span>ScamShield LK</span></div>
-          <div className="signin-heading">
-            <h2 id="signin-heading">{t("signIn")}</h2>
-            <p>{t("signInDescription")}</p>
-          </div>
+    <main id="main-content" tabIndex={-1}>
+      <div className="mx-auto w-full max-w-2xl px-4 py-10 md:px-6 md:py-14">
+        <TranslationNotice />
+        {/* D1: provisioned accounts only, so there is no "Create account" tab. */}
+        <PageHeader title={t("signIn")} intro={t("signInIntro")} />
+        <div className="grid gap-6">
+          <ul className="m-0 grid list-none gap-3 rounded-xl border border-primary-fixed-dim bg-surface-container-low p-5">
+            <li className="flex items-start gap-3 text-body-md text-on-surface">
+              <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary-container" />
+              {t("signInBenefit")}
+            </li>
+            <li className="flex items-start gap-3 border-t border-outline-variant pt-3 text-body-md text-on-surface">
+              <ShieldCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-tertiary" />
+              {t("accountSafetyCopy")}
+            </li>
+          </ul>
           <SignInForm configured={configured} />
-          <Link className="continue-guest" href="/">{t("continueGuest")}</Link>
-        </section>
+        </div>
       </div>
     </main>
   );

@@ -1,5 +1,5 @@
-import { AccountDeletion } from "../../../components/auth/account-deletion";
+import { AccountSettings } from "../../../components/auth/account-settings";
 
 export default function AccountPage() {
-  return <AccountDeletion />;
+  return <AccountSettings />;
 }
