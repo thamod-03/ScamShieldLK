@@ -220,6 +220,17 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Actions: Check another message, Ask the assistant, "Learn about …" (signal → Academy lesson map), "Submit an anonymized report" → `/radar/report`.
 - Design suspicious and inconclusive variants (screen shows only high risk) and the existing expired-result state.
 
+**Implemented (UI-06):**
+
+- **Header card:** `components/detector-result.tsx` shows the risk level as the h1 with its own icon tile (high risk: shield alert on error-container; suspicious: triangle on secondary-container; low-risk and inconclusive: info or question mark on a neutral tile), the "not proof" line, a "Content retention: not stored" pill and the matching retention detail (text, screenshot or consented AI explanation). Low-risk and inconclusive results use neutral styling and never say "safe".
+- **OCR status:** shown as a visible callout under the header rather than only in the accordion, because an unreadable screenshot explains an inconclusive result.
+- **Observed signals:** "N patterns detected" and one card per signal code with an icon, a short title, "What the message said" and "Why this may be risky". All of it is static per-code copy (`signalTitles`, `signalWhy`, `signalWhatSaid`, `signalWhyRisky` in `messages/detector.ts`); the user's text is never echoed. With no signals, an empty state says this does not mean the content is safe.
+- **Practical next steps:** a checklist from `safe_next_steps`.
+- **Why this result?:** an accordion with the advisory statement, the consented AI explanation (when present), the limitations and the rules version.
+- **Actions:** Check another message (clears the cached result), Ask the assistant, "Learn about: <lesson category>" and Submit an anonymized report (`/radar/report`). The lesson comes from the most specific signal: fee → `fake-job`, guaranteed income → `investment-promise`, any link signal → `phishing-link`, code request or urgency → `bank-impersonation`; with no signals the link opens `/academy`.
+- **Expired or unknown result:** an `EmptyState` with an h1 and a "Check another message" button.
+- **Legacy CSS:** removed 41 `.detector-page`, `.detector-result-*`, `.result*`, `.ai-explanation` and `.analysis-loading/error` rules.
+
 ### UI-07 AI Safety Assistant
 
 **Branch:** `feat/ui-assistant` · **Screen:** `scamshield_lk_ai_assistant`
