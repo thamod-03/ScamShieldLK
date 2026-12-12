@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Report a suspicious pattern — ScamRadar | ScamShield LK</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Public+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#d4e6ff",
+            "on-primary-fixed": "#001d36",
+            "primary-container": "#1769aa",
+            "on-secondary-fixed-variant": "#004f55",
+            "on-tertiary-fixed": "#002114",
+            "on-surface-variant": "#414750",
+            "surface-variant": "#d5e3ff",
+            "surface-dim": "#c8dbfd",
+            "tertiary-fixed-dim": "#5fdca8",
+            "surface-tint": "#0261a2",
+            "on-surface": "#061c36",
+            "on-tertiary-fixed-variant": "#005138",
+            "surface": "#f9f9ff",
+            "tertiary-fixed": "#7df9c3",
+            "outline": "#717781",
+            "secondary-fixed": "#85f3ff",
+            "inverse-primary": "#9dcaff",
+            "on-secondary-container": "#006b74",
+            "primary-fixed": "#d1e4ff",
+            "secondary": "#006971",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#1e314c",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#52d8e5",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#005087",
+            "on-background": "#061c36",
+            "surface-container-highest": "#d5e3ff",
+            "surface-container-low": "#f0f3ff",
+            "secondary-container": "#6deffd",
+            "on-tertiary-container": "#7efbc4",
+            "outline-variant": "#c1c7d2",
+            "inverse-on-surface": "#ebf1ff",
+            "tertiary-container": "#007451",
+            "surface-container-high": "#dee9ff",
+            "on-primary-fixed-variant": "#00497c",
+            "surface-container": "#e7eeff",
+            "background": "#f9f9ff",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#9dcaff",
+            "on-secondary-fixed": "#002023",
+            "tertiary": "#00593d",
+            "surface-bright": "#f9f9ff",
+            "on-error": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-md": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "body-sm": ["Inter"],
+            "display-lg": ["Manrope"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "display-lg-mobile": ["Manrope"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Manrope"],
+            "label-lg": ["Public Sans"],
+            "headline-md": ["Manrope"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="w-full bg-surface-container-lowest dark:bg-inverse-surface sticky top-0 z-40">
+<nav aria-label="Primary Navigation" class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-3">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 text-title-lg font-title-lg text-primary dark:text-inverse-primary font-bold tracking-tight" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span>ScamShield LK</span>
+</a>
+<div class="hidden lg:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Dashboard</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Check a message</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Ask assistant</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Learn</a>
+<a aria-current="page" class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-lg text-label-lg" href="#">ScamRadar</a>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<!-- Segmented Language Selector -->
+<div aria-label="Language selection" class="hidden sm:inline-flex items-center bg-surface-container-low rounded-lg p-1 border border-outline-variant/40" role="group">
+<button aria-pressed="true" class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm" type="button">English</button>
+<button aria-pressed="false" class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors" type="button">සිංහල</button>
+<button aria-pressed="false" class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors" type="button">தமிழ்</button>
+</div>
+<a class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-all duration-200" href="#">
+          Sign in
+        </a>
+</div>
+</nav>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+<!-- Back Link -->
+<div>
+<a class="inline-flex items-center gap-1.5 text-primary hover:text-primary-container font-label-lg text-label-lg transition-colors" href="#">
+<span aria-hidden="true">←</span>
+<span>Back to ScamRadar trends</span>
+</a>
+</div>
+<!-- Page Header -->
+<section class="space-y-3">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-md text-label-md">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span>
+<span>Privacy-First Community Report</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">
+        Report a suspicious pattern
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+        Help warn others in Sri Lanka by sharing anonymized scam patterns. Anonymous reporting is enabled by default.
+      </p>
+</section>
+<!-- Strong Privacy & Safety Warning Banner -->
+<section aria-label="Privacy and safety warning" class="rounded-xl bg-surface-container-low border border-primary/20 p-4 sm:p-5 flex items-start gap-3.5" role="note">
+<div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span aria-hidden="true" class="material-symbols-outlined">privacy_tip</span>
+</div>
+<div class="space-y-1">
+<p class="font-label-lg text-label-lg text-on-surface">
+          Do not submit OTPs, passwords, PINs, full bank/card/account numbers, NIC numbers, or another person's private data.
+        </p>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Only share general pattern details so we can protect your privacy.
+        </p>
+</div>
+</section>
+<!-- Main Form Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 sm:p-8 shadow-sm">
+<form class="space-y-6" id="scam-report-form" novalidate="">
+<!-- 1. Scam Category -->
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="scam-category">
+            Scam Category <span aria-hidden="true" class="text-error">*</span>
+</label>
+<select class="w-full min-h-[44px] rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 outline-none transition-all" id="scam-category" name="scam_category" required="">
+<option disabled="" selected="" value="">Select a scam category</option>
+<option value="bank-impersonation">Bank Impersonation</option>
+<option value="parcel-delivery">Parcel / Courier Delivery Fee</option>
+<option value="fake-job">Fake Job Offer</option>
+<option value="mobile-wallet">Mobile Wallet</option>
+<option value="investment-crypto">Investment / Crypto</option>
+<option value="lottery-prize">Lottery / Prize</option>
+<option value="phishing-link">Phishing Link</option>
+<option value="other">Other</option>
+</select>
+</div>
+<!-- 2. Where Encountered -->
+<fieldset class="space-y-2.5">
+<legend class="font-label-lg text-label-lg text-on-surface">
+            Where Encountered <span aria-hidden="true" class="text-error">*</span>
+</legend>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" required="" type="radio" value="SMS"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                SMS
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="WhatsApp"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                WhatsApp
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="Phone Call"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                Phone Call
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="Telegram"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                Telegram
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="Facebook / Instagram"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all text-center">
+                Facebook / Instagram
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="Website / Link"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                Website / Link
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="Email"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                Email
+              </span>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="where_encountered" type="radio" value="Other"/>
+<span class="flex items-center justify-center min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant peer-checked:border-primary-container peer-checked:bg-primary-fixed/40 peer-checked:text-primary transition-all">
+                Other
+              </span>
+</label>
+</div>
+</fieldset>
+<!-- 3. Approximate Sri Lankan District -->
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="district">
+            Approximate Sri Lankan District <span aria-hidden="true" class="text-error">*</span>
+</label>
+<select class="w-full min-h-[44px] rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 outline-none transition-all" id="district" name="district" required="">
+<option disabled="" selected="" value="">Select your approximate district</option>
+<option value="Colombo">Colombo</option>
+<option value="Gampaha">Gampaha</option>
+<option value="Kandy">Kandy</option>
+<option value="Galle">Galle</option>
+<option value="Kurunegala">Kurunegala</option>
+<option value="Jaffna">Jaffna</option>
+<option value="Matara">Matara</option>
+<option value="Kalutara">Kalutara</option>
+<option value="Anuradhapura">Anuradhapura</option>
+<option value="Ratnapura">Ratnapura</option>
+<option value="Badulla">Badulla</option>
+<option value="Batticaloa">Batticaloa</option>
+<option value="Other">Other / Prefer not to specify</option>
+</select>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Approximate district only — never your exact address
+          </p>
+</div>
+<!-- 4. Date Encountered & Language Side by Side -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="date-encountered">
+              Date Encountered <span aria-hidden="true" class="text-error">*</span>
+</label>
+<input class="w-full min-h-[44px] rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 outline-none transition-all" id="date-encountered" name="date_encountered" required="" type="date"/>
+</div>
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="message-language">
+              Language of Message/Call <span aria-hidden="true" class="text-error">*</span>
+</label>
+<select class="w-full min-h-[44px] rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 outline-none transition-all" id="message-language" name="message_language" required="">
+<option disabled="" selected="" value="">Select language</option>
+<option value="English">English</option>
+<option value="සිංහල">සිංහල</option>
+<option value="தமிழ்">தமிழ்</option>
+<option value="Mixed / Other">Mixed / Other</option>
+</select>
+</div>
+</div>
+<!-- 5. Optional Description -->
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="description">
+            Optional Description
+          </label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 outline-none transition-all" id="description" name="description" placeholder="Describe what happened or what the message asked you to do (optional). Do not include names, phone numbers, or account details." rows="4"></textarea>
+</div>
+<!-- 6. Optional Evidence Upload -->
+<div class="space-y-2">
+<label class="block font-label-lg text-label-lg text-on-surface" for="evidence-upload">
+            Optional screenshot or redacted image
+          </label>
+<div class="rounded-xl border border-dashed border-outline-variant bg-surface-container-low/60 p-5 text-center space-y-2 hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant/60 mx-auto flex items-center justify-center text-primary">
+<span aria-hidden="true" class="material-symbols-outlined">upload_file</span>
+</div>
+<div>
+<label class="cursor-pointer font-label-lg text-label-lg text-primary hover:underline" for="evidence-upload">
+                Choose a file
+              </label>
+<span class="font-body-md text-body-md text-on-surface-variant"> or drag and drop</span>
+<input accept="image/png,image/jpeg,image/webp" class="sr-only" id="evidence-upload" name="evidence_upload" type="file"/>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-md mx-auto">
+              Before uploading, please blur or crop out any personal details, phone numbers, names, OTPs, or account numbers.
+            </p>
+<p class="font-label-md text-label-md text-primary hidden" id="selected-file-name"></p>
+</div>
+</div>
+<!-- 7. Anonymous Reporting Default & Consent Choices -->
+<div class="space-y-4 pt-2 border-t border-outline-variant/40">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tertiary-fixed/40 text-on-tertiary-fixed-variant font-label-md text-label-md">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>Anonymous reporting is on by default — no account or personal details required.</span>
+</div>
+<div class="space-y-3">
+<!-- Checkbox 1 (UNCHECKED) -->
+<div class="space-y-2">
+<label class="flex items-start gap-3 cursor-pointer">
+<input class="mt-0.5 h-5 w-5 rounded border-outline-variant text-primary-container focus:ring-primary-container" id="follow-up-checkbox" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">
+                  Allow optional follow-up contact (only if you choose to provide an email or phone number below)
+                  <span class="block font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                    No contact field is required unless you check this box.
+                  </span>
+</span>
+</label>
+<div class="hidden pl-8" id="optional-contact-wrapper">
+<input class="w-full min-h-[44px] rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 outline-none" name="optional_contact" placeholder="Optional email or phone number" type="text"/>
+</div>
+</div>
+<!-- Checkbox 2 (UNCHECKED) -->
+<label class="flex items-start gap-3 cursor-pointer">
+<input class="mt-0.5 h-5 w-5 rounded border-outline-variant text-primary-container focus:ring-primary-container" name="retain_for_analysis" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">
+                Allow ScamShield LK to retain this submission for pattern analysis and trend research
+              </span>
+</label>
+</div>
+<!-- Plain-language explanation box -->
+<div class="rounded-lg bg-surface-container-low p-4 border border-outline-variant/40">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="font-label-md text-label-md text-on-surface">What may be published:</strong>
+              If approved by our moderation team, only the scam category, approximate district, date, and a generalized description of the pattern may appear on ScamRadar. Personal details are never published.
+            </p>
+</div>
+</div>
+<!-- 8. Moderation Explanation -->
+<div class="rounded-lg bg-surface-container-low/50 p-4 border border-outline-variant/30">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="font-label-md text-label-md text-on-surface">How moderation works:</strong>
+            Community submissions are reviewed before appearing on ScamRadar to remove any accidental personal information and verify that the entry describes a general scam pattern.
+          </p>
+</div>
+<!-- 9. Primary Submit Action -->
+<div class="flex flex-col sm:flex-row items-center gap-4 pt-2">
+<button class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors" type="submit">
+            Submit anonymized report
+          </button>
+<a class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 text-primary font-label-lg text-label-lg hover:underline" href="#">
+            Cancel
+          </a>
+</div>
+</form>
+</section>
+<!-- Calm Confirmation State Preview -->
+<section aria-labelledby="confirmation-preview-heading" class="pt-4 space-y-3">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+          Confirmation State
+        </span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 sm:p-8 shadow-sm space-y-6">
+<div class="flex items-start gap-4">
+<div class="flex-shrink-0 w-12 h-12 rounded-full bg-tertiary-fixed/50 text-tertiary flex items-center justify-center">
+<span aria-hidden="true" class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="space-y-1.5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="confirmation-preview-heading">
+              Thank you — your report has been received
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Your submission will be reviewed by our moderation team before any anonymized pattern appears on ScamRadar.
+            </p>
+</div>
+</div>
+<div class="rounded-lg bg-surface-container-low p-4 border border-outline-variant/40 space-y-3">
+<p class="font-body-md text-body-md text-on-surface">
+            Do not confront or reply to suspected scammers. If you have already shared sensitive details or made a payment, please contact your bank or official authorities.
+          </p>
+<div class="space-y-2 pt-1">
+<p class="font-label-md text-label-md text-on-surface">Official reporting channels:</p>
+<ul class="space-y-1.5 font-body-sm text-body-sm text-on-surface-variant list-disc pl-5">
+<li>Your Bank's Official Fraud Line (use the number on the back of your card or official banking app)</li>
+<li>Sri Lanka CERT (official website portal)</li>
+<li>Sri Lanka Police Cyber Crime Division (official reporting channel)</li>
+</ul>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-3">
+<a class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors" href="#">
+            View ScamRadar trends
+          </a>
+<button class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low transition-colors" id="reset-report-btn" type="button">
+            Submit another report
+          </button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-surface-container-low dark:bg-inverse-surface mt-12">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-6 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">
+        © 2025 ScamShield LK. All rights reserved.
+      </p>
+<div class="flex flex-wrap items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Accessibility</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Contact</a>
+</div>
+</div>
+</footer>
+<script>
+    const followUpCheckbox = document.getElementById('follow-up-checkbox');
+    const optionalContactWrapper = document.getElementById('optional-contact-wrapper');
+    if (followUpCheckbox && optionalContactWrapper) {
+      followUpCheckbox.addEventListener('change', (e) => {
+        optionalContactWrapper.classList.toggle('hidden', !e.target.checked);
+      });
+    }
+
+    const evidenceUpload = document.getElementById('evidence-upload');
+    const selectedFileName = document.getElementById('selected-file-name');
+    if (evidenceUpload && selectedFileName) {
+      evidenceUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          selectedFileName.textContent = `Selected: ${file.name}`;
+          selectedFileName.classList.remove('hidden');
+        } else {
+          selectedFileName.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body></html>

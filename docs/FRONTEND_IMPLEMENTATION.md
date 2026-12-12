@@ -4,10 +4,11 @@ This is the working checklist for completing the frontend that is still missing 
 
 ## Current frontend baseline
 
-- `/` has the public landing page, FastAPI-backed deterministic message/URL checks, and optional consent-gated LLM explanations.
-- `/sign-in` has email/password sign-in-only UI; account creation is excluded by product direction. Authentication is not connected.
-- The shared header/footer and English/Sinhala/Tamil locale switch are implemented. Scam Academy has a local catalogue, fictional scenario practice, quiz, and feedback. Assistant and ScamRadar remain status shells.
-- The approved screen designs live in [the ScamShield LK Stitch project](https://stitch.withgoogle.com/projects/5801247247229699441). `scamshield-plan.md` contains copy-ready prompts for every planned screen.
+- `/` has the public landing page and compact embedded checker. `/detector` presents the complete message, URL, and screenshot journey using the same reusable checker component, with FastAPI-backed advisory analysis and optional consent-gated LLM explanations. Results use `/detector/[analysisId]`; the ID references a short-lived in-memory result only and does not store raw input.
+- `/sign-in` uses email/password sign-in for provisioned accounts with Supabase SSR cookie sessions when project config is present. Self-service sign-up and passwordless flows are excluded. FastAPI verifies tokens; moderator routes also check a database-provisioned moderator allowlist.
+- The shared header/footer and English/Sinhala/Tamil locale switch are implemented. Scam Academy has a local catalogue, direct fictional lesson and quiz routes, and opt-in progress sync. The Assistant has a consent-gated, cited answer flow that stays unavailable until sources and provider configuration are approved. ScamRadar has feed/filter and report-intake screens connected to FastAPI plus a role-checked moderation workspace; persistence and moderator actions require Supabase configuration, migrations, and role provisioning.
+- The approved screen designs live in [the ScamShield LK Stitch project](https://stitch.withgoogle.com/projects/5801247247229699441); exported screens are in [`design/stitch/`](design/stitch/). `scamshield-plan.md` contains copy-ready prompts for every planned screen.
+- [`UI_ALIGNMENT_WORKFLOW.md`](UI_ALIGNMENT_WORKFLOW.md) maps each Stitch screen to its route, lists the gaps and design/rule conflicts, and divides the remaining UI work and fixes into slices.
 
 See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implementation status.
 
@@ -19,12 +20,13 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/detector` | Message, link, and screenshot input; privacy warning, limits, and advisory copy. |
 | `/detector/[analysisId]` | Result, evidence signals, limitations, next steps, and retention state. Do not echo secrets. |
 | `/assistant` | Trilingual safety chat with reviewed citations, feedback, and already-scammed help. |
-| `/academy` | Searchable/filterable catalogue and page-session-only progress state. |
+| `/academy` | Searchable/filterable catalogue, page-session quiz state, and opt-in account-bound lesson completion sync with deletion. |
 | `/academy/[lessonSlug]` | Safe, clearly fictional scenario and interactive warning-sign activity. |
 | `/academy/[lessonSlug]/quiz` | Quiz, answer explanations, completion state, and educational disclaimer. |
 | `/radar` | Approved anonymized alerts, category/district/date filters, and aggregate-count caveat. |
-| `/radar/report` | Anonymous-first intake, redaction instructions, separate consent, and confirmation. |
+| `/radar/report` | Anonymous-first intake, redaction instructions, private report retention acknowledgement (90 days unless supporting an approved published summary), separate follow-up consent, and confirmation. |
 | `/sign-in` | Email/password sign-in only for provisioned accounts; accounts stay optional for public use. No self-service sign-up or passwordless option. |
+| `/account` | Authenticated account deletion with clear permanent-deletion warning and email confirmation; user-owned Academy progress is removed by Auth deletion cascade. |
 | `/moderation` | Role-protected review queue; separate private evidence and anonymized public preview. |
 
 Keep route pages thin. Feature behavior belongs under `features/<module>/`; shared navigation, cards, form controls, badges, alerts, and modal primitives belong under `components/`.
@@ -44,6 +46,7 @@ These are implementation slices through one integrated product, not phases or sc
 
 - Use the Stitch Civic Trust design direction: navy `#10243E`, blue `#1769AA`, teal `#20B8C5`, green `#18A878`, pale backgrounds, Manrope headings, Inter body, rounded cards.
 - Use semantic HTML, visible focus, labels tied to form controls, keyboard operability, useful error messages, and status announcements.
+- The shared skip link targets the route's `<main id="main-content">`; each main landmark has `tabIndex={-1}` so activating the link moves keyboard focus to the page content.
 - Target WCAG 2.2 AA contrast and 44px touch targets for primary controls. Never communicate risk using color alone.
 - Keep language changes explicit and persistent. Do not show Sinhala/Tamil controls as working until the strings/routes actually change language.
 - On mobile, put the primary action within reach, avoid horizontal overflow, and preserve readable line length.

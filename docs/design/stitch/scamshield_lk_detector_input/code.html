@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Check something suspicious — ScamShield LK</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;family=Public+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#d5e3ff",
+            "inverse-on-surface": "#ebf1ff",
+            "secondary-fixed": "#85f3ff",
+            "surface-variant": "#d5e3ff",
+            "error": "#ba1a1a",
+            "secondary-container": "#6deffd",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#001d36",
+            "primary-fixed-dim": "#9dcaff",
+            "primary-container": "#1769aa",
+            "tertiary-container": "#007451",
+            "secondary-fixed-dim": "#52d8e5",
+            "outline": "#717781",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed": "#002023",
+            "inverse-surface": "#1e314c",
+            "tertiary": "#00593d",
+            "on-surface-variant": "#414750",
+            "surface-bright": "#f9f9ff",
+            "on-tertiary-fixed": "#002114",
+            "on-surface": "#061c36",
+            "on-secondary-container": "#006b74",
+            "surface-container": "#e7eeff",
+            "on-secondary-fixed-variant": "#004f55",
+            "on-primary-container": "#d4e6ff",
+            "on-error": "#ffffff",
+            "surface-tint": "#0261a2",
+            "on-primary-fixed-variant": "#00497c",
+            "surface": "#f9f9ff",
+            "on-tertiary-fixed-variant": "#005138",
+            "tertiary-fixed": "#7df9c3",
+            "on-background": "#061c36",
+            "secondary": "#006971",
+            "on-primary": "#ffffff",
+            "primary": "#005087",
+            "outline-variant": "#c1c7d2",
+            "surface-container-low": "#f0f3ff",
+            "surface-dim": "#c8dbfd",
+            "on-error-container": "#93000a",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#9dcaff",
+            "primary-fixed": "#d1e4ff",
+            "on-secondary": "#ffffff",
+            "background": "#f9f9ff",
+            "surface-container-high": "#dee9ff",
+            "tertiary-fixed-dim": "#5fdca8",
+            "on-tertiary-container": "#7efbc4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body-lg": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Manrope"
+            ],
+            "headline-sm": [
+              "Manrope"
+            ],
+            "display-lg-mobile": [
+              "Manrope"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "label-md": [
+              "Public Sans"
+            ],
+            "display-lg": [
+              "Manrope"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "label-lg": [
+              "Public Sans"
+            ],
+            "label-sm": [
+              "Public Sans"
+            ],
+            "title-lg": [
+              "Manrope"
+            ],
+            "headline-md": [
+              "Manrope"
+            ]
+          },
+          "fontSize": {
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg": [
+              "40px",
+              {
+                "lineHeight": "48px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg min-h-screen flex flex-col antialiased">
+<!-- Shared TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface w-full sticky top-0 z-40">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-3 gap-4">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 text-title-lg font-title-lg text-primary dark:text-inverse-primary font-bold tracking-tight" href="#">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span>ScamShield LK</span>
+</a>
+<nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Dashboard</a>
+<a aria-current="page" class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-label-lg text-label-lg px-2 py-1 transition-all duration-200" href="#">Check a message</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Ask assistant</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">Learn</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all duration-200" href="#">ScamRadar</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<!-- Segmented Language Selector -->
+<div aria-label="Language selector" class="hidden sm:inline-flex items-center bg-surface-container-low rounded-lg p-1 border border-outline-variant/40" role="group">
+<button aria-pressed="true" class="px-2.5 py-1 rounded text-label-md font-label-md bg-surface-container-lowest text-primary shadow-sm" type="button">English</button>
+<button class="px-2.5 py-1 rounded text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">සිංහල</button>
+<button class="px-2.5 py-1 rounded text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">தமிழ்</button>
+</div>
+<a class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-primary-container text-primary-container font-label-lg text-label-lg hover:bg-surface-container-low active:scale-98 transition-all duration-200" href="#">
+          Sign in
+        </a>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-12">
+<!-- 1. Header Section -->
+<section class="mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-md text-label-md mb-4">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>Free &amp; private check</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-3">
+        Check something suspicious
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-6">
+        Paste a message, check a link, or upload a screenshot to look for common scam warning signs.
+      </p>
+<!-- Prominent Privacy & Safety Notice Banner -->
+<div aria-label="Privacy and safety notice" class="bg-surface-container-low border border-outline-variant/50 rounded-xl p-4 md:p-5 flex items-start gap-3.5" role="note">
+<span class="material-symbols-outlined text-primary-container mt-0.5 shrink-0">lock</span>
+<div class="space-y-1.5">
+<p class="font-label-lg text-label-lg text-on-surface">
+            Never submit OTPs, passwords, PINs, full card numbers, or bank account details.
+          </p>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Default privacy: Your checked content is not retained or stored. (Optional: if you choose to enable retention later, you can consent to help improve scam detection.)
+          </p>
+</div>
+</div>
+</section>
+<!-- 2. Primary Checker Card -->
+<section aria-label="Scam detector input" class="bg-surface-container-lowest rounded-xl border border-outline-variant/40 p-5 md:p-8 mb-10">
+<!-- Accessible Mode Tabs -->
+<div aria-label="Check mode" class="flex flex-wrap items-center gap-2 border-b border-outline-variant/40 pb-4 mb-6" role="tablist">
+<button aria-controls="panel-message" aria-selected="true" class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary transition-all duration-200" id="tab-message" onclick="switchTab('message')" role="tab" type="button">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+<span>Message</span>
+</button>
+<button aria-controls="panel-link" aria-selected="false" class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200" id="tab-link" onclick="switchTab('link')" role="tab" type="button">
+<span class="material-symbols-outlined text-[20px]">link</span>
+<span>Link</span>
+</button>
+<button aria-controls="panel-screenshot" aria-selected="false" class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200" id="tab-screenshot" onclick="switchTab('screenshot')" role="tab" type="button">
+<span class="material-symbols-outlined text-[20px]">image</span>
+<span>Screenshot</span>
+</button>
+</div>
+<!-- Active Message Mode Panel -->
+<div aria-labelledby="tab-message" class="space-y-4" id="panel-message" role="tabpanel">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<label class="font-headline-sm text-headline-sm text-on-surface" for="message-input">
+            Paste the SMS, WhatsApp, or email text you received.
+          </label>
+<button class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md transition-colors" onclick="fillExampleMessage()" type="button">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+<span>Try safe example: Fake job offer</span>
+</button>
+</div>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-bright px-4 py-3 font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none transition-all" id="message-input" placeholder="Paste the suspicious message here..." rows="6"></textarea>
+</div>
+<!-- Link Mode Panel (hidden by default when Message is active, also shown in compact guidance below) -->
+<div aria-labelledby="tab-link" class="hidden space-y-4" id="panel-link" role="tabpanel">
+<label class="block font-headline-sm text-headline-sm text-on-surface" for="link-input">
+          Paste the full website link or URL you want to check—do not click it first.
+        </label>
+<input class="w-full min-h-[44px] rounded-lg border border-outline-variant bg-surface-bright px-4 py-3 font-body-lg text-body-lg text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none transition-all" id="link-input" placeholder="https://example-link.com" type="url"/>
+</div>
+<!-- Screenshot Mode Panel -->
+<div aria-labelledby="tab-screenshot" class="hidden space-y-4" id="panel-screenshot" role="tabpanel">
+<p class="font-headline-sm text-headline-sm text-on-surface">
+          Upload a screenshot of the message or offer. Blur or crop out any personal details first.
+        </p>
+<label class="flex flex-col items-center justify-center w-full min-h-[180px] rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-low/60 hover:bg-surface-container-low cursor-pointer p-6 text-center transition-colors" for="screenshot-input">
+<span class="material-symbols-outlined text-[36px] text-primary-container mb-2">upload_file</span>
+<span class="font-label-lg text-label-lg text-on-surface mb-1">Click to choose a file or drag and drop</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">PNG, JPG, or WEBP up to 5 MB • Max 1 image • No personal IDs or bank cards</span>
+<input accept="image/png,image/jpeg,image/webp" class="sr-only" id="screenshot-input" type="file"/>
+</label>
+</div>
+<!-- Action Row -->
+<div class="mt-6 pt-6 border-t border-outline-variant/40 flex flex-col sm:flex-row sm:items-center gap-4">
+<button class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-98 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+<span>Analyze safely</span>
+</button>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Results are advisory and help you spot warning signs—not a guarantee.
+        </p>
+</div>
+<!-- Compact Preview / Helper States for Link & Screenshot -->
+<div class="mt-6 pt-6 border-t border-outline-variant/30 grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/30 p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container mt-0.5 shrink-0">link</span>
+<div class="space-y-1.5 w-full">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Checking a link?</span>
+<button class="font-label-md text-label-md text-primary-container hover:underline" onclick="switchTab('link')" type="button">Switch to Link</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Paste the full website link or URL you want to check—do not click it first.
+            </p>
+<div class="px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant/50 font-body-sm text-body-sm text-outline truncate">
+              https://example-link.com
+            </div>
+</div>
+</div>
+<div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/30 p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container mt-0.5 shrink-0">image</span>
+<div class="space-y-1.5 w-full">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Have a screenshot?</span>
+<button class="font-label-md text-label-md text-primary-container hover:underline" onclick="switchTab('screenshot')" type="button">Switch to Screenshot</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Upload a screenshot of the message or offer. Blur or crop out any personal details first.
+            </p>
+<div class="px-3 py-2 rounded bg-surface-container-lowest border border-dashed border-outline-variant/70 font-body-sm text-body-sm text-on-surface-variant">
+              PNG, JPG, or WEBP up to 5 MB • Max 1 image • No personal IDs or bank cards
+            </div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Supportive Footer / Help Section -->
+<section aria-label="Additional help resources">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-4">Need more help?</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<a class="group bg-surface-container-lowest rounded-xl border border-outline-variant/40 p-5 flex items-start gap-4 hover:border-primary-container/60 hover:bg-surface-container-low/40 transition-all duration-200" href="#">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">support_agent</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors">
+              Ask the AI Safety Assistant
+            </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Get plain-language guidance on what to do next.
+            </p>
+</div>
+</a>
+<a class="group bg-surface-container-lowest rounded-xl border border-outline-variant/40 p-5 flex items-start gap-4 hover:border-primary-container/60 hover:bg-surface-container-low/40 transition-all duration-200" href="#">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">local_police</span>
+</div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors">
+              Official Help &amp; Reporting
+            </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Contact your bank's official fraud line, Sri Lanka CERT, or Sri Lanka Police Cyber Crime Division.
+            </p>
+</div>
+</a>
+</div>
+</section>
+</main>
+<!-- Shared Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface w-full mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-6 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">
+        © 2025 ScamShield LK. All rights reserved.
+      </p>
+<nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Accessibility</a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Contact</a>
+</nav>
+</div>
+</footer>
+<script>
+    function switchTab(mode) {
+      const modes = ['message', 'link', 'screenshot'];
+      modes.forEach((m) => {
+        const tab = document.getElementById('tab-' + m);
+        const panel = document.getElementById('panel-' + m);
+        const isSelected = m === mode;
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        if (isSelected) {
+          tab.className = 'inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary transition-all duration-200';
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all duration-200';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function fillExampleMessage() {
+      const textarea = document.getElementById('message-input');
+      textarea.value = "Congratulations! You have been selected for a part-time remote data entry job paying LKR 15,000 daily. No experience needed. To activate your work account, pay a refundable LKR 2,500 registration fee via the link below within 2 hours: https://bit.ly/lk-fast-job-verify";
+      textarea.focus();
+    }
+  </script>
+</body></html>

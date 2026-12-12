@@ -42,35 +42,41 @@ Browser (English / Sinhala / Tamil)
 
 ## Repository structure
 
+Current layout. Domain logic lives in FastAPI; Next.js is the presentation layer and has no `app/api/*` route handlers.
+
 ```text
 scamshield-lk/
-├─ app/
-│  ├─ (public)/page.tsx
-│  ├─ (public)/detector/page.tsx
-│  ├─ (public)/detector/[analysisId]/page.tsx
-│  ├─ (public)/assistant/page.tsx
-│  ├─ (public)/academy/page.tsx
-│  ├─ (public)/academy/[lessonSlug]/page.tsx
-│  ├─ (public)/academy/[lessonSlug]/quiz/page.tsx
-│  ├─ (public)/radar/page.tsx
-│  ├─ (public)/radar/report/page.tsx
-│  ├─ (auth)/sign-in/page.tsx
-│  ├─ (admin)/moderation/page.tsx
-│  ├─ api/analyze/route.ts
-│  ├─ api/assistant/route.ts
-│  └─ api/reports/route.ts
-├─ components/ (navigation, forms, cards, status badges, accessible primitives)
-├─ features/ (detector, assistant, academy, radar, moderation)
-├─ lib/ (supabase, ai provider adapter, redaction, validation, i18n, safety rules)
-├─ messages/ (en.json, si.json, ta.json)
-├─ public/ (icons, static learning illustrations)
-├─ supabase/ (migrations, seed data, RLS policies)
-├─ content/ (reviewed source registry and lesson content)
-├─ docs/ (architecture, privacy, moderation runbook)
-├─ .env.example
+├─ app/                      Next.js App Router routes
+│  ├─ page.tsx               home with embedded checker
+│  ├─ detector/              input page and [analysisId] result
+│  ├─ assistant/             safety assistant and review/ (source-review workspace)
+│  ├─ academy/               catalogue, [lessonSlug] lesson, [lessonSlug]/quiz
+│  ├─ radar/                 public trends and report/ intake form
+│  ├─ moderation/            role-checked moderator workspace
+│  ├─ sign-in/, account/     provisioned-account sign-in and self-service deletion
+│  └─ layout.tsx, globals.css
+├─ components/               shared shell (layout, localization, auth) and feature UI
+├─ lib/
+│  ├─ api/                   typed, response-validating FastAPI clients
+│  ├─ supabase/              browser/server/proxy SSR clients
+│  └─ i18n/                  locale catalogue and district names
+├─ messages/                 en.ts, si.ts, ta.ts plus feature copy (detector.ts, academy.ts)
+├─ proxy.ts                  nonce CSP and Supabase session refresh
+├─ backend/                  FastAPI domain API (Python, uv-locked)
+│  └─ app/
+│     ├─ api/v1/routes/      health, analyses, assistant, academy, radar, moderation, auth, maintenance
+│     ├─ core/               config, auth verification, rate limits
+│     ├─ features/           detector (rules, OCR), explanations (Groq), assistant, radar
+│     └─ schemas/            Pydantic request/response models
+├─ supabase/                 config and ordered SQL migrations (RLS, RPCs, retention jobs)
+├─ docs/                     architecture, privacy, AI, moderation, status, feature briefs, design/stitch exports
+├─ .github/                  CI, CodeQL, Dependabot, PR template
+├─ .env.example, backend/.env.example
 ├─ package.json
 └─ README.md
 ```
+
+The UI work slices in [`docs/UI_ALIGNMENT_WORKFLOW.md`](docs/UI_ALIGNMENT_WORKFLOW.md) add shared primitives under `components/ui/` and route groups for the restricted moderator shell.
 
 ## Page inventory and Google Stitch prompts
 
@@ -116,7 +122,11 @@ Design a privacy-first report form. Collect only necessary fields: scam type, wh
 
 Design a simple accessible ScamShield LK sign-in page. Explain that an account is optional for checking a message and viewing public learning material; it enables saved learning progress and report follow-up. Provide one email-and-password Sign in form. Do not provide self-service sign-up or passwordless sign-in. Keep clear privacy links, a language switch, and no social-login clutter. Never request banking credentials, OTPs, or payment details. Include calm error, loading and success states.
 
-### 11. Moderator review queue
+### 11. Account settings and deletion
+
+Design an accessible account settings screen for an authenticated user. Show the signed-in email and explain that Academy progress is the only account data currently saved by ScamShield LK. Include a clearly separated permanent account deletion panel with a calm but unmistakable warning, a confirmation field requiring the exact account email, a destructive red action, and a cancel path. Explain that deleting the account also deletes saved lesson-completion progress and cannot be undone. Include loading, signed-out, service-unavailable, deletion-failure and success states. Never ask for a bank password, OTP or payment credential. Keep the page private, trilingual, keyboard accessible, and consistent with ScamShield's Civic Trust design system.
+
+### 12. Moderator review queue
 
 Design a restricted admin moderation dashboard for ScamRadar. Show pending, duplicate, needs-redaction and approved queues; search by internal report ID/category/district/date; a report detail panel with private evidence clearly separated from proposed public summary; redaction controls for names, phone numbers, bank/account data and links; duplicate grouping; approve / request edit / reject actions with reason; audit history and reviewer identity. Require a confirmation before publication and clearly show that public alerts are aggregate/anonymized. No public-facing user navigation. Use accessible keyboard-friendly table and status indicators.
 
