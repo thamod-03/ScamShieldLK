@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 .next/
 out/
 dist/
@@ -6,3 +6,12 @@ dist/
 !.env.example
 npm-debug.log*
 *.tsbuildinfo
+
+# Python backend
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/

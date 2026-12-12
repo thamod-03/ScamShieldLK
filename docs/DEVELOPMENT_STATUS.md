@@ -1,4 +1,4 @@
-# Development status
+﻿# Development status
 
 This is the source of truth for what the current repository actually does. Update it when features are connected or behavior changes.
 
@@ -9,15 +9,22 @@ This is the source of truth for what the current repository actually does. Updat
 - `/sign-in`: UI-only email/password sign-in and create-account tabs; includes optional name, confirmation field, and validation hints. It does not authenticate, transmit, or save credentials.
 - Shared styling is in `app/globals.css`; framework shell/metadata in `app/layout.tsx`.
 
+## Implemented API foundation
+
+- FastAPI app factory and versioned router are scaffolded in `backend/app`.
+- `GET /api/v1/health` reports process liveness only. It does not verify or claim database, AI provider, or other dependency readiness.
+- CORS is restricted to configured origins (development default: `http://localhost:3000`); interactive API documentation is disabled in production configuration.
+- Backend dependencies are directly version-pinned in `backend/pyproject.toml`. A resolved transitive lockfile and CI workflow are still pending because Python/uv are unavailable in the current implementation environment and the Git hosting provider has not been selected.
+
 ## Not implemented yet
 
-- FastAPI backend service, API contracts, JWT verification, and frontend-to-API connection. FastAPI is selected in `docs/TECH_STACK.md`, but no Python backend has been scaffolded yet.
+- FastAPI feature routes, API authentication/JWT verification, production frontend-to-API connection, and domain request/response contracts.
 - Supabase project/client/auth, database schema, RLS, storage, or deletion/retention operations.
 - Actual scam detector, URL reputation checks, OCR, trained ML classifier, or external model calls.
 - Grounded AI assistant and reviewed source retrieval.
 - Academy catalogue/content/progress persistence and real quiz behavior.
 - ScamRadar submission, duplicate handling, moderator queue, publication workflow, or real alerts.
-- English/Sinhala/Tamil runtime localization; current text includes some language names but selectors are visual only.
+- English/Sinhala/Tamil runtime localization; current language selectors are visual only.
 - Verified authority contact directory, deployment configuration, and operational monitoring.
 
 ## Integration rules
