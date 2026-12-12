@@ -53,7 +53,7 @@ scamshield-lk/
 │  ├─ academy/               catalogue, [lessonSlug] lesson, [lessonSlug]/quiz
 │  ├─ radar/                 public trends and report/ intake form
 │  ├─ moderation/            role-checked moderator workspace
-│  ├─ sign-in/, account/     provisioned-account sign-in and self-service deletion
+│  ├─ sign-in/, account/     sign-in, sign-up, password reset, self-service deletion
 │  └─ layout.tsx, globals.css
 ├─ components/               shared shell (layout, localization, auth) and feature UI
 ├─ lib/
@@ -120,7 +120,7 @@ Design a privacy-first report form. Collect only necessary fields: scam type, wh
 
 ### 10. Sign in / account
 
-Design a simple accessible ScamShield LK sign-in page. Explain that an account is optional for checking a message and viewing public learning material; it enables saved learning progress and report follow-up. Provide one email-and-password Sign in form. Do not provide self-service sign-up or passwordless sign-in. Keep clear privacy links, a language switch, and no social-login clutter. Never request banking credentials, OTPs, or payment details. Include calm error, loading and success states.
+Design a simple accessible ScamShield LK sign-in page. Explain that an account is optional for checking a message and viewing public learning material; it enables saved learning progress and report follow-up. Provide an email-and-password Sign in form, a Create account form with email verification, and a Forgot password flow that emails a reset link. Do not provide passwordless sign-in. Keep clear privacy links, a language switch, and no social-login clutter. Never request banking credentials, OTPs, or payment details. Include calm error, loading and success states.
 
 ### 11. Account settings and deletion
 

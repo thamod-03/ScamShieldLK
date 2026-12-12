@@ -145,7 +145,6 @@ export const en = {
   continueGuest: "Continue without signing in",
   signInIntro: "Accounts are optional. You can check messages and links and use public learning content without signing in.",
   signInBenefit: "Signing in lets you save Scam Academy lesson progress across your devices.",
-  signInForgotHelp: "Forgot your password? There is no self-service reset yet. Ask the ScamShield LK administrator who set up your account.",
   showPassword: "Show password",
   hidePassword: "Hide password",
   signedInAs: "You are signed in as {email}.",

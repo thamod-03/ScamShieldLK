@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { AccountControl } from "../auth/account-control";
@@ -15,8 +15,15 @@ const MOBILE_MENU_ID = "site-mobile-menu";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Sinhala and Tamil labels are much longer than English, and the signed-in account controls are
+  // wider than "Sign in". When everything does not fit on one row, the links move to a second row.
+  const [stacked, setStacked] = useState(locale !== "en");
+  const rowRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const items = [
     { key: "dashboard" as const, href: "/", isActive: pathname === "/" },
     { key: "checkMessage" as const, href: "/detector", isActive: pathname.startsWith("/detector") },
@@ -36,6 +43,27 @@ export function SiteHeader() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current, brand = brandRef.current, nav = navRef.current, actions = actionsRef.current;
+    if (!row || !brand || !nav || !actions) return;
+    function measure() {
+      if (!row || !brand || !nav || !actions) return;
+      const links = Array.from(nav.children) as HTMLElement[];
+      const linksWidth = links.reduce((sum, link) => sum + link.offsetWidth, 0);
+      if (linksWidth === 0) return; // Below lg the links are hidden and the menu button is used.
+      const style = getComputedStyle(row);
+      const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const navGap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+      const rowGap = parseFloat(style.columnGap) || 0;
+      const needed = brand.offsetWidth + actions.offsetWidth + linksWidth + navGap * (links.length - 1) + rowGap * 2 + 8;
+      setStacked(needed > available);
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    [row, brand, actions, ...Array.from(nav.children)].forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [locale]);
 
   const navLinks = (orientation: "row" | "column") => items.map((item) => (
     <Link
@@ -60,14 +88,21 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest/95 backdrop-blur supports-backdrop-filter:bg-surface-container-lowest/85">
       <SkipLink />
-      <div className="mx-auto flex min-h-16 max-w-7xl items-center gap-6 px-4 md:px-6">
-        <Brand />
+      <div ref={rowRef} className={cn("mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-x-6 px-4 md:px-6", stacked && "lg:pt-2")}>
+        <div ref={brandRef} className="shrink-0"><Brand /></div>
 
-        <nav aria-label={t("mainNavigation")} className="mx-auto hidden items-center gap-6 lg:flex">
+        <nav
+          ref={navRef}
+          aria-label={t("mainNavigation")}
+          className={cn(
+            "hidden items-center lg:flex",
+            stacked ? "order-last basis-full flex-wrap gap-x-6 border-t border-outline-variant" : "mx-auto gap-6",
+          )}
+        >
           {navLinks("row")}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-3 lg:ml-0 lg:flex">
+        <div ref={actionsRef} className={cn("ml-auto hidden shrink-0 items-center gap-3 lg:flex", !stacked && "lg:ml-0")}>
           <LanguageSwitcher />
           <AccountControl />
         </div>

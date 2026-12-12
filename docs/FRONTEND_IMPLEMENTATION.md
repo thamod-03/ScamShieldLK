@@ -5,7 +5,7 @@ This is the working checklist for completing the frontend that is still missing 
 ## Current frontend baseline
 
 - `/` has the public landing page and compact embedded checker. `/detector` presents the complete message, URL, and screenshot journey using the same reusable checker component, with FastAPI-backed advisory analysis and optional consent-gated LLM explanations. Results use `/detector/[analysisId]`; the ID references a short-lived in-memory result only and does not store raw input.
-- `/sign-in` uses email/password sign-in for provisioned accounts with Supabase SSR cookie sessions when project config is present. Self-service sign-up and passwordless flows are excluded. FastAPI verifies tokens; moderator routes also check a database-provisioned moderator allowlist.
+- `/sign-in` uses email/password sign-in with Supabase SSR cookie sessions when project config is present. `/sign-up` creates an account that must be confirmed through an emailed link; `/forgot-password` emails a reset link that leads to `/reset-password`. Both links land on `/auth/confirm`, which uses the token only after the person presses a button. Passwordless flows are excluded. FastAPI verifies tokens; moderator routes also check a database-provisioned moderator allowlist.
 - The shared header/footer and English/Sinhala/Tamil locale switch are implemented. Scam Academy has a local catalogue, direct fictional lesson and quiz routes, and opt-in progress sync. The Assistant has a consent-gated, cited answer flow that stays unavailable until sources and provider configuration are approved. ScamRadar has feed/filter and report-intake screens connected to FastAPI plus a role-checked moderation workspace; persistence and moderator actions require Supabase configuration, migrations, and role provisioning.
 - The approved screen designs live in [the ScamShield LK Stitch project](https://stitch.withgoogle.com/projects/5801247247229699441); exported screens are in [`design/stitch/`](design/stitch/). `scamshield-plan.md` contains copy-ready prompts for every planned screen.
 - [`UI_ALIGNMENT_WORKFLOW.md`](UI_ALIGNMENT_WORKFLOW.md) maps each Stitch screen to its route, lists the gaps and design/rule conflicts, and divides the remaining UI work and fixes into slices.
@@ -25,7 +25,11 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/academy/[lessonSlug]/quiz` | Quiz, answer explanations, completion state, and educational disclaimer. |
 | `/radar` | Approved anonymized alerts, category/district/date filters, and aggregate-count caveat. |
 | `/radar/report` | Anonymous-first intake, redaction instructions, private report retention acknowledgement (90 days unless supporting an approved published summary), separate follow-up consent, and confirmation. |
-| `/sign-in` | Email/password sign-in only for provisioned accounts; accounts stay optional for public use. No self-service sign-up or passwordless option. |
+| `/sign-in` | Email/password sign-in; accounts stay optional for public use. "Forgot password?" link; resend verification when the email is not yet confirmed. No passwordless option. |
+| `/sign-up` | Email, password and confirmation (no name: not needed for any feature). Same response whether or not the email already has an account. Resend link. |
+| `/forgot-password` | Email only; the same "if an account exists" message for every address. |
+| `/reset-password` | Only with the recovery session from an emailed link; new password and confirmation; other sessions are signed out after the change. |
+| `/auth/confirm` | Landing page for emailed links; verifies the token (or PKCE code) only on button press so link scanners cannot use it up. |
 | `/account` | Account settings showing the signed-in email and the only saved account data (Academy progress), plus a separate account deletion panel with clear permanent-deletion warning and email confirmation; user-owned Academy progress is removed by Auth deletion cascade. |
 | `/moderation` | Role-protected review queue; separate private evidence and anonymized public preview. |
 
@@ -40,7 +44,7 @@ Keep route pages thin. Feature UI lives in `components/<module>/`; shared primit
 3. **Assistant journey:** chat layout, language-aware UI, citations, sensitive-input reminder, empty/loading/error states, and escalation panel.
 4. **Academy journey:** catalogue, lesson scenario, quiz, result/progress. All examples are fictional and visibly marked as practice.
 5. **ScamRadar journey:** public filtered feed, report form, submitted/under-review confirmation, and role-gated moderator queue with publication confirmation.
-6. **Account, localization, and accessibility finish:** sign-in behavior for provisioned accounts; no sign-up, route guards, English/Sinhala/Tamil copy, responsive review, keyboard and screen-reader behavior.
+6. **Account, localization, and accessibility finish:** sign-in, sign-up with email verification and password reset, route guards, English/Sinhala/Tamil copy, responsive review, keyboard and screen-reader behavior.
 
 These are implementation slices through one integrated product, not phases or scope reductions.
 
