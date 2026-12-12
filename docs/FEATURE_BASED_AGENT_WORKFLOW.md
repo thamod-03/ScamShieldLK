@@ -6,10 +6,10 @@ Build the complete proposal-aligned ScamShield LK product through small, end-to-
 
 ## Current baseline
 
-- The repository has a Next.js UI prototype for public home and sign-in, plus status route shells for assistant, academy, and ScamRadar.
-- FastAPI app foundation and versioned process-health route are scaffolded. Supabase is not connected. There is no working AI provider integration.
+- The repository has a Next.js UI for public home, message and URL checkers, and sign-in, plus status route shells for assistant, academy, and ScamRadar.
+- FastAPI provides health, deterministic message analysis, and structural URL analysis. Supabase is not connected. There is no working AI provider integration.
 - The plan and safety constraints are in `scamshield-plan.md` and `docs/`.
-- The project now has a local Git repository on `main` with a baseline commit. No remote hosting service is configured yet; add one only after the user selects/creates the hosting project.
+- The project has a configured GitHub origin and feature branches. Keep changes local until the user asks to push or open a PR.
 
 Keep `docs/DEVELOPMENT_STATUS.md` current so every agent can distinguish working behavior from mock behavior.
 

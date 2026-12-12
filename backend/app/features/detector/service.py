@@ -10,6 +10,7 @@ from app.schemas.analysis import (
     NextStepCode,
     RiskLevel,
     SignalCode,
+    UrlAnalysisRequest,
 )
 
 RULES_VERSION = "text-rules-v1"
@@ -164,5 +165,82 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
         safe_next_steps=sorted(next_steps, key=lambda item: item.value),
         limitations=sorted(limitations, key=lambda item: item.value),
         rules_version=RULES_VERSION,
+        retention="not_stored",
+    )
+
+
+def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
+    """Inspect URL structure only. Never resolve or fetch submitted addresses."""
+    raw = request.url
+    signals: set[SignalCode] = set()
+    if any(character.isspace() or ord(character) < 32 for character in raw):
+        return _url_inconclusive()
+
+    candidate = raw if "://" in raw else f"https://{raw}"
+    try:
+        parsed = urlsplit(candidate)
+        host = (parsed.hostname or "").casefold().rstrip(".")
+        # Accessing .port also validates malformed port syntax.
+        _ = parsed.port
+    except ValueError:
+        return _url_inconclusive()
+
+    if parsed.scheme.casefold() not in {"http", "https"} or not host:
+        return _url_inconclusive()
+    if parsed.scheme.casefold() == "http":
+        signals.add(SignalCode.PLAIN_HTTP_URL)
+    try:
+        ascii_host = host.encode("idna").decode("ascii").casefold()
+    except UnicodeError:
+        ascii_host = host
+    if any(ascii_host == domain or ascii_host.endswith(f".{domain}") for domain in _SHORTENERS):
+        signals.add(SignalCode.SHORTENED_URL)
+    if "xn--" in ascii_host:
+        signals.add(SignalCode.PUNYCODE_HOST)
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        signals.add(SignalCode.IP_LITERAL_HOST)
+    if parsed.username is not None or parsed.password is not None:
+        signals.add(SignalCode.URL_EMBEDDED_CREDENTIALS)
+
+    if SignalCode.URL_EMBEDDED_CREDENTIALS in signals:
+        risk = RiskLevel.HIGH_RISK
+    elif signals:
+        risk = RiskLevel.SUSPICIOUS
+    else:
+        risk = RiskLevel.INCONCLUSIVE
+    next_steps = {NextStepCode.VERIFY_INDEPENDENTLY}
+    if SignalCode.URL_EMBEDDED_CREDENTIALS in signals:
+        next_steps.add(NextStepCode.DO_NOT_SHARE_CREDENTIALS)
+    if not signals:
+        next_steps.add(NextStepCode.TREAT_AS_INCONCLUSIVE)
+    return AnalysisResponse(
+        risk=risk,
+        signals=[AnalysisSignal(code=code) for code in sorted(signals, key=lambda item: item.value)],
+        safe_next_steps=sorted(next_steps, key=lambda item: item.value),
+        limitations=sorted({
+            LimitationCode.RULES_ARE_NOT_PROOF,
+            LimitationCode.NO_LIVE_REPUTATION_CHECK,
+            LimitationCode.NO_ML_CLASSIFIER,
+        }, key=lambda item: item.value),
+        rules_version="url-rules-v1",
+        retention="not_stored",
+    )
+
+
+def _url_inconclusive() -> AnalysisResponse:
+    return AnalysisResponse(
+        risk=RiskLevel.INCONCLUSIVE,
+        signals=[],
+        safe_next_steps=[NextStepCode.TREAT_AS_INCONCLUSIVE, NextStepCode.VERIFY_INDEPENDENTLY],
+        limitations=sorted({
+            LimitationCode.RULES_ARE_NOT_PROOF,
+            LimitationCode.NO_LIVE_REPUTATION_CHECK,
+            LimitationCode.NO_ML_CLASSIFIER,
+        }, key=lambda item: item.value),
+        rules_version="url-rules-v1",
         retention="not_stored",
     )

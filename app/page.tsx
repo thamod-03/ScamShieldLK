@@ -11,7 +11,7 @@ import {
   SearchCheck,
   Sparkles,
 } from "lucide-react";
-import { analyzeMessage, type AnalysisResponse } from "../lib/api/analyses";
+import { analyzeMessage, analyzeUrl, type AnalysisResponse } from "../lib/api/analyses";
 import { detectorCopy } from "../messages/detector";
 import { useLocale } from "../components/localization/locale-provider";
 import { TranslationNotice } from "../components/localization/translation-notice";
@@ -26,6 +26,7 @@ export default function HomePage() {
   const [mode, setMode] = useState<CheckMode>("message");
   const [input, setInput] = useState("");
   const [analysisState, setAnalysisState] = useState<AnalysisState>("idle");
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
 
   useEffect(() => {
@@ -37,17 +38,23 @@ export default function HomePage() {
   function resetAnalysis() {
     setAnalysisState("idle");
     setAnalysis(null);
+    setAnalysisError(null);
   }
 
   async function analyze() {
-    if (mode !== "message" || !input.trim() || analysisState === "loading") return;
+    if (mode === "screenshot" || !input.trim() || analysisState === "loading") return;
     setAnalysisState("loading");
     setAnalysis(null);
     try {
-      const result = await analyzeMessage(input, locale);
+      const result = mode === "message"
+        ? await analyzeMessage(input, locale)
+        : await analyzeUrl(input, locale);
       setAnalysis(result);
       setAnalysisState("success");
-    } catch {
+    } catch (error) {
+      setAnalysisError(mode === "link" && error instanceof Error && error.message === "invalid_url"
+        ? copy.invalidUrl
+        : copy.unavailable);
       setAnalysisState("error");
     }
   }
@@ -61,7 +68,7 @@ export default function HomePage() {
           <h1>{t("homeTitle")}</h1>
           <p>{t("homeIntro")}</p>
           <div className="checker" id="checker">
-            <p className="local-demo-note" role="note">{copy.privacyNotice}</p>
+            <p className="local-demo-note" role="note">{mode === "link" ? copy.urlPrivacyNotice : copy.privacyNotice}</p>
             <div className="tab-list" role="tablist" aria-label={t("checkerTabs")}>
               {(["message", "link", "screenshot"] as const).map((option) => (
                 <button
@@ -82,7 +89,17 @@ export default function HomePage() {
               {mode === "screenshot" ? (
                 <p className="screenshot-note">{t("screenshotUnavailable")}</p>
               ) : mode === "link" ? (
-                <p className="screenshot-note">{copy.linkUnavailable}</p>
+                <textarea
+                  className="textarea"
+                  aria-label={t("link")}
+                  value={input}
+                  maxLength={2048}
+                  onChange={(event) => { setInput(event.target.value); resetAnalysis(); }}
+                  placeholder={t("linkPlaceholder")}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                />
               ) : (
                 <textarea
                   className="textarea"
@@ -107,7 +124,7 @@ export default function HomePage() {
                 className="button"
                 type="button"
                 onClick={analyze}
-                disabled={!input.trim() || mode !== "message" || analysisState === "loading"}
+                disabled={!input.trim() || mode === "screenshot" || analysisState === "loading"}
                 aria-busy={analysisState === "loading"}
               >
                 <SearchCheck size={17} aria-hidden="true" />
@@ -116,7 +133,7 @@ export default function HomePage() {
             </div>
 
             <div id="analysis-feedback">
-              {analysisState === "error" && <p className="analysis-error" role="alert">{copy.unavailable}</p>}
+              {analysisState === "error" && <p className="analysis-error" role="alert">{analysisError ?? copy.unavailable}</p>}
               {analysisState === "loading" && <p className="analysis-loading" role="status" aria-live="polite">{copy.loading}</p>}
               {analysis && (
                 <div className={"result result-" + analysis.risk} role="status" aria-live="polite">

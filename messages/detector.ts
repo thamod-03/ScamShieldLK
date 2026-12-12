@@ -8,9 +8,10 @@ import type { Locale } from "../lib/i18n/catalog";
 
 export type DetectorCopy = {
   privacyNotice: string;
+  urlPrivacyNotice: string;
   loading: string;
   unavailable: string;
-  linkUnavailable: string;
+  invalidUrl: string;
   risk: Record<AnalysisRisk, string>;
   advisoryDisclaimer: string;
   signalsTitle: string;
@@ -25,9 +26,10 @@ export type DetectorCopy = {
 export const detectorCopy: Record<Locale, DetectorCopy> = {
   en: {
     privacyNotice: "Your text is sent to the ScamShield API for rules-only analysis. It is not stored or sent to an AI provider. Never paste OTPs, passwords, or PINs.",
-    loading: "Checking this message with advisory rules…",
+    urlPrivacyNotice: "The URL is sent to ScamShield for structural checks only. We do not open it, look it up online, or store it. Do not submit private or authenticated links.",
+    loading: "Checking with advisory rules…",
     unavailable: "The analysis service is unavailable, so no result was produced. Try again later.",
-    linkUnavailable: "URL checking is not connected yet. Select Message to use the current text checker.",
+    invalidUrl: "Enter a valid HTTP or HTTPS web address, such as example.com.",
     risk: {
       high_risk: "High-risk indicators found",
       suspicious: "Suspicious signs found",
@@ -66,9 +68,10 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
   },
   si: {
     privacyNotice: "ඔබේ පෙළ නීතිමය පරීක්ෂාව සඳහා ScamShield API වෙත යවනු ලැබේ. එය සුරැකීමක් හෝ AI සැපයුම්කරුවෙකුට යැවීමක් සිදු නොවේ. OTP, මුරපද හෝ PIN අලවන්න එපා.",
-    loading: "උපදෙස්මය නීති මඟින් මෙම පණිවිඩය පරීක්ෂා කරමින්…",
+    urlPrivacyNotice: "URL ව්‍යුහය පමණක් පරීක්ෂා කිරීමට එය ScamShield වෙත යවනු ලැබේ. අපි එය විවෘත කිරීමක්, මාර්ගගතව සෙවීමක් හෝ සුරැකීමක් සිදු නොකරමු. පුද්ගලික හෝ පිවිසුම් අවශ්‍ය සබැඳි යවන්න එපා.",
+    loading: "උපදෙස්මය නීති මඟින් පරීක්ෂා කරමින්…",
     unavailable: "විශ්ලේෂණ සේවාව සම්බන්ධ කරගත නොහැකි විය. ප්‍රතිඵලයක් ලබා දී නැත. පසුව නැවත උත්සාහ කරන්න.",
-    linkUnavailable: "URL පරීක්ෂාව තවම සම්බන්ධ කර නැත. දැනට ඇති පණිවිඩ පරීක්ෂාව භාවිත කිරීමට පණිවිඩය තෝරන්න.",
+    invalidUrl: "example.com වැනි වලංගු HTTP හෝ HTTPS වෙබ් ලිපිනයක් ඇතුළත් කරන්න.",
     risk: {
       high_risk: "ඉහළ අවදානම් ලකුණු හමු විය",
       suspicious: "සැක සහිත ලකුණු හමු විය",
@@ -106,9 +109,10 @@ export const detectorCopy: Record<Locale, DetectorCopy> = {
   },
   ta: {
     privacyNotice: "விதி அடிப்படையிலான ஆய்வுக்காக உங்கள் உரை ScamShield API-க்கு அனுப்பப்படும். அது சேமிக்கப்படாது; AI வழங்குநருக்கும் அனுப்பப்படாது. OTP, கடவுச்சொல் அல்லது PIN-ஐ ஒட்ட வேண்டாம்.",
-    loading: "ScamShield ஆலோசனை விதிகள் மூலம் இந்தச் செய்தியைச் சரிபார்க்கிறது…",
+    urlPrivacyNotice: "URL அமைப்பை மட்டும் ஆய்வு செய்ய அது ScamShield-க்கு அனுப்பப்படும். அதைத் திறக்கவோ இணையத்தில் தேடவோ சேமிக்கவோ மாட்டோம். தனிப்பட்ட அல்லது உள்நுழைவு தேவைப்படும் இணைப்புகளைச் சமர்ப்பிக்க வேண்டாம்.",
+    loading: "ScamShield ஆலோசனை விதிகள் மூலம் சரிபார்க்கிறது…",
     unavailable: "பகுப்பாய்வு சேவையை அணுக முடியவில்லை; முடிவு உருவாக்கப்படவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.",
-    linkUnavailable: "இணைப்பு சரிபார்ப்பு இன்னும் இணைக்கப்படவில்லை. இப்போதுள்ள செய்தி சரிபார்ப்பைப் பயன்படுத்த செய்தியைத் தேர்ந்தெடுக்கவும்.",
+    invalidUrl: "example.com போன்ற சரியான HTTP அல்லது HTTPS இணைய முகவரியை உள்ளிடவும்.",
     risk: {
       high_risk: "உயர் அபாய அறிகுறிகள் கண்டறியப்பட்டன",
       suspicious: "சந்தேகத்திற்குரிய அறிகுறிகள் கண்டறியப்பட்டன",

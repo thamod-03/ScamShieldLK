@@ -1,7 +1,11 @@
 ﻿from enum import StrEnum
+import ipaddress
+import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 class RiskLevel(StrEnum):
@@ -44,6 +48,44 @@ class AnalysisRequest(BaseModel):
     input_type: Literal["message"]
     text: Annotated[str, StringConstraints(min_length=1, max_length=5000)]
     language_hint: Literal["en", "si", "ta"] = "en"
+
+
+class UrlAnalysisRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    input_type: Literal["url"]
+    url: Annotated[str, StringConstraints(min_length=1, max_length=2048)]
+    language_hint: Literal["en", "si", "ta"] = "en"
+
+    @field_validator("url")
+    @classmethod
+    def require_supported_url(cls, value: str) -> str:
+        if any(character.isspace() or ord(character) < 32 for character in value):
+            raise ValueError("unsupported URL")
+        candidate = value if "://" in value else f"https://{value}"
+        try:
+            parsed = urlsplit(candidate)
+            host = parsed.hostname
+            _ = parsed.port
+        except ValueError as error:
+            raise ValueError("unsupported URL") from error
+        if parsed.scheme.casefold() not in {"http", "https"} or not host:
+            raise ValueError("unsupported URL")
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            try:
+                ascii_host = host.encode("idna").decode("ascii")
+            except UnicodeError as error:
+                raise ValueError("unsupported URL") from error
+            labels = ascii_host.rstrip(".").split(".")
+            if not all(
+                len(label) <= 63
+                and re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?", label)
+                for label in labels
+            ):
+                raise ValueError("unsupported URL")
+        return value
 
 
 class AnalysisSignal(BaseModel):

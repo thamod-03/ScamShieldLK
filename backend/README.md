@@ -11,10 +11,10 @@ python -m pip install -e .
 python -m uvicorn app.main:app --reload
 ```
 
-The process health endpoint is `GET /api/v1/health`. The text detector is `POST /api/v1/analyses`; send JSON such as `{"input_type":"message","text":"Please share your OTP","language_hint":"en"}`. It returns advisory risk, signal, next-step, limitation, rules-version, and retention fields. In development, interactive OpenAPI docs are at `/api/docs`.
+The process health endpoint is `GET /api/v1/health`. The text detector is `POST /api/v1/analyses`; send JSON such as `{"input_type":"message","text":"Please share your OTP","language_hint":"en"}`. The URL checker is `POST /api/v1/analyses/url`; send JSON such as `{"input_type":"url","url":"http://bit.ly/example","language_hint":"en"}`. Both return advisory risk, signal, next-step, limitation, rules-version, and retention fields. In development, interactive OpenAPI docs are at `/api/docs`.
 
 Set `SCAMSHIELD_ENV` and `SCAMSHIELD_CORS_ORIGINS` in a local `.env` file when needed. `SCAMSHIELD_CORS_ORIGINS` is a JSON array, for example `["http://localhost:3000"]`. Never commit `.env` or secrets.
 
 ## Scope and safety
 
-The health endpoint reports process liveness only; it does not claim Supabase, AI, or other dependencies are ready. The text detector processes submitted text in memory using deterministic rules. It does not persist or log the text, fetch URLs, or call an external AI provider. Results are not proof that a message is fraudulent or safe. Sinhala and Tamil rules are unreviewed drafts.
+The health endpoint reports process liveness only; it does not claim Supabase, AI, or other dependencies are ready. Text and URL checkers use deterministic rules in memory and do not persist or log submissions, resolve or fetch URLs, or call an external AI provider. Results are not proof that a message or URL is fraudulent or safe. Sinhala and Tamil rules are unreviewed drafts.
