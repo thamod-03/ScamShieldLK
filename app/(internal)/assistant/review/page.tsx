@@ -8,11 +8,11 @@ import {
   proposeAssistantSource,
   type AssistantReviewSource,
   type AssistantReviewStatus,
-} from "../../../lib/api/assistant-review";
-import { createClient } from "../../../lib/supabase/client";
-import { useLocale } from "../../../components/localization/locale-provider";
-import { TranslationNotice } from "../../../components/localization/translation-notice";
-import type { MessageKey } from "../../../messages/en";
+} from "../../../../lib/api/assistant-review";
+import { createClient } from "../../../../lib/supabase/client";
+import { useLocale } from "../../../../components/localization/locale-provider";
+import { TranslationNotice } from "../../../../components/localization/translation-notice";
+import type { MessageKey } from "../../../../messages/en";
 
 type PageState = "loading" | "signin" | "forbidden" | "unavailable" | "ready";
 type ChunkDraft = { section_title: string; excerpt: string };

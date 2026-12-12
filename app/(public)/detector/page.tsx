@@ -1,4 +1,4 @@
-import { DetectorTool } from "../../components/detector-tool";
+import { DetectorTool } from "../../../components/detector-tool";
 
 export default function DetectorPage() {
   return (

@@ -352,6 +352,13 @@ export const en = {
   localeEnglish: "English",
   localeSinhala: "Sinhala",
   localeTamil: "Tamil",
+  menuOpen: "Menu",
+  menuClose: "Close menu",
+  restrictedWorkspace: "Restricted internal workspace",
+  footerRights: "All rights reserved.",
+  notFoundTitle: "We could not find that page",
+  notFoundBody: "The link may be mistyped, or the page may have moved.",
+  backToPublicSite: "Back to public site",
 } as const;
 
 export type MessageKey = keyof typeof en;

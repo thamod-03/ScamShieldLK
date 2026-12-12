@@ -2,9 +2,9 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { useLocale } from "../../components/localization/locale-provider";
-import { TranslationNotice } from "../../components/localization/translation-notice";
-import { askAssistant, getAssistantAvailability, sendAssistantFeedback, type AssistantAnswer, type AssistantAvailability } from "../../lib/api/assistant";
+import { useLocale } from "../../../components/localization/locale-provider";
+import { TranslationNotice } from "../../../components/localization/translation-notice";
+import { askAssistant, getAssistantAvailability, sendAssistantFeedback, type AssistantAnswer, type AssistantAvailability } from "../../../lib/api/assistant";
 
 const copy = {
   en: {

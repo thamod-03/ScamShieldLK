@@ -54,7 +54,7 @@ What differs on every screen, so it is handled once in the foundation slices rat
 | D7 | Human-readable report IDs (e.g. `RPT-2025-0842`) and reviewer name/role badge | Moderator queue | Reports use opaque UUIDs; moderator profile names are not stored | Display a short opaque prefix (first 8 chars); show the signed-in moderator's email only to themselves |
 | D8 | "Request edits" moderator action | Moderator queue | The API has triage / needs_redaction / duplicate_candidate / rejected only | Map the button to `needs_redaction` |
 | D9 | Multi-turn assistant chat | Assistant | Sending prior turns to Groq widens data sent to the provider | Keep single-question requests; show the current question and answer in chat layout without history |
-| D10 | Footer pages content | All | No approved privacy policy, terms, accessibility statement or contact | Create routes with clearly marked draft content, or hide links until content is approved |
+| D10 | Footer pages content | All | No approved privacy policy, terms, accessibility statement or contact | Hide the links until reviewed content is approved (chosen in UI-03; no draft policy pages are published) |
 
 ## Slice plan
 
@@ -160,6 +160,15 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Fix language flash: render the correct `lang` and dictionary on first paint (cookie-based locale read on the server, `localStorage` kept as fallback).
 
 **Done when:** all routes use the new shell; skip link and focus behaviour preserved.
+
+**Implemented:**
+- **Root layout:** `app/layout.tsx` is now only the document shell. It reads the locale cookie, sets `<html lang>`, provides the locale and loads fonts.
+- **Public shell:** `app/(public)/layout.tsx` adds `SiteHeader` and `SiteFooter`. The header has the brand, an underlined active nav item with `aria-current`, the `SegmentedControl` language switcher, and the `Button`-based account control. Below `lg` it collapses into a Menu toggle (`aria-expanded`/`aria-controls`, Escape closes and returns focus).
+- **Internal shell:** `app/(internal)/layout.tsx` (`/moderation`, `/assistant/review`) adds `InternalHeader`: a restricted badge, "Back to public site", the language switcher and the account control, with `robots: noindex`.
+- **Not-found page:** `app/not-found.tsx` gives unknown URLs a localized 404 with the public shell.
+- **Footer (D10):** the policy links stay hidden until reviewed content exists. The copyright year is computed on the server in Asia/Colombo time.
+- **Language flash fixed:** the preference is stored in the `scamshield-locale` cookie and read on the server. Existing localStorage preferences migrate once.
+- **Legacy CSS:** the header, nav, footer, skip-link and language-switcher rules were removed. `.brand-mark` remains for the sign-in page until UI-14.
 
 ### UI-04 Home dashboard
 

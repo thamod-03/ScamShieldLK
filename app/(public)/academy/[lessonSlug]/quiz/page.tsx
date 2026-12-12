@@ -1,4 +1,4 @@
-import { AcademyWorkspace } from "../../../../components/academy-workspace";
+import { AcademyWorkspace } from "../../../../../components/academy-workspace";
 
 export default async function AcademyQuizPage({
   params,

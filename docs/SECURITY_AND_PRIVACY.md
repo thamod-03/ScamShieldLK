@@ -31,6 +31,7 @@ ScamShield LK receives content that may include private communications and finan
 - Assistant source records are managed through a separate database-provisioned reviewer allowlist and audited RPCs. The FastAPI service role cannot directly write source metadata or excerpts.
 - Protect moderation actions from CSRF/replay where relevant; audit reviewer, decision, time, and changes without copying sensitive evidence into the audit record.
 - Use secure cookies and framework-recommended auth/session handling. Never store credentials in localStorage.
+- The only non-auth cookie is `scamshield-locale`, a functional preference holding `en`, `si` or `ta`. It carries no identifier, is not sent to FastAPI or third parties, and is mirrored in localStorage. Any new cookie or browser storage needs the same justification recorded here.
 
 ## Public ScamRadar safety
 

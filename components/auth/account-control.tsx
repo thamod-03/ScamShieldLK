@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale } from "../localization/locale-provider";
 import { createClient } from "../../lib/supabase/client";
+import { cn } from "../../lib/cn";
+import { Button, LinkButton } from "../ui";
 
-export function AccountControl() {
+export function AccountControl({ layout = "row" }: { layout?: "row" | "stack" }) {
   const { t } = useLocale();
   const [configured] = useState(() => Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -53,17 +54,19 @@ export function AccountControl() {
     }
   }
 
+  const stacked = layout === "stack";
+
   if (!configured || !signedIn) {
-    return <Link className="button button-outline" href="/sign-in">{t("signIn")}</Link>;
+    return <LinkButton href="/sign-in" fullWidth={stacked}>{t("signIn")}</LinkButton>;
   }
 
   return (
-    <>
-      {signOutFailed && <span className="signin-inline-error" role="alert">{t("signOutFailed")}</span>}
-      <Link className="button button-outline" href="/account">{t("accountSettings")}</Link>
-      <button className="button button-outline" type="button" onClick={handleSignOut} disabled={pending}>
+    <div className={cn("flex gap-2", stacked ? "flex-col" : "items-center")}>
+      {signOutFailed && <span className="text-body-md text-error" role="alert">{t("signOutFailed")}</span>}
+      <LinkButton href="/account" variant="outline" fullWidth={stacked}>{t("accountSettings")}</LinkButton>
+      <Button variant="text" onClick={handleSignOut} loading={pending} fullWidth={stacked}>
         {pending ? t("signOutLoading") : t("signOut")}
-      </button>
-    </>
+      </Button>
+    </div>
   );
 }

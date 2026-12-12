@@ -23,17 +23,20 @@ export function Accordion({ summary, icon, defaultOpen = false, className, child
 }
 
 /** Placeholder for lists with no items or features that are unavailable. Keep the message honest and give a next step. */
-export function EmptyState({ icon, title, action, className, children }: {
+export function EmptyState({ icon, title, titleAs = "p", action, className, children }: {
   icon?: ReactNode;
   title: ReactNode;
+  /** Render the title as a heading when the empty state is the page's main content. */
+  titleAs?: "p" | "h1" | "h2" | "h3";
   action?: ReactNode;
   className?: string;
   children?: ReactNode;
 }) {
+  const Title = titleAs;
   return (
     <div className={cn("flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-10 text-center", className)}>
       {icon && <span className="grid size-12 place-items-center rounded-full bg-surface-container-low text-primary-container" aria-hidden="true">{icon}</span>}
-      <p className="m-0 text-title-lg text-on-surface">{title}</p>
+      <Title className="m-0 text-title-lg text-on-surface">{title}</Title>
       {children && <div className="max-w-md text-body-md text-on-surface-variant">{children}</div>}
       {action && <div className="mt-1">{action}</div>}
     </div>
@@ -56,7 +59,7 @@ export function Timeline({ items, label, className }: { items: TimelineItem[]; l
     <ol aria-label={label} className={cn("m-0 grid list-none gap-4 border-l-2 border-outline-variant p-0 pl-5", className)}>
       {items.map((item) => (
         <li key={item.id} className="relative">
-          <span className="absolute top-1.5 -left-[27px] size-3 rounded-full border-2 border-surface-container-lowest bg-primary-container" aria-hidden="true" />
+          <span className="absolute top-1.5 -left-6.75 size-3 rounded-full border-2 border-surface-container-lowest bg-primary-container" aria-hidden="true" />
           <p className="m-0 text-label-lg font-label text-on-surface">
             <time dateTime={item.dateTime}>{item.time}</time> — {item.title}
           </p>

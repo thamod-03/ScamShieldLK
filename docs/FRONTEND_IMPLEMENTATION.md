@@ -29,6 +29,8 @@ See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) for the canonical implement
 | `/account` | Authenticated account deletion with clear permanent-deletion warning and email confirmation; user-owned Academy progress is removed by Auth deletion cascade. |
 | `/moderation` | Role-protected review queue; separate private evidence and anonymized public preview. |
 
+Public pages go under `app/(public)/` (site header and footer from its layout); moderator and reviewer tools go under `app/(internal)/` (restricted header, `noindex`). Route groups do not change URLs, and the internal layout is not an access-control boundary.
+
 Keep route pages thin. Feature UI lives in `components/<module>/`; shared primitives (buttons, cards, badges, callouts, status messages, tabs, form fields, progress, disclosure, timeline) live in `components/ui/` and are imported from `components/ui`. Build new and restyled screens from these primitives rather than adding page-specific CSS classes.
 
 ## Frontend work slices
