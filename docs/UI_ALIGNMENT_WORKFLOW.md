@@ -100,6 +100,35 @@ Each slice must: preserve existing API contracts unless stated, keep all three l
 
 **Done when:** tokens usable as Tailwind utilities; Sinhala and Tamil render in the intended fallback font; contrast table recorded in this doc or the PR.
 
+**Implemented:** tokens are in the `@theme` block at the top of `app/globals.css`; fonts load through `next/font/google` in `app/fonts.ts` and are applied as CSS variables on `<html>`. Noto Sans Sinhala/Tamil are not preloaded and download only when those scripts render. Headings use `font-headline` (Manrope); body uses `font-body` (Inter); labels use `font-label` (Public Sans). A global `:focus-visible` ring uses `primary-container`, and `spacing-touch` (44px) is available for control heights. Legacy classes are untouched apart from the body font, a stronger sign-in input focus outline, and a visible focus ring on the Academy search box (it previously had none).
+
+#### UI-01 token contrast (WCAG 2.2)
+
+Pairs are the most frequent text/background combinations in the Stitch exports. "Inherited" text was checked against both the page background (`#f9f9ff`) and white cards.
+
+| Text token | Background token | Ratio | Allowed use |
+|---|---|---|---|
+| on-surface | background | 16.32:1 | Any text |
+| on-surface | surface-container-low | 15.46:1 | Any text |
+| on-surface-variant | background / white | 8.93:1 / 9.37:1 | Any text |
+| on-surface-variant | surface-container-low / surface-container | 8.46:1 / 8.06:1 | Any text |
+| primary | background / surface-container-low | 8.02:1 / 7.60:1 | Any text, links |
+| primary | primary-fixed / surface-container-high | 6.51:1 / 6.89:1 | Any text (chips, tabs) |
+| primary-container | background / white | 5.50:1 / 5.77:1 | Any text, links |
+| on-primary | primary-container / primary | 5.77:1 / 8.41:1 | Button text |
+| tertiary | background / tertiary-fixed | 8.02:1 / 6.49:1 | Any text |
+| on-tertiary-fixed-variant | tertiary-fixed | 7.26:1 | Success chips |
+| on-secondary-container | secondary-container | 4.59:1 | Chips; avoid weights below 500 at 11–12px |
+| on-primary-fixed-variant | primary-fixed | 7.24:1 | Info chips |
+| secondary | background | 6.14:1 | Any text |
+| error | background | 6.16:1 | Error text |
+| on-error-container | error-container | 7.24:1 | Error panels and chips |
+| outline | white | 4.51:1 | Text on white only; borders of form controls and icons |
+| outline | background | 4.30:1 | **Not for body text** on the page background; borders and icons only |
+| outline-variant | white | 1.70:1 | **Decorative dividers and card borders only**; never the only boundary of an input, checkbox or button (WCAG 1.4.11 needs 3:1) |
+
+Rules for later slices: form controls use `border-outline`; status is never conveyed by colour alone (pair chips with an icon and text); `text-body-sm` and `text-label-sm` are limited to metadata such as dates and counts.
+
 ### UI-02 Shared component primitives
 
 **Branch:** `feat/ui-primitives` · **Location:** `components/ui/`

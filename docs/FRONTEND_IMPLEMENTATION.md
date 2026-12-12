@@ -44,7 +44,7 @@ These are implementation slices through one integrated product, not phases or sc
 
 ## Shared UI requirements
 
-- Use the Stitch Civic Trust design direction: navy `#10243E`, blue `#1769AA`, teal `#20B8C5`, green `#18A878`, pale backgrounds, Manrope headings, Inter body, rounded cards.
+- Use the Stitch Civic Trust design tokens defined in the `@theme` block of `app/globals.css` (colour roles such as `primary`, `primary-container`, `surface-container-low`, `on-surface-variant`; the `display`/`headline`/`title`/`body`/`label` type scale; `font-headline` Manrope, `font-body` Inter, `font-label` Public Sans, each with Noto Sans Sinhala/Tamil fallbacks). Follow the contrast rules in [`UI_ALIGNMENT_WORKFLOW.md`](UI_ALIGNMENT_WORKFLOW.md#ui-01-token-contrast-wcag-22). Fonts are self-hosted with `next/font`; never load fonts, icons or Tailwind from a CDN.
 - Use semantic HTML, visible focus, labels tied to form controls, keyboard operability, useful error messages, and status announcements.
 - The shared skip link targets the route's `<main id="main-content">`; each main landmark has `tabIndex={-1}` so activating the link moves keyboard focus to the page content.
 - Target WCAG 2.2 AA contrast and 44px touch targets for primary controls. Never communicate risk using color alone.
