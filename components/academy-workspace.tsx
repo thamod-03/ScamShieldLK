@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ShieldCheck, Trophy } from "lucide-react";
 import { AcademyCatalogue } from "./academy/academy-catalogue";
 import { AcademyLesson } from "./academy/academy-lesson";
+import { AcademyQuizQuestion, AcademyQuizResult } from "./academy/academy-quiz";
+import { quizScreenCopy } from "../messages/academy-quiz";
 import { EmptyState, Button } from "./ui";
 import { lessonPractice, lessonScreenCopy } from "../messages/academy-practice";
 import { TranslationNotice } from "./localization/translation-notice";
 import { useLocale } from "./localization/locale-provider";
 import { academyCopy } from "../messages/academy";
+import { cn } from "../lib/cn";
 import { createClient } from "../lib/supabase/client";
 import { deleteAcademyProgress, loadAcademyProgress, saveAcademyCompletion, type AcademyLessonId } from "../lib/api/academy";
 import { clearLocalAcademyProgress, markLessonCompleted, markLessonOpened, useLocalAcademyProgress } from "../lib/academy/local-progress";
@@ -35,7 +37,6 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   const [syncError, setSyncError] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
   const accountId = useRef<string | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const previousRoute = useRef({ screen, selectedId });
 
   useEffect(() => {
@@ -52,10 +53,8 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
       (document.getElementById("lesson-title") ?? document.getElementById("lesson-missing-title"))?.focus();
       return;
     }
-    const target = screen === "quiz"
-          ? ".academy-quiz-heading h2"
-          : ".academy-result h2";
-    contentRef.current?.querySelector<HTMLElement>(target)?.focus();
+    const target = screen === "quiz" ? "quiz-title" : "quiz-result-title";
+    (document.getElementById(target) ?? document.getElementById("lesson-missing-title"))?.focus();
   }, [screen, selectedId]);
 
   useEffect(() => {
@@ -85,8 +84,11 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   const lessonIndex = lesson ? copy.lessons.indexOf(lesson) : -1;
   const nextLesson = lessonIndex >= 0 ? copy.lessons[lessonIndex + 1] ?? null : null;
   const lessonText = lessonScreenCopy[locale];
-  // Screens already rebuilt on the Stitch design system; quiz and result follow in UI-10.
-  const modern = screen === "catalog" || screen === "lesson";
+  const quizText = quizScreenCopy[locale];
+  // Next unfinished lesson after this one (wrapping), for the completion screen.
+  const recommendedLesson = lessonIndex >= 0
+    ? [...copy.lessons.slice(lessonIndex + 1), ...copy.lessons.slice(0, lessonIndex)].find((item) => !completed.has(item.id)) ?? null
+    : null;
 
   // Remember the last opened lesson on this device for "Continue learning".
   useEffect(() => {
@@ -218,20 +220,10 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
     setDeviceMessage(copy.deviceProgressCleared);
   }
 
-  const quizScore = copy.quiz.reduce((score, question, index) => score + (quizAnswers[index] === question.answer ? 1 : 0), 0);
-
   return (
-    <main id="main-content" tabIndex={-1} className={modern ? undefined : "academy-page"}>
-      <div className={screen === "catalog" ? "mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14" : modern ? "mx-auto w-full max-w-4xl px-4 py-10 md:px-6 md:py-14" : "shell academy-shell"} ref={contentRef}>
+    <main id="main-content" tabIndex={-1}>
+      <div className={cn("mx-auto w-full px-4 py-10 md:px-6 md:py-14", screen === "catalog" ? "max-w-6xl" : "max-w-4xl")}>
         <TranslationNotice />
-        {/* Quiz and result screens keep the legacy header until UI-10. */}
-        {!modern && (
-          <header className="academy-header">
-            <span className="eyebrow">ScamShield LK · {copy.practice}</span>
-            <h1 tabIndex={-1}>{copy.title}</h1>
-            <p>{copy.intro}</p>
-          </header>
-        )}
 
         {screen !== "catalog" && !lesson && (
           <EmptyState
@@ -286,44 +278,35 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
         )}
 
         {screen === "quiz" && lesson && (
-          <section className="academy-quiz">
-            <button className="academy-back" type="button" onClick={() => navigateTo("lesson")}><ArrowLeft size={16} /> {copy.back}</button>
-            <div className="academy-quiz-heading"><span className="academy-tag">{lesson?.category}</span><h2 tabIndex={-1}>{copy.quizTitle}</h2>
-              <p>{copy.questionOf} {quizIndex + 1} / {copy.quiz.length}</p><progress value={quizIndex + 1} max={copy.quiz.length} aria-label={`${copy.questionOf} ${quizIndex + 1} / ${copy.quiz.length}`} />
-            </div>
-            <fieldset className="academy-signs"><legend>{copy.quiz[quizIndex].question}</legend>
-              {copy.quiz[quizIndex].choices.map((choice, index) => (
-                <label className="academy-option" key={choice}>
-                  <input type="radio" name={`academy-quiz-${quizIndex}`} checked={quizAnswers[quizIndex] === index} onChange={() => chooseAnswer(index)} />
-                  <span>{choice}</span>
-                </label>
-              ))}
-            </fieldset>
-            {quizAnswers[quizIndex] !== undefined && <p className="academy-answer-hint" role="status">{copy.quiz[quizIndex].explanation}</p>}
-            <button className="button" type="button" disabled={quizAnswers[quizIndex] === undefined || syncBusy} onClick={advanceQuiz}>
-              {quizIndex === copy.quiz.length - 1 ? copy.finishQuiz : copy.nextQuestion} <ArrowRight size={16} />
-            </button>
-          </section>
+          <AcademyQuizQuestion
+            copy={copy}
+            lessonText={lessonText}
+            text={quizText}
+            lesson={lesson}
+            index={quizIndex}
+            answer={quizAnswers[quizIndex]}
+            busy={syncBusy}
+            onChoose={chooseAnswer}
+            onBack={() => navigateTo("lesson")}
+            onNext={() => void advanceQuiz()}
+          />
         )}
 
         {screen === "result" && lesson && (
-          <section className="academy-result" aria-live="polite">
-            <div className="academy-result-icon"><Trophy size={25} aria-hidden="true" /></div>
-            <h2 tabIndex={-1}>{copy.resultTitle}</h2>
-            <p className="academy-score">{copy.score}: {quizScore} / {copy.quiz.length}</p>
-            <p>{copy.scoreNote}</p>
-            <div className="academy-review-list">{copy.quiz.map((question, index) => (
-              <article key={question.question}><h3>{quizAnswers[index] === question.answer ? <Check size={16} /> : <span aria-hidden="true">•</span>} {question.question}</h3><p>{question.explanation}</p></article>
-            ))}</div>
-            <p className="academy-disclaimer"><ShieldCheck size={16} aria-hidden="true" />{copy.educationalOnly}</p>
-            <div className="academy-result-actions">
-              <button className="button button-outline" type="button" onClick={() => { setQuizIndex(0); setQuizAnswers([]); setScreen("quiz"); }}>{copy.retry}</button>
-              {selectedId && copy.lessons.findIndex((item) => item.id === selectedId) < copy.lessons.length - 1 && (
-                <button className="button" type="button" onClick={() => openLesson(copy.lessons[copy.lessons.findIndex((item) => item.id === selectedId) + 1].id)}>{copy.nextLesson} <ArrowRight size={16} /></button>
-              )}
-              <button className="academy-back" type="button" onClick={() => navigateTo("catalog", null)}>{copy.allLessons}</button>
-            </div>
-          </section>
+          <AcademyQuizResult
+            copy={copy}
+            text={quizText}
+            locale={locale}
+            lesson={lesson}
+            answers={quizAnswers}
+            completedCount={copy.lessons.filter((item) => completed.has(item.id)).length}
+            nextLesson={recommendedLesson}
+            syncMessage={syncMessage}
+            syncError={syncError}
+            onBack={() => navigateTo("catalog", null)}
+            onRetry={() => { setQuizIndex(0); setQuizAnswers([]); setScreen("quiz"); }}
+            onNext={openLesson}
+          />
         )}
       </div>
     </main>

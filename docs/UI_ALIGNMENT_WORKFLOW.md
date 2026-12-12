@@ -300,6 +300,16 @@ Usage rules: one `PageHeader` (h1) per page; `Callout` for static guidance and `
 - Recommended next lesson card with Retry / Continue buttons; educational-purposes disclaimer.
 - Quiz answers and scores stay unpersisted.
 
+**Implemented (UI-10):**
+
+- **Question screen:** `AcademyQuizQuestion` in `components/academy/academy-quiz.tsx` replaces the legacy quiz markup: header card (back to lesson, lesson category and title, h1, "Question X of Y" progress bar), radio-card choices, the existing explanation shown after a choice, and Next/See my result. Focus moves to each new question. Rebuilt in this slice so the last legacy Academy CSS could be removed.
+- **Completion screen:** `AcademyQuizResult` has the back link and "Quiz complete" badge; the heading and encouragement line; `ScoreRing` with a locale-formatted percentage and "X out of Y answers correct"; a practice badge named after the lesson category (D4: display only, derived on screen, not saved or shared); the device progress bar with the private-progress note (D3); and any sync message.
+- **Correct and missed:** the quiz has three general questions per lesson rather than per-lesson indicators, so "Answered correctly" lists the questions answered correctly with their explanations, and "Worth another look" lists the others with the safer answer, the explanation, a reassuring line and a tip. No score-based judgement words are used, and a zero score still gets a supportive message.
+- **Next step:** the first unfinished lesson after this one (wrapping) with Retry and Continue; when every lesson is complete, a "You have completed every lesson" card with Back to all lessons and Check a message. The educational disclaimer closes the page.
+- **Cleanup:** the workspace no longer renders the legacy header; all remaining `.academy-*` CSS (34 rules) and 18 unused `academyCopy` keys were removed.
+- **Strings:** `messages/academy-quiz.ts` (en/si/ta; Sinhala and Tamil draft).
+- **Follow-up:** lesson-specific quiz questions would let the completion screen list real per-lesson indicators as in the Stitch screen; that is content work, not UI.
+
 ### UI-11 ScamRadar trends
 
 **Branch:** `feat/ui-radar-trends` · **Screen:** `scamshield_lk_scamradar_trends`
