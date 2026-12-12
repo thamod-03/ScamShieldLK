@@ -5,8 +5,16 @@ description = "ScamShield LK domain API"
 requires-python = ">=3.11,<3.13"
 dependencies = [
   "fastapi==0.166.0",
+  "Pillow==13.0.0",
+  "PyJWT[crypto]==2.15.1",
   "pydantic-settings==2.16.4",
   "uvicorn[standard]==0.56.0",
+]
+
+[dependency-groups]
+dev = [
+  "pip-audit==2.10.1",
+  "ruff==0.17.6",
 ]
 
 [tool.ruff]
@@ -15,3 +23,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
