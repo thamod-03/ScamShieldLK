@@ -4,12 +4,16 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { useLocale } from "../../components/localization/locale-provider";
 import { TranslationNotice } from "../../components/localization/translation-notice";
+import { SignInForm } from "../../components/auth/sign-in-form";
 
 export default function SignInPage() {
   const { t } = useLocale();
+  const configured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  );
 
   return (
-    <main id="main-content" className="signin-page">
+    <main id="main-content" tabIndex={-1} className="signin-page">
       <div className="shell signin-grid">
         <section className="signin-intro">
           <TranslationNotice />
@@ -27,17 +31,7 @@ export default function SignInPage() {
             <h2 id="signin-heading">{t("signIn")}</h2>
             <p>{t("signInDescription")}</p>
           </div>
-          <p id="signin-status" className="signin-message" role="status">{t("signInUnavailable")}</p>
-          <form className="signin-form" aria-describedby="signin-status">
-            <fieldset disabled>
-              <legend className="sr-only">{t("signIn")}</legend>
-              <label htmlFor="email">{t("emailAddress")}</label>
-              <input id="email" name="email" type="email" autoComplete="email" placeholder={t("emailPlaceholder")} />
-              <label htmlFor="password">{t("password")}</label>
-              <input id="password" name="password" type="password" autoComplete="current-password" placeholder={t("passwordPlaceholder")} />
-              <button type="submit" className="button">{t("signInButton")}</button>
-            </fieldset>
-          </form>
+          <SignInForm configured={configured} />
           <Link className="continue-guest" href="/">{t("continueGuest")}</Link>
         </section>
       </div>
