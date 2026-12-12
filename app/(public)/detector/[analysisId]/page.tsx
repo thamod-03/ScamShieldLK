@@ -1,4 +1,4 @@
-import { DetectorResult } from "../../../components/detector-result";
+import { DetectorResult } from "../../../../components/detector-result";
 
 export default async function DetectorResultPage({
   params,

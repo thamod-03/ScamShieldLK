@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { ArrowUpRight, GraduationCap, MessageCircle, Radar, SearchCheck, Sparkles } from "lucide-react";
-import { DetectorTool } from "../components/detector-tool";
-import { useLocale } from "../components/localization/locale-provider";
-import type { MessageKey } from "../messages/en";
+import { DetectorTool } from "../../components/detector-tool";
+import { useLocale } from "../../components/localization/locale-provider";
+import type { MessageKey } from "../../messages/en";
 
 export default function HomePage() {
   const { t } = useLocale();

@@ -354,4 +354,11 @@ export const si: MessageSet = {
   localeEnglish: "ඉංග්‍රීසි",
   localeSinhala: "සිංහල",
   localeTamil: "දෙමළ",
+  menuOpen: "මෙනුව",
+  menuClose: "මෙනුව වසන්න",
+  restrictedWorkspace: "සීමිත අභ්‍යන්තර වැඩබිම",
+  footerRights: "සියලු හිමිකම් ඇවිරිණි.",
+  notFoundTitle: "එම පිටුව සොයාගත නොහැකි විය",
+  notFoundBody: "සබැඳිය වැරදි විය හැක, නැතහොත් පිටුව වෙනත් තැනකට ගෙන ගොස් ඇත.",
+  backToPublicSite: "පොදු වෙබ් අඩවියට",
 };

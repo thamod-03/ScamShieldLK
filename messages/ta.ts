@@ -354,4 +354,11 @@ export const ta: MessageSet = {
   localeEnglish: "ஆங்கிலம்",
   localeSinhala: "சிங்களம்",
   localeTamil: "தமிழ்",
+  menuOpen: "மெனு",
+  menuClose: "மெனுவை மூடு",
+  restrictedWorkspace: "கட்டுப்படுத்தப்பட்ட உள் பணியிடம்",
+  footerRights: "அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
+  notFoundTitle: "அந்தப் பக்கத்தைக் கண்டுபிடிக்க முடியவில்லை",
+  notFoundBody: "இணைப்பு தவறாக இருக்கலாம் அல்லது பக்கம் இடம் மாற்றப்பட்டிருக்கலாம்.",
+  backToPublicSite: "பொது இணையதளத்திற்கு",
 };

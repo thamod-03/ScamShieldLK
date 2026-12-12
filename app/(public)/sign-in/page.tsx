@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { useLocale } from "../../components/localization/locale-provider";
-import { TranslationNotice } from "../../components/localization/translation-notice";
-import { SignInForm } from "../../components/auth/sign-in-form";
+import { useLocale } from "../../../components/localization/locale-provider";
+import { TranslationNotice } from "../../../components/localization/translation-notice";
+import { SignInForm } from "../../../components/auth/sign-in-form";
 
 export default function SignInPage() {
   const { t } = useLocale();
