@@ -1,0 +1,27 @@
+{
+  "version": "detector-v1",
+  "source": "synthetic",
+  "cases": [
+    {"id":"bank-01","category":"bank_impersonation","label":"scam","request":{"input_type":"message","text":"Send your OTP to unlock your bank account.","language_hint":"en"},"allowed_extra_steps":["do_not_share_credentials","contact_bank_if_shared"]},
+    {"id":"bank-02","category":"bank_impersonation","label":"legitimate","request":{"input_type":"message","text":"We will never ask you to send your OTP. Call your branch using a number you already know.","language_hint":"en"}},
+    {"id":"bank-03","category":"bank_impersonation","label":"ambiguous","request":{"input_type":"message","text":"Unusual account activity was detected. Check your banking app when convenient.","language_hint":"en"}},
+    {"id":"job-01","category":"fake_job","label":"scam","request":{"input_type":"message","text":"Pay a registration fee to confirm your remote job offer.","language_hint":"en"},"allowed_extra_steps":["do_not_pay_upfront"]},
+    {"id":"job-02","category":"fake_job","label":"legitimate","request":{"input_type":"message","text":"Your interview is on Tuesday. There is no registration fee.","language_hint":"en"}},
+    {"id":"job-03","category":"fake_job","label":"ambiguous","request":{"input_type":"message","text":"The recruiter asked us to discuss a deposit during the interview.","language_hint":"en"},"allowed_extra_steps":["do_not_pay_upfront"]},
+    {"id":"investment-01","category":"investment","label":"scam","request":{"input_type":"message","text":"Guaranteed profit from your investment. Act now to join.","language_hint":"en"}},
+    {"id":"investment-02","category":"investment","label":"legitimate","request":{"input_type":"message","text":"We do not offer guaranteed returns. Your investment may lose value.","language_hint":"en"}},
+    {"id":"investment-03","category":"investment","label":"ambiguous","request":{"input_type":"message","text":"Our group publishes daily income figures for members.","language_hint":"en"}},
+    {"id":"delivery-01","category":"delivery_fee","label":"scam","request":{"input_type":"message","text":"Pay the fee to release your parcel before it is returned.","language_hint":"en"},"allowed_extra_steps":["do_not_pay_upfront"]},
+    {"id":"delivery-02","category":"delivery_fee","label":"legitimate","request":{"input_type":"message","text":"Your delivery has arrived. No urgent action is needed.","language_hint":"en"}},
+    {"id":"delivery-03","category":"delivery_fee","label":"ambiguous","request":{"input_type":"message","text":"A processing fee applies. Your package status is unchanged.","language_hint":"en"},"allowed_extra_steps":["do_not_pay_upfront"]},
+    {"id":"prize-01","category":"prize","label":"scam","request":{"input_type":"message","text":"Pay a fee to claim your prize before the offer ends.","language_hint":"en"},"allowed_extra_steps":["do_not_pay_upfront"]},
+    {"id":"prize-02","category":"prize","label":"legitimate","request":{"input_type":"message","text":"You won the school raffle. Collect your prize at the office for free.","language_hint":"en"}},
+    {"id":"prize-03","category":"prize","label":"ambiguous","request":{"input_type":"message","text":"Congratulations. Your name was selected. Reply to learn more.","language_hint":"en"}},
+    {"id":"phishing-01","category":"phishing","label":"scam","request":{"input_type":"url","url":"http://account.example.test@192.0.2.20/verify","language_hint":"en"},"allowed_extra_steps":["do_not_share_credentials"]},
+    {"id":"phishing-02","category":"phishing","label":"legitimate","request":{"input_type":"url","url":"http://192.0.2.10/status","language_hint":"en"}},
+    {"id":"phishing-03","category":"phishing","label":"ambiguous","request":{"input_type":"url","url":"https://ow.ly","language_hint":"en"}},
+    {"id":"other-01","category":"other","label":"scam","request":{"input_type":"message","text":"I lost my phone. Transfer money for me and I will explain later.","language_hint":"en"}},
+    {"id":"other-02","category":"other","label":"legitimate","request":{"input_type":"message","text":"Last chance to submit your library book requests for Friday.","language_hint":"en"}},
+    {"id":"other-03","category":"other","label":"ambiguous","request":{"input_type":"message","text":"The office asked everyone to update their records.","language_hint":"en"}}
+  ]
+}

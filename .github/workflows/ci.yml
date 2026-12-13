@@ -85,3 +85,17 @@ jobs:
 
       - name: Import API application
         run: uv run --locked python -c "from app.main import app; assert app.title == 'ScamShield LK API'"
+
+      - name: Generate detector evaluation report
+        id: detector-evaluation
+        if: matrix.python-version == '3.12'
+        continue-on-error: true
+        run: uv run --locked python -m scripts.evaluate_detector > "$RUNNER_TEMP/detector-evaluation.json"
+
+      - name: Upload detector evaluation report
+        if: steps.detector-evaluation.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: detector-evaluation
+          path: ${{ runner.temp }}/detector-evaluation.json
