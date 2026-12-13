@@ -13,7 +13,7 @@ from app.schemas.analysis import (
     UrlAnalysisRequest,
 )
 
-RULES_VERSION = "text-rules-v2"
+RULES_VERSION = "text-rules-v3"
 
 _CREDENTIAL_REQUESTS = (
     re.compile(
@@ -34,7 +34,8 @@ _SUSPICIOUS_PAYMENT = re.compile(
     re.IGNORECASE,
 )
 _PAYMENT_CONTEXT = re.compile(
-    r"\b(?:job|employment|prize|claim|parcel|package|release|withdraw|wallet|account)\b",
+    r"\b(?:job|employment|prize|parcel|package|withdraw(?:al)?|"
+    r"(?:pay|fee) to (?:claim|release))\b",
     re.IGNORECASE,
 )
 _GUARANTEED_INCOME = re.compile(
@@ -52,11 +53,21 @@ _URGENCY = re.compile(
 )
 _URL = re.compile(r"(?i)(?:https?://|www\.)[^\s<>]+")
 _NEGATION = re.compile(
-    r"\b(?:never|do not|don.t|dont|no one should|without|not required|not needed)\b",
+    r"\b(?:never|do not|don.t|dont|no one should|without|not required|not needed)\b"
+    r"|\bno\s+$",
     re.IGNORECASE,
 )
 _CLAUSE_BOUNDARY = re.compile(r"[.!?;\n]")
-_SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "shorturl.at", "is.gd", "cutt.ly"}
+_SHORTENERS = {
+    "bit.ly",
+    "buff.ly",
+    "cutt.ly",
+    "is.gd",
+    "ow.ly",
+    "shorturl.at",
+    "t.co",
+    "tinyurl.com",
+}
 
 _SI_CREDENTIAL_REQUESTS = ("otp එවන්න", "otp ලබා දෙන්න", "pin අංකය එවන්න", "මුරපදය ලබා දෙන්න")
 _TA_CREDENTIAL_REQUESTS = (
@@ -65,13 +76,14 @@ _TA_CREDENTIAL_REQUESTS = (
     "pin எண்ணை அனுப்புங்கள்",
     "கடவுச்சொல்லை வழங்கவும்",
 )
-_SI_PAYMENT = ("ලියාපදිංචි ගාස්තුව", "ගාස්තුව ගෙවන්න", "මුදල් තැන්පත් කරන්න", "පෙර ගෙවීම")
-_TA_PAYMENT = ("பதிவு கட்டணம்", "கட்டணம் செலுத்துங்கள்", "பணத்தை அனுப்புங்கள்", "முன்பணம்")
+_LOCAL_PAYMENT_TERMS = {
+    "si": ("ලියාපදිංචි ගාස්තුව", "ගාස්තුව ගෙවන්න", "මුදල් තැන්පත් කරන්න", "පෙර ගෙවීම"),
+    "ta": ("பதிவு கட்டணம்", "கட்டணம் செலுத்துங்கள்", "பணத்தை அனுப்புங்கள்", "முன்பணம்"),
+}
 _SI_INCOME = ("දිනකට රු.", "දිනපතා ආදායම", "සහතික කළ ලාභය")
 _TA_INCOME = ("நாளுக்கு ரூ.", "தினசரி வருமானம்", "உத்தரவாத லாபம்")
 _SI_URGENCY = ("අදම ක්‍රියා කරන්න", "වහාම ක්‍රියා කරන්න", "අවසාන අවස්ථාව")
 _TA_URGENCY = ("இன்றே செயல்படுங்கள்", "உடனே செயல்படுங்கள்", "கடைசி வாய்ப்பு")
-
 
 
 def _has_unnegated_match(patterns: tuple[re.Pattern[str], ...], text: str) -> bool:
@@ -83,6 +95,7 @@ def _has_unnegated_match(patterns: tuple[re.Pattern[str], ...], text: str) -> bo
             if _NEGATION.search(text[clause_start : match.start()]) is None:
                 return True
     return False
+
 
 def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
     """Return advisory rule indicators without retaining or echoing submitted text."""
@@ -97,21 +110,24 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
     elif request.language_hint == "ta" and any(term in folded for term in _TA_CREDENTIAL_REQUESTS):
         signals.add(SignalCode.CREDENTIAL_REQUEST)
 
-    if _has_unnegated_match((_SUSPICIOUS_PAYMENT,), text):
-        signals.add(SignalCode.ADVANCE_PAYMENT_REQUEST)
-    elif request.language_hint == "si" and any(term in folded for term in _SI_PAYMENT):
-        signals.add(SignalCode.ADVANCE_PAYMENT_REQUEST)
-    elif request.language_hint == "ta" and any(term in folded for term in _TA_PAYMENT):
+    payment_terms = _LOCAL_PAYMENT_TERMS.get(request.language_hint, ())
+    payment_clauses = [
+        clause
+        for clause in _CLAUSE_BOUNDARY.split(text)
+        if _has_unnegated_match((_SUSPICIOUS_PAYMENT,), clause)
+        or any(term in clause.casefold() for term in payment_terms)
+    ]
+    if payment_clauses:
         signals.add(SignalCode.ADVANCE_PAYMENT_REQUEST)
 
-    if _GUARANTEED_INCOME.search(text):
+    if _has_unnegated_match((_GUARANTEED_INCOME,), text):
         signals.add(SignalCode.GUARANTEED_INCOME)
     elif request.language_hint == "si" and any(term in folded for term in _SI_INCOME):
         signals.add(SignalCode.GUARANTEED_INCOME)
     elif request.language_hint == "ta" and any(term in folded for term in _TA_INCOME):
         signals.add(SignalCode.GUARANTEED_INCOME)
 
-    if _URGENCY.search(text):
+    if _has_unnegated_match((_URGENCY,), text):
         signals.add(SignalCode.URGENCY_PRESSURE)
     elif request.language_hint == "si" and any(term in folded for term in _SI_URGENCY):
         signals.add(SignalCode.URGENCY_PRESSURE)
@@ -123,9 +139,7 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
         signals.update(_url_signals(raw_url))
 
     has_credential_request = SignalCode.CREDENTIAL_REQUEST in signals
-    has_contextual_fee = (
-        SignalCode.ADVANCE_PAYMENT_REQUEST in signals and _PAYMENT_CONTEXT.search(text) is not None
-    )
+    has_contextual_fee = any(_PAYMENT_CONTEXT.search(clause) for clause in payment_clauses)
     if has_credential_request or has_contextual_fee:
         risk = RiskLevel.HIGH_RISK
     elif signals:
@@ -229,6 +243,6 @@ def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
             LimitationCode.NO_LIVE_REPUTATION_CHECK,
             LimitationCode.NO_ML_CLASSIFIER,
         }, key=lambda item: item.value),
-        rules_version="url-rules-v1",
+        rules_version="url-rules-v2",
         retention="not_stored",
     )
