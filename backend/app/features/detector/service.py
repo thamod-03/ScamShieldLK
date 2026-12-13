@@ -13,7 +13,7 @@ from app.schemas.analysis import (
     UrlAnalysisRequest,
 )
 
-RULES_VERSION = "text-rules-v1"
+RULES_VERSION = "text-rules-v2"
 
 _CREDENTIAL_REQUESTS = (
     re.compile(
@@ -120,28 +120,7 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
 
     for match in _URL.finditer(text):
         raw_url = match.group(0).rstrip(".,);!?'\"")
-        candidate = raw_url if "://" in raw_url else f"https://{raw_url}"
-        try:
-            parsed = urlsplit(candidate)
-            host = (parsed.hostname or "").casefold()
-        except ValueError:
-            continue
-        if not host:
-            continue
-        if parsed.scheme == "http":
-            signals.add(SignalCode.PLAIN_HTTP_URL)
-        if host in _SHORTENERS:
-            signals.add(SignalCode.SHORTENED_URL)
-        if "xn--" in host:
-            signals.add(SignalCode.PUNYCODE_HOST)
-        try:
-            ipaddress.ip_address(host)
-        except ValueError:
-            pass
-        else:
-            signals.add(SignalCode.IP_LITERAL_HOST)
-        if parsed.username is not None or parsed.password is not None:
-            signals.add(SignalCode.URL_EMBEDDED_CREDENTIALS)
+        signals.update(_url_signals(raw_url))
 
     has_credential_request = SignalCode.CREDENTIAL_REQUEST in signals
     has_contextual_fee = (
@@ -185,12 +164,11 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
     )
 
 
-def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
-    """Inspect URL structure only. Never resolve or fetch submitted addresses."""
-    raw = request.url
+def _url_signals(raw: str) -> set[SignalCode]:
+    """Inspect the structure of a URL without resolving or fetching it."""
     signals: set[SignalCode] = set()
     if any(character.isspace() or ord(character) < 32 for character in raw):
-        return _url_inconclusive()
+        return signals
 
     candidate = raw if "://" in raw else f"https://{raw}"
     try:
@@ -199,10 +177,10 @@ def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
         # Accessing .port also validates malformed port syntax.
         _ = parsed.port
     except ValueError:
-        return _url_inconclusive()
+        return signals
 
     if parsed.scheme.casefold() not in {"http", "https"} or not host:
-        return _url_inconclusive()
+        return signals
     if parsed.scheme.casefold() == "http":
         signals.add(SignalCode.PLAIN_HTTP_URL)
     try:
@@ -221,6 +199,12 @@ def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
         signals.add(SignalCode.IP_LITERAL_HOST)
     if parsed.username is not None or parsed.password is not None:
         signals.add(SignalCode.URL_EMBEDDED_CREDENTIALS)
+    return signals
+
+
+def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
+    """Inspect URL structure only. Never resolve or fetch submitted addresses."""
+    signals = _url_signals(request.url)
 
     if SignalCode.URL_EMBEDDED_CREDENTIALS in signals:
         risk = RiskLevel.HIGH_RISK
@@ -240,21 +224,6 @@ def analyze_url(request: UrlAnalysisRequest) -> AnalysisResponse:
             for code in sorted(signals, key=lambda item: item.value)
         ],
         safe_next_steps=sorted(next_steps, key=lambda item: item.value),
-        limitations=sorted({
-            LimitationCode.RULES_ARE_NOT_PROOF,
-            LimitationCode.NO_LIVE_REPUTATION_CHECK,
-            LimitationCode.NO_ML_CLASSIFIER,
-        }, key=lambda item: item.value),
-        rules_version="url-rules-v1",
-        retention="not_stored",
-    )
-
-
-def _url_inconclusive() -> AnalysisResponse:
-    return AnalysisResponse(
-        risk=RiskLevel.INCONCLUSIVE,
-        signals=[],
-        safe_next_steps=[NextStepCode.TREAT_AS_INCONCLUSIVE, NextStepCode.VERIFY_INDEPENDENTLY],
         limitations=sorted({
             LimitationCode.RULES_ARE_NOT_PROOF,
             LimitationCode.NO_LIVE_REPUTATION_CHECK,
