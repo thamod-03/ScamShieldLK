@@ -71,6 +71,8 @@ This ordering reflects dependencies and risk; it does not split the product into
 
 See [`docs/features/F-11-operational-readiness.md`](features/F-11-operational-readiness.md) for the current delivery/security-check slice and remaining host/deployment requirements.
 
+The remaining work across all features is split into slices RW-01 to RW-30 in [`REMAINING_WORK_WORKFLOW.md`](REMAINING_WORK_WORKFLOW.md). That doc also lists the open product-owner decisions and has a tracker for slice status.
+
 Move a feature earlier only when its prerequisite exists and doing so does not bypass security or privacy requirements. Feature owners can split large slices into smaller PRs only when each remains reviewable and does not create a misleading incomplete user flow.
 
 ## Git and version-control standards
