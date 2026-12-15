@@ -1,3 +1,4 @@
+import type { UrgentIntent } from "../../lib/api/assistant";
 import type { Locale } from "../../lib/i18n/catalog";
 
 type Channel = { name: string; hint: string };
@@ -11,7 +12,18 @@ export type AssistantPageCopy = {
   offlineStatus: string;
   offline: string;
   detail: string;
-  composerDisabled: string;
+  composerOff: string;
+  checkUrgent: string;
+  urgentChecking: string;
+  urgentPrivacy: string;
+  urgentSuggestions: string[];
+  urgentHeading: string;
+  urgentBadge: string;
+  urgentIntro: string;
+  urgentNote: string;
+  urgentTemplates: Record<UrgentIntent, { title: string; steps: string[] }>;
+  notUrgentOff: string;
+  urgentCheckError: string;
   conversationLabel: string;
   yourQuestion: string;
   assistantName: string;
@@ -46,7 +58,50 @@ export const assistantPageCopy: Record<Locale, AssistantPageCopy> = {
     offlineStatus: "Assistant status unavailable",
     offline: "Assistant availability could not be checked. No answers are available right now.",
     detail: "Answers stay turned off until reviewed sources and the answer service are ready. The recovery steps on this page are always available.",
-    composerDisabled: "Questions can't be sent yet because answers are turned off. Use the recovery steps on this page or check a message instead.",
+    composerOff: "General answers are turned off for now. If you already shared details, paid, or let someone into your phone or computer, describe what happened and you'll see steps to take straight away.",
+    checkUrgent: "See what to do",
+    urgentChecking: "Checking your question…",
+    urgentPrivacy: "Your question is checked with fixed rules on ScamShield's server. It isn't sent to an AI provider or stored.",
+    urgentSuggestions: [
+      "I already shared my OTP. What should I do now?",
+      "I paid a fee to claim a prize.",
+      "A caller made me install AnyDesk.",
+    ],
+    urgentHeading: "Take these steps now",
+    urgentBadge: "Fixed safety steps",
+    urgentIntro: "You're not to blame. Acting quickly can limit the harm.",
+    urgentNote: "These are fixed safety steps prepared by ScamShield LK, not an AI-generated answer. They can't guarantee that money will be recovered. Find official contact details using the channels listed on this page.",
+    urgentTemplates: {
+      credentials_shared: {
+        title: "You shared a code, PIN or password",
+        steps: [
+          "Call your bank now using the number on the back of your card or in its official app. Tell them which details you shared and ask them to block your card or online banking.",
+          "Change the password or PIN you shared, using the official app or website. Change it anywhere else you used the same one.",
+          "Stop replying to the person who asked. If someone calls back saying they are from the bank, hang up and call the bank yourself.",
+          "Check your recent transactions and keep screenshots of the messages.",
+        ],
+      },
+      remote_access_given: {
+        title: "You let someone into your phone or computer",
+        steps: [
+          "Disconnect the device from the internet now: turn off Wi-Fi and mobile data.",
+          "Close and uninstall any app the caller asked you to install, such as a screen-sharing app.",
+          "From a different device you trust, contact your bank using its official number and change your banking and email passwords.",
+          "If you are not sure the device is safe, ask a trusted technician to check it before you use banking apps on it again.",
+        ],
+      },
+      money_sent: {
+        title: "You sent money or paid a fee",
+        steps: [
+          "Contact your bank or payment provider now using its official number. Give them the transaction reference and ask whether the payment can be stopped or disputed.",
+          "Do not send any more money, even if you are promised a refund, a prize or the release of your first payment.",
+          "Be careful of anyone who offers to get your money back for a fee. That is a common second scam.",
+          "Keep receipts, transaction references and messages, and report what happened through the official channels on this page.",
+        ],
+      },
+    },
+    notUrgentOff: "We couldn't tell that this is an urgent situation, and general answers are turned off for now. If you shared details or paid, follow the steps under \"Already shared details or paid?\" on this page.",
+    urgentCheckError: "We couldn't check your question right now. If you already shared details or paid, follow the recovery steps on this page.",
     conversationLabel: "Your question and answer",
     yourQuestion: "Your question",
     assistantName: "ScamShield Assistant",
@@ -90,7 +145,50 @@ export const assistantPageCopy: Record<Locale, AssistantPageCopy> = {
     offlineStatus: "සහකාරයාගේ තත්ත්වය පරීක්ෂා කළ නොහැක",
     offline: "සහකාරයාගේ තත්ත්වය පරීක්ෂා කළ නොහැකි විය. මේ අවස්ථාවේ පිළිතුරු ලබාගත නොහැක.",
     detail: "සමාලෝචනය කළ මූලාශ්‍ර සහ පිළිතුරු සේවාව සූදානම් වන තුරු පිළිතුරු අක්‍රියව පවතී. මෙම පිටුවේ ප්‍රතිසාධන පියවර සැමවිටම ලබාගත හැකිය.",
-    composerDisabled: "පිළිතුරු අක්‍රිය නිසා තවම ප්‍රශ්න යැවිය නොහැක. මෙම පිටුවේ ප්‍රතිසාධන පියවර භාවිත කරන්න, නැතහොත් පණිවිඩයක් පරීක්ෂා කරන්න.",
+    composerOff: "සාමාන්‍ය පිළිතුරු දැනට අක්‍රියයි. ඔබ දැනටමත් විස්තර බෙදාගත්තා නම්, මුදල් ගෙව්වා නම් හෝ කෙනෙකුට ඔබේ දුරකථනයට හෝ පරිගණකයට ඇතුළු වීමට ඉඩ දුන්නා නම්, සිදු වූ දේ ලියන්න. වහාම ගත යුතු පියවර පෙන්වනු ඇත.",
+    checkUrgent: "කළ යුතු දේ බලන්න",
+    urgentChecking: "ඔබේ ප්‍රශ්නය පරීක්ෂා කරමින්…",
+    urgentPrivacy: "ඔබේ ප්‍රශ්නය ScamShield සේවාදායකයේ ස්ථාවර නීති මගින් පමණක් පරීක්ෂා කෙරේ. එය AI සේවාවකට යවන්නේවත් ගබඩා කරන්නේවත් නැත.",
+    urgentSuggestions: [
+      "මම OTP එක දුන්නා. දැන් මොකද කරන්න ඕනේ?",
+      "ත්‍යාගයක් ලබාගන්න මම ගාස්තුව ගෙව්වා.",
+      "ඇමතූ කෙනා කියපු නිසා මම ඇප් එක ඉන්ස්ටෝල් කළා.",
+    ],
+    urgentHeading: "දැන්ම මෙම පියවර ගන්න",
+    urgentBadge: "ස්ථාවර ආරක්ෂණ පියවර",
+    urgentIntro: "මෙය ඔබේ වරදක් නොවේ. ඉක්මනින් ක්‍රියා කිරීමෙන් හානිය අඩු කරගත හැකිය.",
+    urgentNote: "මේවා ScamShield LK සකස් කළ ස්ථාවර ආරක්ෂණ පියවර මිස AI මගින් ජනනය කළ පිළිතුරක් නොවේ. මුදල් ආපසු ලැබීම සහතික කළ නොහැක. නිල සම්බන්ධතා විස්තර සඳහා මෙම පිටුවේ නිල මාර්ග ලැයිස්තුව බලන්න.",
+    urgentTemplates: {
+      credentials_shared: {
+        title: "ඔබ කේතයක්, PIN එකක් හෝ මුරපදයක් බෙදාගත්තා",
+        steps: [
+          "ඔබේ කාඩ්පතේ පිටුපස ඇති අංකය හෝ බැංකුවේ නිල යෙදුම භාවිත කර දැන්ම බැංකුව අමතන්න. ඔබ බෙදාගත් විස්තර මොනවාදැයි කියා, කාඩ්පත හෝ ඔන්ලයින් බැංකු ප්‍රවේශය අවහිර කරන ලෙස ඉල්ලන්න.",
+          "නිල යෙදුමෙන් හෝ වෙබ් අඩවියෙන් ඔබ බෙදාගත් මුරපදය හෝ PIN එක වෙනස් කරන්න. එම මුරපදයම භාවිත කළ අනෙක් තැන්වලද එය වෙනස් කරන්න.",
+          "ඉල්ලූ පුද්ගලයාට පිළිතුරු දීම නවත්වන්න. කෙනෙක් බැංකුවෙන් යැයි කියමින් නැවත ඇමතුවොත්, ඇමතුම විසන්ධි කර ඔබම බැංකුව අමතන්න.",
+          "මෑත ගනුදෙනු පරීක්ෂා කර, පණිවිඩවල තිර රූ තබාගන්න.",
+        ],
+      },
+      remote_access_given: {
+        title: "ඔබ කෙනෙකුට ඔබේ දුරකථනයට හෝ පරිගණකයට ඇතුළු වීමට ඉඩ දුන්නා",
+        steps: [
+          "දැන්ම උපාංගය අන්තර්ජාලයෙන් විසන්ධි කරන්න: Wi-Fi සහ ජංගම දත්ත අක්‍රිය කරන්න.",
+          "ඇමතුම්කරු ස්ථාපනය කරන්න කියූ ඕනෑම යෙදුමක්, උදාහරණයක් ලෙස තිරය බෙදාගැනීමේ යෙදුමක්, වසා ඉවත් කරන්න.",
+          "ඔබ විශ්වාස කරන වෙනත් උපාංගයකින් බැංකුවේ නිල අංකය භාවිත කර බැංකුව අමතා, ඔබේ බැංකු සහ ඊමේල් මුරපද වෙනස් කරන්න.",
+          "උපාංගය ආරක්ෂිතදැයි සැක නම්, නැවත බැංකු යෙදුම් භාවිත කිරීමට පෙර විශ්වාසවන්ත කාර්මිකයෙකු ලවා පරීක්ෂා කරවා ගන්න.",
+        ],
+      },
+      money_sent: {
+        title: "ඔබ මුදල් යැව්වා හෝ ගාස්තුවක් ගෙව්වා",
+        steps: [
+          "ඔබේ බැංකුව හෝ ගෙවීම් සේවාව ඔවුන්ගේ නිල අංකයෙන් දැන්ම අමතන්න. ගනුදෙනු අංකය දී, ගෙවීම නැවැත්විය හෝ විරෝධතා දැක්විය හැකිදැයි අසන්න.",
+          "මුදල් ආපසු ලබාදීම, ත්‍යාගයක් හෝ ඔබේ පළමු ගෙවීම නිදහස් කිරීම පොරොන්දු වුවත් තවත් මුදල් යවන්න එපා.",
+          "ගාස්තුවකට ඔබේ මුදල් ආපසු ලබාදෙන බව කියන අයගෙන් ප්‍රවේශම් වන්න. එය බොහෝ විට දෙවන වංචාවකි.",
+          "රිසිට්පත්, ගනුදෙනු අංක සහ පණිවිඩ තබාගෙන, මෙම පිටුවේ ඇති නිල මාර්ග හරහා සිදු වූ දේ වාර්තා කරන්න.",
+        ],
+      },
+    },
+    notUrgentOff: "මෙය හදිසි තත්ත්වයක් බව අපට හඳුනාගත නොහැකි වූ අතර සාමාන්‍ය පිළිතුරු දැනට අක්‍රියයි. ඔබ විස්තර බෙදාගත්තා නම් හෝ ගෙව්වා නම්, මෙම පිටුවේ ප්‍රතිසාධන පියවර අනුගමනය කරන්න.",
+    urgentCheckError: "ඔබේ ප්‍රශ්නය මේ මොහොතේ පරීක්ෂා කළ නොහැකි විය. ඔබ දැනටමත් විස්තර බෙදාගත්තා නම් හෝ ගෙව්වා නම්, මෙම පිටුවේ ප්‍රතිසාධන පියවර අනුගමනය කරන්න.",
     conversationLabel: "ඔබේ ප්‍රශ්නය සහ පිළිතුර",
     yourQuestion: "ඔබේ ප්‍රශ්නය",
     assistantName: "ScamShield සහකාරයා",
@@ -134,7 +232,50 @@ export const assistantPageCopy: Record<Locale, AssistantPageCopy> = {
     offlineStatus: "உதவியாளர் நிலை கிடைக்கவில்லை",
     offline: "உதவியாளரின் நிலையைச் சரிபார்க்க முடியவில்லை. தற்போது பதில்கள் கிடைக்காது.",
     detail: "மதிப்பாய்வு செய்யப்பட்ட ஆதாரங்களும் பதில் சேவையும் தயாராகும் வரை பதில்கள் முடக்கப்பட்டிருக்கும். இந்தப் பக்கத்திலுள்ள மீட்பு நடவடிக்கைகள் எப்போதும் கிடைக்கும்.",
-    composerDisabled: "பதில்கள் முடக்கப்பட்டிருப்பதால் இன்னும் கேள்விகளை அனுப்ப முடியாது. இந்தப் பக்கத்திலுள்ள மீட்பு நடவடிக்கைகளைப் பயன்படுத்துங்கள் அல்லது செய்தியைச் சரிபார்க்கவும்.",
+    composerOff: "பொதுவான பதில்கள் தற்போது முடக்கப்பட்டுள்ளன. நீங்கள் ஏற்கனவே விவரங்களைப் பகிர்ந்திருந்தால், பணம் செலுத்தியிருந்தால் அல்லது ஒருவரை உங்கள் தொலைபேசி அல்லது கணினியில் நுழைய அனுமதித்திருந்தால், என்ன நடந்தது என்று எழுதுங்கள். உடனடியாக எடுக்க வேண்டிய நடவடிக்கைகள் காட்டப்படும்.",
+    checkUrgent: "என்ன செய்வது என்று பார்க்கவும்",
+    urgentChecking: "உங்கள் கேள்வியைச் சரிபார்க்கிறது…",
+    urgentPrivacy: "உங்கள் கேள்வி ScamShield சேவையகத்தில் நிலையான விதிகளால் மட்டுமே சரிபார்க்கப்படும். அது AI சேவைக்கு அனுப்பப்படுவதோ சேமிக்கப்படுவதோ இல்லை.",
+    urgentSuggestions: [
+      "நான் OTP-ஐ கொடுத்தேன். இப்போது என்ன செய்வது?",
+      "பரிசைப் பெற நான் கட்டணம் செலுத்தினேன்.",
+      "அழைத்தவர் சொன்னதால் நான் செயலியை நிறுவினேன்.",
+    ],
+    urgentHeading: "இந்த நடவடிக்கைகளை இப்போதே எடுங்கள்",
+    urgentBadge: "நிலையான பாதுகாப்பு நடவடிக்கைகள்",
+    urgentIntro: "இது உங்கள் தவறு அல்ல. விரைவாகச் செயல்படுவது பாதிப்பைக் குறைக்க உதவும்.",
+    urgentNote: "இவை ScamShield LK தயாரித்த நிலையான பாதுகாப்பு நடவடிக்கைகள்; AI உருவாக்கிய பதில் அல்ல. பணம் திரும்பக் கிடைக்கும் என உறுதியளிக்க முடியாது. அதிகாரப்பூர்வ தொடர்பு விவரங்களுக்கு இந்தப் பக்கத்திலுள்ள அதிகாரப்பூர்வ வழிகளைப் பாருங்கள்.",
+    urgentTemplates: {
+      credentials_shared: {
+        title: "நீங்கள் குறியீடு, PIN அல்லது கடவுச்சொல்லைப் பகிர்ந்தீர்கள்",
+        steps: [
+          "உங்கள் அட்டையின் பின்புறமுள்ள எண் அல்லது வங்கியின் அதிகாரப்பூர்வ செயலி மூலம் இப்போதே வங்கியைத் தொடர்புகொள்ளுங்கள். நீங்கள் பகிர்ந்த விவரங்களைக் கூறி, அட்டை அல்லது இணைய வங்கி அணுகலைத் தடுக்கச் சொல்லுங்கள்.",
+          "அதிகாரப்பூர்வ செயலி அல்லது இணையதளம் மூலம் நீங்கள் பகிர்ந்த கடவுச்சொல் அல்லது PIN-ஐ மாற்றுங்கள். அதையே பயன்படுத்திய மற்ற இடங்களிலும் மாற்றுங்கள்.",
+          "கேட்ட நபருக்குப் பதிலளிப்பதை நிறுத்துங்கள். வங்கியிலிருந்து என்று கூறி யாராவது மீண்டும் அழைத்தால், அழைப்பைத் துண்டித்து நீங்களே வங்கியை அழையுங்கள்.",
+          "அண்மைய பரிவர்த்தனைகளைச் சரிபார்த்து, செய்திகளின் திரைப்பிடிப்புகளை வைத்திருங்கள்.",
+        ],
+      },
+      remote_access_given: {
+        title: "உங்கள் தொலைபேசி அல்லது கணினியில் ஒருவரை நுழைய அனுமதித்தீர்கள்",
+        steps: [
+          "இப்போதே சாதனத்தை இணையத்திலிருந்து துண்டியுங்கள்: Wi-Fi மற்றும் மொபைல் டேட்டாவை அணையுங்கள்.",
+          "அழைத்தவர் நிறுவச் சொன்ன எந்தச் செயலியையும், உதாரணமாக திரைப் பகிர்வு செயலியை, மூடி நீக்குங்கள்.",
+          "நீங்கள் நம்பும் வேறொரு சாதனத்திலிருந்து வங்கியின் அதிகாரப்பூர்வ எண் மூலம் வங்கியைத் தொடர்புகொண்டு, உங்கள் வங்கி மற்றும் மின்னஞ்சல் கடவுச்சொற்களை மாற்றுங்கள்.",
+          "சாதனம் பாதுகாப்பானதா என்று உறுதியில்லையெனில், மீண்டும் வங்கிச் செயலிகளைப் பயன்படுத்தும் முன் நம்பகமான தொழில்நுட்பவியலாளரிடம் சரிபார்க்கச் சொல்லுங்கள்.",
+        ],
+      },
+      money_sent: {
+        title: "நீங்கள் பணம் அனுப்பினீர்கள் அல்லது கட்டணம் செலுத்தினீர்கள்",
+        steps: [
+          "உங்கள் வங்கி அல்லது கட்டணச் சேவையை அதன் அதிகாரப்பூர்வ எண் மூலம் இப்போதே தொடர்புகொள்ளுங்கள். பரிவர்த்தனைக் குறிப்பைக் கொடுத்து, கட்டணத்தை நிறுத்தவோ மறுப்புத் தெரிவிக்கவோ முடியுமா என்று கேளுங்கள்.",
+          "பணம் திரும்பத் தருவதாக, பரிசு தருவதாக அல்லது உங்கள் முதல் கட்டணத்தை விடுவிப்பதாக உறுதியளித்தாலும் மேலும் பணம் அனுப்ப வேண்டாம்.",
+          "கட்டணத்திற்கு உங்கள் பணத்தை மீட்டுத் தருவதாகச் சொல்பவர்களிடம் கவனமாக இருங்கள். அது பொதுவான இரண்டாவது மோசடி.",
+          "ரசீதுகள், பரிவர்த்தனைக் குறிப்புகள் மற்றும் செய்திகளை வைத்திருந்து, இந்தப் பக்கத்திலுள்ள அதிகாரப்பூர்வ வழிகள் மூலம் நடந்ததைப் புகாரளியுங்கள்.",
+        ],
+      },
+    },
+    notUrgentOff: "இது அவசர நிலை என்று எங்களால் கண்டறிய முடியவில்லை, மேலும் பொதுவான பதில்கள் தற்போது முடக்கப்பட்டுள்ளன. நீங்கள் விவரங்களைப் பகிர்ந்திருந்தால் அல்லது பணம் செலுத்தியிருந்தால், இந்தப் பக்கத்திலுள்ள மீட்பு நடவடிக்கைகளைப் பின்பற்றுங்கள்.",
+    urgentCheckError: "உங்கள் கேள்வியை இப்போது சரிபார்க்க முடியவில்லை. நீங்கள் ஏற்கனவே விவரங்களைப் பகிர்ந்திருந்தால் அல்லது பணம் செலுத்தியிருந்தால், இந்தப் பக்கத்திலுள்ள மீட்பு நடவடிக்கைகளைப் பின்பற்றுங்கள்.",
     conversationLabel: "உங்கள் கேள்வியும் பதிலும்",
     yourQuestion: "உங்கள் கேள்வி",
     assistantName: "ScamShield உதவியாளர்",

@@ -23,12 +23,15 @@ from app.features.assistant.store import (
     record_assistant_feedback,
     search_approved_sources,
 )
+from app.features.assistant.urgent import URGENT_RULES_VERSION, detect_urgent_intents
 from app.schemas.assistant import (
     AssistantAnswerRequest,
     AssistantAnswerResponse,
     AssistantAvailability,
     AssistantSourceSearchRequest,
     AssistantSourceSearchResponse,
+    AssistantUrgentCheckRequest,
+    AssistantUrgentCheckResponse,
 )
 from app.schemas.assistant_feedback import (
     AssistantFeedbackReceipt,
@@ -107,6 +110,27 @@ async def assistant_availability(
         and settings.groq_api_key
     )
     return get_assistant_availability(approved_count, provider_ready=provider_ready)
+
+
+@router.post(
+    "/urgent-check",
+    response_model=AssistantUrgentCheckResponse,
+    summary="Detect urgent 'already shared or paid' situations with fixed rules",
+)
+async def check_urgent_question(
+    body: AssistantUrgentCheckRequest,
+    response: Response,
+) -> AssistantUrgentCheckResponse:
+    """Return intent codes only. Runs in memory with bounded input, like the text detector:
+    no provider, database or rate-limit dependency, so it works while answers are off.
+    The question is not stored, logged or echoed."""
+    response.headers["Cache-Control"] = "no-store"
+    intents = detect_urgent_intents(body.question)
+    return AssistantUrgentCheckResponse(
+        urgent=bool(intents),
+        intents=intents,
+        rules_version=URGENT_RULES_VERSION,
+    )
 
 
 @router.post(
