@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   BadgeInfo,
@@ -12,12 +12,21 @@ import {
   SearchCheck,
   Send,
   ShieldCheck,
+  ShieldAlert,
   ShieldHalf,
   ThumbsDown,
   ThumbsUp,
   Siren,
 } from "lucide-react";
-import { askAssistant, getAssistantAvailability, sendAssistantFeedback, type AssistantAnswer, type AssistantAvailability } from "../../lib/api/assistant";
+import {
+  askAssistant,
+  checkUrgentQuestion,
+  getAssistantAvailability,
+  sendAssistantFeedback,
+  type AssistantAnswer,
+  type AssistantAvailability,
+  type UrgentIntent,
+} from "../../lib/api/assistant";
 import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
 import { Accordion, Badge, Button, Callout, Card, Checkbox, Field, LinkButton, PageHeader, StatusMessage, Textarea } from "../ui";
@@ -25,6 +34,7 @@ import { assistantPageCopy } from "./assistant-copy";
 
 const QUESTION_ID = "assistant-question";
 const MAX_QUESTION = 1500;
+const MIN_QUESTION = 3;
 const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/;
 
 /** Splits a plain-text answer into paragraphs and checklist runs. The text is rendered as text only. */
@@ -56,6 +66,9 @@ function isHttpsUrl(value: string): boolean {
 /**
  * /assistant: single-turn, source-grounded Safety Assistant (D9). Nothing is stored in the
  * browser or on the server; the submitted question is shown back only on this screen.
+ * Every question first goes through the fixed-rule urgent check (RW-13), so people who already
+ * shared a code, let someone into their device, or paid see fixed steps even when generated
+ * answers are off. The urgent check never sends the question to an AI provider.
  */
 export function AssistantWorkspace() {
   const { locale, t } = useLocale();
@@ -68,6 +81,11 @@ export function AssistantWorkspace() {
   const [answerLanguage, setAnswerLanguage] = useState<"en" | "si" | "ta">(locale);
   const [answerState, setAnswerState] = useState<"idle" | "loading" | "abstained" | "error">("idle");
   const [feedbackState, setFeedbackState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [urgentIntents, setUrgentIntents] = useState<UrgentIntent[]>([]);
+  const [urgentState, setUrgentState] = useState<"idle" | "loading" | "none" | "error">("idle");
+  const [urgentLanguage, setUrgentLanguage] = useState<"en" | "si" | "ta">(locale);
+  // Ignores replies that arrive after a newer question was sent.
+  const requestId = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -78,7 +96,8 @@ export function AssistantWorkspace() {
   }, []);
 
   const enabled = availability?.answers_enabled === true;
-  const loading = answerState === "loading";
+  const loading = answerState === "loading" || urgentState === "loading";
+  const askModel = enabled;
 
   function editQuestion(value: string) {
     setQuestion(value);
@@ -88,17 +107,39 @@ export function AssistantWorkspace() {
 
   async function submitQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!consent || !question.trim() || !enabled || loading) return;
     const submitted = question.trim();
+    if (submitted.length < MIN_QUESTION || loading || availability === undefined) return;
+    if (askModel && !consent) return;
     const submittedLanguage = locale;
+    const id = ++requestId.current;
     setAskedQuestion(submitted);
     setQuestion("");
     setAnswer(null);
-    setAnswerState("loading");
+    setUrgentIntents([]);
+    setUrgentLanguage(submittedLanguage);
+    setUrgentState("loading");
+    setAnswerState(askModel ? "loading" : "idle");
     setFeedbackState("idle");
     setConsent(false);
+
+    // Both requests start together; the fixed steps always render above any generated answer.
+    const urgent = checkUrgentQuestion(submitted).then(
+      (intents) => {
+        if (id !== requestId.current) return;
+        setUrgentIntents(intents);
+        setUrgentState(intents.length > 0 ? "idle" : "none");
+      },
+      () => {
+        if (id === requestId.current) setUrgentState("error");
+      },
+    );
+    if (!askModel) {
+      await urgent;
+      return;
+    }
     try {
       const result = await askAssistant(submitted, submittedLanguage);
+      if (id !== requestId.current) return;
       if (result.status === "abstained" || !result.answer) {
         setAnswerState("abstained");
       } else {
@@ -107,8 +148,9 @@ export function AssistantWorkspace() {
         setAnswerState("idle");
       }
     } catch {
-      setAnswerState("error");
+      if (id === requestId.current) setAnswerState("error");
     }
+    await urgent;
   }
 
   async function submitFeedback(helpful: boolean) {
@@ -128,7 +170,10 @@ export function AssistantWorkspace() {
     : availability.status === "provider_disabled" ? t("assistantProviderDisabled")
     : t("assistantReadyStatus");
   const statusDetail = availability === null ? text.offline : enabled ? t("assistantReadyDetail") : text.detail;
-  const composerReason = availability === undefined ? text.checking : text.composerDisabled;
+  const composerHint = availability === undefined ? text.checking : enabled ? undefined : text.composerOff;
+  const suggestions = enabled ? text.suggestions : text.urgentSuggestions;
+  const urgentText = assistantPageCopy[urgentLanguage];
+  const canSubmit = availability !== undefined && question.trim().length >= MIN_QUESTION && (!askModel || consent) && !loading;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14">
@@ -151,8 +196,42 @@ export function AssistantWorkspace() {
             </div>
           )}
 
+          {urgentIntents.length > 0 && (
+            <Card as="section" tone="danger" padding="lg" aria-labelledby="assistant-urgent-heading" className="shadow-sm">
+              <div className="mb-3 flex flex-wrap items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-full bg-error-container text-on-error-container" aria-hidden="true"><Siren aria-hidden="true" size={18} /></span>
+                <h3 id="assistant-urgent-heading" className="m-0 text-title-lg text-on-surface">{urgentText.urgentHeading}</h3>
+                <Badge tone="danger" size="sm" icon={<ShieldAlert aria-hidden="true" size={14} />}>{urgentText.urgentBadge}</Badge>
+              </div>
+              <p className="m-0 mb-4 text-body-lg text-on-surface">{urgentText.urgentIntro}</p>
+              <div className="grid gap-5">
+                {urgentIntents.map((intent) => {
+                  const template = urgentText.urgentTemplates[intent];
+                  return (
+                    <div key={intent}>
+                      <h4 className="m-0 mb-2 font-label text-label-lg text-on-surface">{template.title}</h4>
+                      <ol className="m-0 grid list-none gap-3 p-0">
+                        {template.steps.map((step, index) => (
+                          <li key={step} className="flex items-start gap-3 text-body-md text-on-surface">
+                            {/* The list is already ordered for assistive technology; the number is visual only. */}
+                            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-error-container font-label text-label-md text-on-error-container" aria-hidden="true">{index + 1}</span>
+                            <span className="min-w-0">{step}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="m-0 mt-5 border-t border-outline-variant pt-4 text-body-md text-on-surface-variant">{urgentText.urgentNote}</p>
+            </Card>
+          )}
+
           <div className="grid gap-5 empty:hidden">
-            {loading && <StatusMessage state="loading">{t("assistantSubmitting")}</StatusMessage>}
+            {urgentState === "loading" && !askModel && <StatusMessage state="loading">{text.urgentChecking}</StatusMessage>}
+            {urgentState === "none" && !askModel && <StatusMessage state="info">{text.notUrgentOff}</StatusMessage>}
+            {urgentState === "error" && !askModel && <StatusMessage state="error">{text.urgentCheckError}</StatusMessage>}
+            {answerState === "loading" && <StatusMessage state="loading">{t("assistantSubmitting")}</StatusMessage>}
             {answerState === "abstained" && <StatusMessage state="info">{t("assistantAbstained")}</StatusMessage>}
             {answerState === "error" && <StatusMessage state="error">{t("assistantAnswerError")}</StatusMessage>}
           </div>
@@ -235,11 +314,11 @@ export function AssistantWorkspace() {
           <Card as="form" padding="lg" className="shadow-sm" onSubmit={(event: FormEvent<HTMLFormElement>) => void submitQuestion(event)} aria-label={text.composerLabel}>
             <p id="assistant-suggestions-label" className="m-0 mb-2 font-label text-label-md text-on-surface-variant">{text.suggestionsLabel}</p>
             <ul aria-labelledby="assistant-suggestions-label" className="m-0 mb-5 flex list-none flex-wrap gap-2 p-0">
-              {text.suggestions.map((suggestion) => (
+              {suggestions.map((suggestion) => (
                 <li key={suggestion}>
                   <button
                     type="button"
-                    disabled={!enabled || loading}
+                    disabled={availability === undefined || loading}
                     onClick={() => { editQuestion(suggestion); document.getElementById(QUESTION_ID)?.focus(); }}
                     className="inline-flex min-h-touch items-center rounded-full bg-surface-container-low px-4 text-left font-label text-label-md text-primary hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
                   >
@@ -249,19 +328,23 @@ export function AssistantWorkspace() {
               ))}
             </ul>
 
-            <Field id={QUESTION_ID} label={t("assistantQuestionLabel")} hint={enabled ? undefined : composerReason}>
+            <Field id={QUESTION_ID} label={t("assistantQuestionLabel")} hint={composerHint}>
               {(props) => (
                 <Textarea
                   {...props}
                   rows={4}
                   maxLength={MAX_QUESTION}
                   value={question}
-                  disabled={!enabled || loading}
+                  disabled={availability === undefined || loading}
                   placeholder={text.placeholder}
                   onChange={(event) => editQuestion(event.target.value)}
                 />
               )}
             </Field>
+
+            {!enabled && availability !== undefined && (
+              <p className="mt-4 mb-0 text-body-md text-on-surface-variant">{text.urgentPrivacy}</p>
+            )}
 
             {enabled && (
               <>
@@ -291,10 +374,10 @@ export function AssistantWorkspace() {
                 size="lg"
                 className="shrink-0"
                 loading={loading}
-                disabled={!enabled || !consent || !question.trim() || loading}
+                disabled={!canSubmit}
                 trailingIcon={<Send size={18} aria-hidden="true" />}
               >
-                {loading ? t("assistantSubmitting") : text.send}
+                {loading ? (askModel ? t("assistantSubmitting") : text.urgentChecking) : askModel ? text.send : text.checkUrgent}
               </Button>
             </div>
           </Card>

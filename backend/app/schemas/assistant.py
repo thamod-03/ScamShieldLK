@@ -60,6 +60,28 @@ class AssistantSourceSearchResponse(BaseModel):
         return self
 
 
+class AssistantUrgentCheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    question: Annotated[str, StringConstraints(min_length=3, max_length=1500)]
+
+
+class AssistantUrgentCheckResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    urgent: bool
+    intents: list[Literal["credentials_shared", "remote_access_given", "money_sent"]] = Field(
+        max_length=3,
+    )
+    rules_version: Literal["urgent-v1"]
+
+    @model_validator(mode="after")
+    def urgent_matches_intents(self) -> "AssistantUrgentCheckResponse":
+        if self.urgent != bool(self.intents):
+            raise ValueError("urgent must match whether intents were found")
+        return self
+
+
 class AssistantAnswerRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

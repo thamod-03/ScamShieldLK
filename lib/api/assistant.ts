@@ -80,6 +80,44 @@ export async function askAssistant(
   return result as AssistantAnswer;
 }
 
+export const URGENT_INTENTS = ["credentials_shared", "remote_access_given", "money_sent"] as const;
+export type UrgentIntent = (typeof URGENT_INTENTS)[number];
+
+/**
+ * Asks the API whether a question describes something that already happened (a shared
+ * code, remote access, or a payment). Uses fixed rules only: no AI provider, nothing stored.
+ * Throws "unavailable" so the caller can fall back to the always-visible recovery steps.
+ */
+export async function checkUrgentQuestion(question: string): Promise<UrgentIntent[]> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!baseUrl) throw new Error("unavailable");
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/v1/assistant/urgent-check`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error("unavailable");
+  }
+  if (!response.ok) throw new Error("unavailable");
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error("unavailable");
+  }
+  if (!payload || typeof payload !== "object") throw new Error("unavailable");
+  const result = payload as Record<string, unknown>;
+  const intents = result.intents;
+  if (typeof result.urgent !== "boolean" || !Array.isArray(intents) || intents.length > URGENT_INTENTS.length ||
+      !intents.every((intent) => (URGENT_INTENTS as readonly unknown[]).includes(intent)) ||
+      result.urgent !== (intents.length > 0)) throw new Error("unavailable");
+  return URGENT_INTENTS.filter((intent) => intents.includes(intent));
+}
+
 export async function sendAssistantFeedback(
   helpful: boolean,
   language: "en" | "si" | "ta",

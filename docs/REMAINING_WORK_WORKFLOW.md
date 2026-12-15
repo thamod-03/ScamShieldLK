@@ -639,7 +639,7 @@ A slice is done when:
 | RW-10 | OCR enablement | D11 | Not started | |
 | RW-11 | URL reputation check | D16 | Not started | |
 | RW-12 | Optional ML classifier | Data-gated | Not started | |
-| RW-13 | Urgent-response templates | Agent, D19 review | Not started | |
+| RW-13 | Urgent-response templates | Agent, D19 review | Done (copy draft until D19) | Fixed-rule `POST /assistant/urgent-check` (`urgent-v1`) and trilingual templates; si/ta wording and phrase lists need native review; test cases go to RW-02 |
 | RW-14 | Verified official contacts (FX-06) | D19 | Not started | |
 | RW-15 | Assistant sources and enablement | D19, credentials | Not started | |
 | RW-16 | Multi-turn assistant | D17 | Not started | |
