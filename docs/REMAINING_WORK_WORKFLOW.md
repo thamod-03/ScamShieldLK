@@ -34,7 +34,7 @@ The slices are a way to organise the work, not product phases. Every slice works
   - assistant answers (no sources are approved yet);
   - AI explanations;
   - OCR.
-- **No automated tests and no browser QA:** responsive, keyboard, screen-reader and Sinhala/Tamil checks in a real browser haven't been done (UI-15 follow-up).
+- **No browser QA:** unit and database tests exist (RW-02), but responsive, keyboard, screen-reader and Sinhala/Tamil checks in a real browser haven't been done (UI-15 follow-up).
 - **Not reviewed:**
   - Sinhala and Tamil copy is draft;
   - official contacts aren't verified, so the UI uses generic channel names;
@@ -68,7 +68,7 @@ These choices block or shape specific slices. Record each answer here when it's 
 |---|---|---|---|
 | D11 | Hosting providers and regions for web, API and Supabase | RW-05, RW-26 | Vercel (web), Render (API), Supabase in the nearest available region; recheck data terms |
 | D12 | Code scanning: buy GitHub Code Security, make the repo public, or keep results as run artifacts only | RW-04 | Keep the current artifact-based CodeQL until the repo is public or Code Security is bought |
-| D13 | Approve adding automated tests and running them in CI | RW-02, RW-03 | Approve: pytest for the API, Vitest for frontend logic, Playwright for browser checks |
+| D13 | Approve adding automated tests and running them in CI | RW-02, RW-03 | **Approved 2026-12-15** for pytest, Vitest and pgTAP (RW-02); Playwright is still D14 |
 | D14 | Approve Playwright as a dev dependency for browser QA | RW-03 | Approve; run it locally and in CI only |
 | D15 | What account-linked reports keep after the account is deleted | RW-06 | Remove the account link and keep the report, which is still anonymous to the public |
 | D16 | URL reputation provider, if any | RW-11 | A provider that checks hash prefixes, so full URLs never leave the server; otherwise keep structure-only checks |
@@ -297,7 +297,7 @@ RW-01, RW-07, RW-13 (with generic contacts), RW-29 and the tooling part of RW-25
 - **Still open:**
   - Sinhala and Tamil phrases still run only when that UI language is selected; this is deferred until a Tamil reviewer is available (D19);
   - the three draft Singlish phrases in the changelog are awaiting approval;
-  - the new rules have no tests yet (RW-02).
+  - the v3/v2 rules are now covered by `backend/tests/` (RW-02).
 
 ### RW-09 Detector evaluation corpus and harness
 
@@ -627,8 +627,8 @@ A slice is done when:
 
 | Slice | Title | Gate | Status | PR |
 |---|---|---|---|---|
-| RW-01 | Local full-stack environment | Agent | Done (PR pending) | |
-| RW-02 | Automated test foundation | D13 | Not started | |
+| RW-01 | Local full-stack environment | Agent | Done | #39 |
+| RW-02 | Automated test foundation | D13 (approved) | Done (required checks need owner setup) | pytest, Vitest and pgTAP suites in CI; make the three test jobs required in branch protection (RW-04) |
 | RW-03 | Browser QA and UI-15 completion | D14 | Not started | |
 | RW-04 | Repository and host hardening | D12, owner | Not started | |
 | RW-05 | Auth and account data on staging | D11, credentials | In progress (`chore/staging-auth`) | |

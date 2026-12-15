@@ -6,7 +6,7 @@ From `backend/`, run the following command. It calls the deterministic message a
 uv run --locked python -m scripts.evaluate_detector
 ```
 
-The default [corpus](../backend/evaluation/detector_v1.json) contains fictional examples across the seven product categories. Use `--corpus` to select another fixture file with the same schema. Keep real messages, private reports, and personal data out of the fixtures. The Python 3.12 CI job is configured to upload the report as a non-blocking artifact.
+The default [corpus](../backend/evaluation/detector_v1.json) contains fictional examples across the seven product categories. Use `--corpus` to select another fixture file with the same schema. Keep real messages, private reports, and personal data out of the fixtures. The Python 3.12 CI job is configured to upload the report as a non-blocking artifact. `backend/tests/test_detector_evaluation.py` blocks a change that makes the baseline worse: it requires 0 unexpected next steps, at least 6 of 7 scam cases flagged and at most 2 legitimate cases flagged. Tighten these floors when the rules improve.
 
 ## English baseline
 

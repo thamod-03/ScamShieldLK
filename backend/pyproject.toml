@@ -1,4 +1,4 @@
-﻿[project]
+[project]
 name = "scamshield-api"
 version = "0.1.0"
 description = "ScamShield LK domain API"
@@ -14,6 +14,7 @@ dependencies = [
 [dependency-groups]
 dev = [
   "pip-audit==2.10.1",
+  "pytest==9.2.0",
   "ruff==0.17.6",
 ]
 
@@ -26,3 +27,7 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
