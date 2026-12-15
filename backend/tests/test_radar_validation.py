@@ -1,0 +1,102 @@
+from datetime import date, timedelta
+from uuid import uuid4
+
+import pytest
+from pydantic import ValidationError
+
+from app.schemas.moderation import PublishAlertRequest
+from app.schemas.radar import AlertFilters, ReportCreate
+
+
+def report(**overrides: object) -> dict[str, object]:
+    values: dict[str, object] = {
+        "category": "delivery_fee",
+        "encounter_channel": "sms",
+        "district": "colombo",
+        "occurred_on": date(2026, 1, 10).isoformat(),
+        "language": "en",
+        "description": "A fictional message asked for a small redelivery fee.",
+        "retention_acknowledged": True,
+    }
+    values.update(overrides)
+    return values
+
+
+def test_minimal_report_is_valid() -> None:
+    created = ReportCreate.model_validate(report())
+    assert created.follow_up_consent is False
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"retention_acknowledged": False},
+        {"occurred_on": (date.today() + timedelta(days=3)).isoformat()},
+        {"description": "x" * 1501},
+        {"description": "bad\x00char"},
+        {"follow_up_consent": True},
+        {"follow_up_email": "person@example.test"},
+        {"follow_up_consent": True, "follow_up_email": "not-an-email"},
+        {"evidence_image_mime_type": "image/png"},
+        {"evidence_image_base64": "aGVsbG8="},
+        {"evidence_image_mime_type": "image/gif", "evidence_image_base64": "aGVsbG8="},
+        {"district": "atlantis"},
+        {"category": "unknown"},
+        {"language": "fr"},
+        {"reporter_name": "extra fields are refused"},
+    ],
+)
+def test_invalid_reports_are_rejected(overrides: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        ReportCreate.model_validate(report(**overrides))
+
+
+def test_follow_up_requires_both_consent_and_email() -> None:
+    created = ReportCreate.model_validate(
+        report(follow_up_consent=True, follow_up_email="  person@example.test ")
+    )
+    assert created.follow_up_email == "person@example.test"
+
+
+def test_alert_filters_require_ordered_dates() -> None:
+    with pytest.raises(ValidationError):
+        AlertFilters(date_from=date(2026, 2, 1), date_to=date(2026, 1, 1))
+    with pytest.raises(ValidationError):
+        AlertFilters(limit=51)
+
+
+def publication(**overrides: object) -> dict[str, object]:
+    values: dict[str, object] = {
+        "report_ids": [str(uuid4()) for _ in range(3)],
+        "category": "delivery_fee",
+        "district": "colombo",
+        "first_seen": "2026-01-01",
+        "last_seen": "2026-01-07",
+        "language": "en",
+        "public_summary": "Fictional summary of a redelivery fee pattern.",
+        "reason": "summary_reviewed",
+        "confirm_publication": True,
+    }
+    values.update(overrides)
+    return values
+
+
+def test_publication_request_is_valid() -> None:
+    PublishAlertRequest.model_validate(publication())
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"report_ids": [str(uuid4()) for _ in range(2)]},
+        {"report_ids": [str(uuid4())] * 3},
+        {"confirm_publication": False},
+        {"last_seen": "2025-12-31"},
+        {"public_summary": ""},
+        {"public_summary": "x" * 501},
+    ],
+    ids=["too-few", "duplicate-ids", "unconfirmed", "dates", "empty", "too-long"],
+)
+def test_publication_preconditions(overrides: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        PublishAlertRequest.model_validate(publication(**overrides))

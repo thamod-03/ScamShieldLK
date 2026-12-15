@@ -39,6 +39,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm test
+
       - name: Build production bundle
         run: npm run build
         env:
@@ -86,6 +89,9 @@ jobs:
       - name: Import API application
         run: uv run --locked python -c "from app.main import app; assert app.title == 'ScamShield LK API'"
 
+      - name: Unit tests
+        run: uv run --locked pytest
+
       - name: Generate detector evaluation report
         id: detector-evaluation
         if: matrix.python-version == '3.12'
@@ -99,3 +105,33 @@ jobs:
         with:
           name: detector-evaluation
           path: ${{ runner.temp }}/detector-evaluation.json
+
+  database:
+    name: Database tests (RLS and publication)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      # Applies every migration and the fictional seed to a throwaway local stack.
+      - name: Start local Supabase
+        run: >-
+          npx supabase start
+          --exclude studio,imgproxy,edge-runtime,logflare,vector,mailpit,realtime,supavisor,postgres-meta
+
+      - name: Run pgTAP tests
+        run: npm run test:db
+
+      - name: Stop local Supabase
+        if: always()
+        run: npx supabase stop --no-backup

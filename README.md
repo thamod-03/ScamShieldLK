@@ -61,9 +61,21 @@ The FastAPI foundation is in `backend/`. It requires Python 3.11 or 3.12. See [`
 
 ScamRadar persistence, moderation, shared rate limits, and optional Academy progress sync use ordered Supabase migrations. After configuring the Supabase CLI for your project, review the migrations, link the project with `supabase link --project-ref <project-ref>`, and apply them with `supabase db push --remote`. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env`; keep the service-role key on the API server and never in frontend environment variables. Private report details are deleted from the active database within 90 days unless they support an active published summary; system backups may retain earlier copies until their separately configured expiry, as disclosed in the report form. Database-backed features stay unavailable until the relevant migrations and backend credentials are configured; moderator accounts must also be added to the database allowlist. See [`docs/OPERATIONS_RUNBOOK.md`](docs/OPERATIONS_RUNBOOK.md) before any deployment.
 
+## Run the tests
+
+All test data is synthetic. Never add real messages, reports, contact details or bank data.
+
+| Layer | Command | What it covers |
+| --- | --- | --- |
+| API | `cd backend && uv run --locked pytest` | Detector and URL rules (including negation, Sinhala/Tamil phrases and the ReDoS guard), urgent-question rules, token verification, rate-limit failure handling, report and publication validation, personal-data redaction, duplicate matching, and a no-regression check on the evaluation corpus |
+| Frontend | `npm test` | Password, username and redirect rules, and the response checks in `lib/api/` (with `fetch` mocked) |
+| Database | `npm run test:db` | pgTAP tests in `supabase/tests/` for RLS, grants, usernames and alert-publication preconditions. Needs the local stack from `npx supabase start`. Each file runs in a rolled-back transaction. |
+
+On Windows, run Vitest from a path with an uppercase drive letter (`D:\...`, not `d:\...`). Otherwise it can load itself twice and fail with "Cannot read properties of undefined (reading 'config')".
+
 ## Project guidance
 
-GitHub Actions runs frontend lint, type checks, a production build and npm audit, plus FastAPI lint, pip-audit, compilation and import checks on pushes and pull requests. The API installs dependencies from `backend/uv.lock`. CodeQL scans JavaScript/TypeScript and Python; Dependabot checks npm, pip and GitHub Actions dependencies weekly. Configure `main` branch protection, require CI and CodeQL checks, and enable GitHub secret scanning/dependency alerts in repository settings before treating the remote as protected.
+GitHub Actions runs frontend lint, type checks, unit tests, a production build and npm audit; FastAPI lint, pytest, pip-audit, compilation and import checks; and the pgTAP database tests against a throwaway local Supabase stack, on pushes and pull requests. The API installs dependencies from `backend/uv.lock`. CodeQL scans JavaScript/TypeScript and Python; Dependabot checks npm, pip and GitHub Actions dependencies weekly. Configure `main` branch protection, require CI and CodeQL checks, and enable GitHub secret scanning/dependency alerts in repository settings before treating the remote as protected.
 
 - [`AGENTS.md`](AGENTS.md): Codex and general coding-agent rules.
 - [`CLAUDE.md`](CLAUDE.md): Claude Code entry point.

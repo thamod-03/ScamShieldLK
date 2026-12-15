@@ -8,7 +8,9 @@
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "start": "next start",
     "lint": "eslint .",
-    "local:env": "node scripts/local-env.mjs"
+    "local:env": "node scripts/local-env.mjs",
+    "test": "vitest run",
+    "test:db": "supabase test db"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -27,6 +29,7 @@
     "eslint-config-next": "^16.5.1",
     "supabase": "^3.6.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
