@@ -124,6 +124,12 @@ RW-01, RW-07, RW-13 (with generic contacts), RW-29 and the tooling part of RW-25
 - Locally, sign-up → verify → sign-in → reset password → set username → delete account works end to end.
 - A fictional report can be submitted, moderated and published locally with the intake flag on.
 
+**Status:** done on `chore/local-stack`.
+- **Done:** see the README section "Run the full stack locally".
+- **Checked:** every acceptance item, through Supabase Auth, Mailpit and the API.
+- **Fixed along the way:** the moderator evidence-link bug.
+- **Note:** current CLI versions call the email inbox Mailpit, not Inbucket.
+
 ### RW-02 Automated test foundation (FX-04, FX-05)
 
 **Agent + owner (D13)** · `test/core` · Depends on: RW-01 for database-backed tests
@@ -621,7 +627,7 @@ A slice is done when:
 
 | Slice | Title | Gate | Status | PR |
 |---|---|---|---|---|
-| RW-01 | Local full-stack environment | Agent | Not started | |
+| RW-01 | Local full-stack environment | Agent | Done (PR pending) | |
 | RW-02 | Automated test foundation | D13 | Not started | |
 | RW-03 | Browser QA and UI-15 completion | D14 | Not started | |
 | RW-04 | Repository and host hardening | D12, owner | Not started | |

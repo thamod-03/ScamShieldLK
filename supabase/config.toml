@@ -1,4 +1,38 @@
+# Local development only (`supabase start`). Hosted projects are configured as in
+# docs/OPERATIONS_RUNBOOK.md; do not push this file's auth settings to a hosted project
+# without reviewing them there.
 project_id = "scamshield-lk"
 
 [db]
-major_version = 15
+# Must match the hosted project's Postgres major version.
+major_version = 17
+
+[db.seed]
+# Fictional local accounts and reports. Never apply seed.sql to staging or production.
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = [
+  "http://localhost:3000/auth/confirm",
+  "http://127.0.0.1:3000/auth/confirm",
+]
+enable_signup = true
+# Mirrors lib/auth/password-policy.ts: 8+ characters with a letter and a number.
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.email]
+enable_confirmations = true
+secure_password_change = true
+
+# Emailed links go to /auth/confirm, which uses the token only when the person presses a
+# button (safe against link scanners). Same shape as the hosted templates in the runbook.
+[auth.email.template.confirmation]
+subject = "Confirm your ScamShield LK account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your ScamShield LK password"
+content_path = "./supabase/templates/recovery.html"

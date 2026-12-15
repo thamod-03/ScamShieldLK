@@ -19,3 +19,6 @@ backend/__pycache__/
 # Supabase CLI link state (project ref, pooler URL) and agent worktrees
 supabase/.temp/
 .worktrees/
+
+# Supabase CLI local branch state
+supabase/.branches/

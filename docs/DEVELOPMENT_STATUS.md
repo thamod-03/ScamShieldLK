@@ -41,6 +41,14 @@
 - The Next.js app adds browser security headers for content-type sniffing, framing, referrer leakage, browser permissions, and legacy cross-domain policy files; production responses additionally set one-year HSTS. The nonce-based Content Security Policy described above is implemented in `proxy.ts`; it still needs runtime verification on the deployed hosts.
 - FastAPI adds `Cache-Control: no-store` to handled versioned API responses in middleware, including HTTP error responses, to keep analysis, authentication, reports, and other API data out of intermediary/browser caches on handled failure paths too.
 
+## Local full-stack environment (RW-01)
+
+- `npx supabase start` runs a local Supabase (Postgres 17, matching the hosted project) with all 15 migrations and `supabase/seed.sql` (fictional moderator, source-reviewer and learner accounts plus five fictional reports). `npm run local:env` writes local-only `.env.local` and `backend/.env`. Local Auth mirrors the production settings: confirm-email on, 8+ characters with letters and digits, and `token_hash` email templates that land on `/auth/confirm`. See the README.
+- Checked on the local stack (2026-12-15), using Supabase Auth, Mailpit and the API rather than clicks in a browser. Sign-up with a username, the unconfirmed-email block, the confirmation email and `/auth/confirm`, token verification, sign-in, username change (taken and reserved names refused), API token verification, password reset by emailed link, and account deletion (the profile cascades) all work.
+- Also checked: anonymous report intake with evidence, moderator-only queue access (403 for other accounts), the 60-second evidence link, triage, grouped publication, the public feed (no report text or contacts), the audit log, and the retention cycle. Expired evidence is removed by the token-protected job, then the expired report by the nightly database job, while reports behind a published alert are kept.
+- This verification found and fixed a bug: the moderator evidence link always failed with 503 because it called Storage's upload endpoint instead of the signing endpoint.
+- Hosted staging (RW-05, RW-20) and browser walkthroughs (RW-03) are still outstanding.
+
 ## Not implemented yet
 
 - User-scoped authorization and protected data operations. The FastAPI token-verification dependency and no-store session identity endpoint are implemented, but need Supabase configuration and security review before real-account use.

@@ -2,6 +2,51 @@
 
 ScamShield LK is an integrated digital-safety product for Sri Lanka: advisory scam checks, grounded cybersecurity guidance, interactive learning, and moderated community trends.
 
+## Run the full stack locally
+
+This runs the web app, the API and a local Supabase (database, Auth, Storage and a mail catcher) together, with every migration applied and fictional seed data. Use it for any work that touches accounts, Academy sync, ScamRadar or moderation.
+
+**Prerequisites:** Node.js 24, Docker Desktop (running), Python 3.11 or 3.12, and [uv](https://docs.astral.sh/uv/).
+
+1. Install packages: `npm install`. This includes the Supabase CLI.
+2. Start local Supabase: `npx supabase start`.
+   - The first run downloads the Supabase images, which takes a few minutes.
+   - It applies every migration in `supabase/migrations/` and then loads `supabase/seed.sql`.
+3. Write the local environment files: `npm run local:env`.
+   - This creates `.env.local` and `backend/.env` from `npx supabase status`, without printing any keys.
+   - It keeps existing files unless you add `-- --force`.
+   - It refuses to run against anything except a local Supabase URL.
+   - Report intake is switched on in these local files only.
+4. Start the API: in `backend/`, run `uv sync --locked`, then `uv run --locked uvicorn app.main:app --reload`.
+5. Start the web app: `npm run dev`, then open <http://localhost:3000>.
+
+**Local services:**
+
+| Service | URL |
+|---|---|
+| Web app | <http://localhost:3000> |
+| API | <http://127.0.0.1:8000> (docs at `/api/docs`) |
+| Supabase Studio (database browser) | <http://127.0.0.1:54323> |
+| Mailpit (catches sign-up and reset emails) | <http://127.0.0.1:54324> |
+
+**Fictional seed accounts:** all three use the password `LocalOnly2026`, and they exist only on your local stack.
+
+| Email | Username | Access |
+|---|---|---|
+| `moderator@example.test` | `@demo_mod` | ScamRadar moderator (`/moderation`) |
+| `reviewer@example.test` | `@demo_reviewer` | Assistant source reviewer (`/assistant/review`) |
+| `learner@example.test` | `@demo_learner` | Ordinary account |
+
+**Seed reports:** the seed also adds five fictional private reports. Three of them describe the same delivery-fee pattern, so you can try grouping and publishing an alert.
+
+**Reset and stop:**
+- `npx supabase db reset` re-applies every migration and the seed, and wipes local data.
+- `npx supabase stop` stops the stack.
+
+**Notes:**
+- **Email links:** local Auth works like the production setup in [`docs/OPERATIONS_RUNBOOK.md`](docs/OPERATIONS_RUNBOOK.md) step 5. Email confirmation is required, passwords need 8+ characters with a letter and a number, and emailed links go to `/auth/confirm`. Open the emails in Mailpit.
+- **Never on a hosted project:** don't use `seed.sql` or `npm run local:env` with staging or production.
+
 ## Run the frontend locally
 
 1. Install Node.js compatible with the Next.js version in `package.json`.
