@@ -29,7 +29,7 @@ Only authorized moderators can transition to `approved_for_publication` or `publ
 
 ## Public alert contract
 
-An alert contains a broad category, approximate district (never exact location), date range, approved anonymized pattern summary, report count (at least three grouped reports), moderation status, and last-reviewed/updated date. Every public surface must clarify that counts are community submissions, not verified victim totals.
+An alert contains a broad category, approximate district (never exact location), date range, approved anonymized pattern summary, report count (at least three grouped reports), moderation status, and last-reviewed/updated date. Every public surface must clarify that counts are community submissions, not verified victim totals. Public district totals are sums of published alerts only and are withheld under 3. Moderator trend counts (rising categories and category-and-district pairs) are internal triage aids, not public statistics.
 
 The public summary must not include raw message text, names, private contact details, bank/account data, exact addresses, unreviewed accusations, or a link to malicious content.
 

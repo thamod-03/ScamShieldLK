@@ -142,6 +142,39 @@ export async function getPublicAlerts(filters: RadarFilters, { limit = 50 }: { l
   return alerts;
 }
 
+export type DistrictCount = { district: RadarDistrict; report_count: number };
+
+export async function getAlertDistricts(filters: RadarFilters): Promise<DistrictCount[]> {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value && key !== "district") params.set(key, value);
+  });
+  const query = params.toString();
+  let response: Response;
+  try {
+    response = await fetch(`${apiUrl("/api/v1/alerts/districts")}${query ? `?${query}` : ""}`, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    throw new Error("radar_unavailable");
+  }
+  const payload = await decodeResponse(response);
+  if (!payload || typeof payload !== "object") throw new Error("radar_unavailable");
+  const result = payload as Record<string, unknown>;
+  if (!Array.isArray(result.districts) || result.count_disclaimer !== "community_submissions_not_verified_victims") {
+    throw new Error("radar_unavailable");
+  }
+  const valid = result.districts.every((item) => {
+    if (!item || typeof item !== "object") return false;
+    const value = item as Record<string, unknown>;
+    return typeof value.district === "string" && districtSet.includes(value.district) &&
+      Number.isInteger(value.report_count) && Number(value.report_count) >= 3;
+  });
+  if (!valid) throw new Error("radar_unavailable");
+  return result.districts as DistrictCount[];
+}
+
 export async function submitCommunityReport(report: ReportSubmission): Promise<void> {
   let response: Response;
   try {

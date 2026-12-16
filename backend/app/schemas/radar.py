@@ -147,3 +147,17 @@ class AlertList(BaseModel):
     count_disclaimer: Literal["community_submissions_not_verified_victims"] = (
         "community_submissions_not_verified_victims"
     )
+
+
+class DistrictCount(BaseModel):
+    district: SriLankaDistrict
+    report_count: Annotated[int, Field(ge=3)]
+
+
+class DistrictCountList(BaseModel):
+    """Community-submission totals per district, from published alerts only (at least 3)."""
+
+    districts: Annotated[list[DistrictCount], Field(max_length=25)]
+    count_disclaimer: Literal["community_submissions_not_verified_victims"] = (
+        "community_submissions_not_verified_victims"
+    )

@@ -15,6 +15,7 @@ from app.features.radar.store import (
     ReportStoreFailure,
     ReportStoreUnavailable,
     get_moderation_analytics,
+    get_moderation_trends,
     get_report_evidence_path,
     is_moderator,
     link_duplicate_report,
@@ -40,6 +41,7 @@ from app.schemas.moderation import (
     ModerationEvidenceAccess,
     ModerationQueue,
     ModerationReport,
+    ModerationTrends,
     PublishAlertReceipt,
     PublishAlertRequest,
 )
@@ -262,6 +264,27 @@ async def get_moderation_analytics_summary(
         return ModerationAnalytics.model_validate(result)
     except (ReportStoreUnavailable, ReportStoreFailure, ValidationError, TypeError, ValueError):
         raise HTTPException(status_code=503, detail="moderation_unavailable") from None
+
+
+@router.get(
+    "/trends",
+    response_model=ModerationTrends,
+    summary="Compare recent report volumes to spot emerging patterns",
+)
+async def get_moderation_trend_summary(
+    request: Request,
+    response: Response,
+    principal: SupabasePrincipal = Depends(require_supabase_user),
+) -> ModerationTrends:
+    response.headers["Cache-Control"] = "no-store"
+    await _require_moderator(principal, request)
+    try:
+        result = await get_moderation_trends(principal.user_id, request.app.state.settings)
+        return ModerationTrends.model_validate(result)
+    except (ReportStoreUnavailable, ReportStoreFailure, ValidationError, TypeError, ValueError):
+        raise HTTPException(status_code=503, detail="moderation_unavailable") from None
+    except (ModerationConflict, ModerationForbidden):
+        raise HTTPException(status_code=403, detail="moderator_access_required") from None
 
 
 @router.post(

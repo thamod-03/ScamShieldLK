@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPublicAlerts } from "./radar";
+import { getAlertDistricts, getPublicAlerts } from "./radar";
 import { mockApi } from "./test-helpers";
 
 const alert = {
@@ -38,5 +38,32 @@ describe("getPublicAlerts", () => {
   it("requires the community-submissions disclaimer", async () => {
     mockApi({ alerts: [alert], count_disclaimer: "verified_victims" });
     await expect(getPublicAlerts({})).rejects.toThrow("radar_unavailable");
+  });
+});
+
+describe("getAlertDistricts", () => {
+  const totals = (districts: unknown[]) => ({ districts, count_disclaimer: "community_submissions_not_verified_victims" });
+
+  it("returns district totals and never sends a district filter", async () => {
+    const fetchMock = mockApi(totals([{ district: "galle", report_count: 7 }]));
+    await expect(getAlertDistricts({ category: "delivery_fee", district: "kandy" }))
+      .resolves.toEqual([{ district: "galle", report_count: 7 }]);
+    const url = String(fetchMock.mock.calls[0]?.[0]);
+    expect(url).toContain("/api/v1/alerts/districts?category=delivery_fee");
+    expect(url).not.toContain("district=");
+  });
+
+  it.each([
+    ["a total below 3", { district: "galle", report_count: 2 }],
+    ["a fractional total", { district: "galle", report_count: 3.5 }],
+    ["an unknown district", { district: "atlantis", report_count: 5 }],
+  ])("rejects the response for %s", async (_, row) => {
+    mockApi(totals([row]));
+    await expect(getAlertDistricts({})).rejects.toThrow("radar_unavailable");
+  });
+
+  it("requires the community-submissions disclaimer", async () => {
+    mockApi({ districts: [] });
+    await expect(getAlertDistricts({})).rejects.toThrow("radar_unavailable");
   });
 });

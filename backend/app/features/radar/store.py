@@ -390,6 +390,49 @@ async def list_moderation_audit(settings: Settings, *, limit: int = 50) -> list[
     return merged[:limit]
 
 
+async def get_moderation_trends(moderator_id: UUID, settings: Settings) -> dict[str, object]:
+    return await _call_moderation_rpc(
+        "scamshield_moderation_trends",
+        {"p_moderator_id": str(moderator_id)},
+        settings,
+    )
+
+
+async def get_public_district_counts(
+    filters: AlertFilters,
+    settings: Settings,
+) -> list[dict[str, object]]:
+    """Published-alert totals per district; the database drops districts below three."""
+    base_url = _base_url(settings)
+    body = json.dumps(
+        {
+            "p_category": filters.category.value if filters.category else None,
+            "p_language": filters.language,
+            "p_date_from": filters.date_from.isoformat() if filters.date_from else None,
+            "p_date_to": filters.date_to.isoformat() if filters.date_to else None,
+        },
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+    def call() -> object:
+        return _request(
+            f"{base_url}/rpc/scamshield_public_district_counts",
+            key=settings.supabase_service_role_key or "",
+            method="POST",
+            body=body,
+            timeout=settings.report_storage_timeout_seconds,
+        )
+
+    result = await asyncio.to_thread(call)
+    if not isinstance(result, list) or any(not isinstance(row, dict) for row in result):
+        raise ReportStoreFailure
+    # Repeat the threshold here so a database change can never expose a small count.
+    return [
+        row for row in result
+        if isinstance(row.get("report_count"), int) and row["report_count"] >= 3
+    ]
+
+
 async def get_moderation_analytics(moderator_id: UUID, settings: Settings) -> dict[str, object]:
     return await _call_moderation_rpc(
         "scamshield_moderation_analytics",

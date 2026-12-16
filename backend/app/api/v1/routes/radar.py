@@ -14,12 +14,14 @@ from app.features.detector.image_ocr import (
 from app.features.radar.store import (
     ReportStoreFailure,
     ReportStoreUnavailable,
+    get_public_district_counts,
     list_public_alerts,
     submit_report,
 )
 from app.schemas.radar import (
     AlertFilters,
     AlertList,
+    DistrictCountList,
     PublicAlert,
     ReportCreate,
     ReportIntakeAvailability,
@@ -97,6 +99,32 @@ async def get_alerts(
     except (KeyError, ValidationError, TypeError):
         raise HTTPException(status_code=503, detail="scamradar_unavailable") from None
     return AlertList(alerts=alerts)
+
+
+@router.get(
+    "/alerts/districts",
+    response_model=DistrictCountList,
+    summary="Community-submission totals per district from published alerts",
+)
+async def get_alert_districts(
+    response: Response,
+    request: Request,
+    category: ScamCategory | None = None,
+    language: str | None = Query(default=None, pattern="^(en|si|ta)$"),
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> DistrictCountList:
+    response.headers["Cache-Control"] = "no-store"
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(status_code=422, detail="invalid_date_range")
+    filters = AlertFilters(
+        category=category, language=language, date_from=date_from, date_to=date_to
+    )
+    try:
+        rows = await get_public_district_counts(filters, request.app.state.settings)
+        return DistrictCountList.model_validate({"districts": rows})
+    except (ReportStoreUnavailable, ReportStoreFailure, ValidationError, TypeError):
+        raise HTTPException(status_code=503, detail="scamradar_unavailable") from None
 
 
 @router.post(

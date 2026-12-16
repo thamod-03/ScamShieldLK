@@ -1,7 +1,8 @@
 "use client";
 
+import { TrendingUp } from "lucide-react";
 import { useState } from "react";
-import type { AlertManagementAction, AlertManagementReason, ModerationAlert, ModerationAnalytics, ModerationAuditEvent } from "../../lib/api/moderation";
+import type { AlertManagementAction, AlertManagementReason, ModerationAlert, ModerationAnalytics, ModerationAuditEvent, ModerationTrends } from "../../lib/api/moderation";
 import { districtName } from "../../lib/i18n/district-names";
 import type { MessageKey } from "../../messages/en";
 import { moderationScreenCopy, type ModerationScreenCopy } from "../../messages/moderation";
@@ -104,8 +105,8 @@ export function AlertsPanel({ alerts, busy, onManage }: {
 }
 
 /** Aggregate counts only; no report content. */
-export function AnalyticsPanel({ analytics }: { analytics: ModerationAnalytics | null }) {
-  const { t } = useLocale();
+export function AnalyticsPanel({ analytics, trends }: { analytics: ModerationAnalytics | null; trends: ModerationTrends | null }) {
+  const { locale, t } = useLocale();
   const format = useFormatters();
   if (!analytics) return <EmptyState title={t("moderationAnalyticsEmpty")} />;
   const statusCounts = analytics.status_counts;
@@ -161,7 +162,71 @@ export function AnalyticsPanel({ analytics }: { analytics: ModerationAnalytics |
           ))}
         </div>
       </Card>
+      <PatternsCard trends={trends} locale={locale} />
     </section>
+  );
+}
+
+function RisingBadge() {
+  const { t } = useLocale();
+  return (
+    <Badge size="sm" tone="accent" icon={<TrendingUp size={14} aria-hidden="true" />}>{t("moderationTrendsRising")}</Badge>
+  );
+}
+
+/** Emerging patterns: counts only, a 14-day window compared with the 14 days before it. */
+function PatternsCard({ trends, locale }: { trends: ModerationTrends | null; locale: Parameters<typeof districtName>[1] }) {
+  const { t } = useLocale();
+  const format = useFormatters();
+  return (
+    <Card as="section" aria-labelledby="moderation-patterns-title" className="grid gap-3">
+      <h3 id="moderation-patterns-title" className="m-0 text-title-lg text-on-surface">{t("moderationTrendsTitle")}</h3>
+      {!trends ? <p className="m-0 text-body-md text-on-surface-variant">{t("moderationTrendsUnavailable")}</p> : (
+        <>
+          <p className="m-0 text-body-md text-on-surface-variant">
+            {fill(t("moderationTrendsHint"), { from: format.date(trends.current_from), previous: format.date(trends.previous_from) })}
+          </p>
+          {trends.categories.length === 0 ? <p className="m-0 text-body-md text-on-surface-variant">{t("moderationAnalyticsEmpty")}</p> : (
+            <table className="w-full border-collapse text-left text-body-md">
+              <caption className="sr-only">{t("moderationTrendsCategoryCaption")}</caption>
+              <thead>
+                <tr className="border-b border-outline-variant font-label text-label-lg text-on-surface-variant">
+                  <th scope="col" className="py-2 pr-3 font-medium">{t("moderationAnalyticsCategory")}</th>
+                  <th scope="col" className="py-2 pr-3 font-medium">{t("moderationTrendsCurrent")}</th>
+                  <th scope="col" className="py-2 pr-3 font-medium">{t("moderationTrendsPrevious")}</th>
+                  <th scope="col" className="py-2 font-medium"><span className="sr-only">{t("moderationTrendsRising")}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {trends.categories.map((item) => (
+                  <tr key={item.category} className="border-b border-outline-variant">
+                    <th scope="row" className="py-2 pr-3 font-normal text-on-surface">{t(categoryLabel[item.category])}</th>
+                    <td className="py-2 pr-3 text-on-surface">{item.current}</td>
+                    <td className="py-2 pr-3 text-on-surface-variant">{item.previous}</td>
+                    <td className="py-2">{item.rising ? <RisingBadge /> : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <h4 className="m-0 font-label text-label-lg text-on-surface">{t("moderationTrendsPatterns")}</h4>
+          {trends.patterns.length === 0 ? <p className="m-0 text-body-md text-on-surface-variant">{t("moderationTrendsPatternsEmpty")}</p> : (
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {trends.patterns.map((item) => (
+                <li key={`${item.category}-${item.district}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-2 text-body-md">
+                  <span className="text-on-surface">{t(categoryLabel[item.category])} · {districtName(item.district, locale)}</span>
+                  <span className="flex items-center gap-2 text-on-surface-variant">
+                    {fill(t("moderationTrendsCounts"), { current: item.current, previous: item.previous })}
+                    {item.rising ? <RisingBadge /> : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="m-0 text-body-sm text-on-surface-variant">{t("moderationTrendsNote")}</p>
+        </>
+      )}
+    </Card>
   );
 }
 
