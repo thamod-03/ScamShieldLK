@@ -100,3 +100,26 @@ def test_publication_request_is_valid() -> None:
 def test_publication_preconditions(overrides: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         PublishAlertRequest.model_validate(publication(**overrides))
+
+
+def test_link_duplicate_requires_explicit_confirmation() -> None:
+    from app.schemas.moderation import LinkDuplicateRequest
+
+    LinkDuplicateRequest(duplicate_of=uuid4(), confirm_link=True)
+    with pytest.raises(ValidationError):
+        LinkDuplicateRequest(duplicate_of=uuid4(), confirm_link=False)
+    with pytest.raises(ValidationError):
+        LinkDuplicateRequest.model_validate({"duplicate_of": str(uuid4())})
+    with pytest.raises(ValidationError):
+        LinkDuplicateRequest.model_validate(
+            {"duplicate_of": str(uuid4()), "confirm_link": True, "note": "extra"}
+        )
+
+
+def test_single_report_approval_is_a_decision_not_a_publication() -> None:
+    from app.schemas.moderation import ModerationDecision
+
+    decision = ModerationDecision(action="approved_for_publication", reason="summary_reviewed")
+    assert decision.action == "approved_for_publication"
+    with pytest.raises(ValidationError):
+        ModerationDecision(action="published", reason="summary_reviewed")

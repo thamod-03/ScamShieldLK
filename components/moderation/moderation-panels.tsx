@@ -4,11 +4,11 @@ import { useState } from "react";
 import type { AlertManagementAction, AlertManagementReason, ModerationAlert, ModerationAnalytics, ModerationAuditEvent } from "../../lib/api/moderation";
 import { districtName } from "../../lib/i18n/district-names";
 import type { MessageKey } from "../../messages/en";
-import type { ModerationScreenCopy } from "../../messages/moderation";
+import { moderationScreenCopy, type ModerationScreenCopy } from "../../messages/moderation";
 import { useLocale } from "../localization/locale-provider";
 import { Badge, Button, Card, CardHeader, Checkbox, EmptyState, Field, ProgressBar, Select, Textarea } from "../ui";
 import { categoryLabel, fill, shortId } from "./moderation-shared";
-import { hasLikelyPrivateData } from "./pii";
+import { hasLikelyName, hasLikelyPrivateData } from "./pii";
 
 const alertReasons: AlertManagementReason[] = ["verified_correction", "privacy_concern", "outdated_information", "other_policy"];
 
@@ -29,6 +29,7 @@ export function AlertsPanel({ alerts, busy, onManage }: {
   onManage: (alert: ModerationAlert, action: AlertManagementAction, reason: AlertManagementReason, summary: string) => Promise<boolean>;
 }) {
   const { locale, t } = useLocale();
+  const text = moderationScreenCopy[locale];
   const format = useFormatters();
   const [openId, setOpenId] = useState<string | null>(null);
   const [summary, setSummary] = useState("");
@@ -75,7 +76,7 @@ export function AlertsPanel({ alerts, busy, onManage }: {
                 </Button>
                 {open && (
                   <div id={`alert-change-${alert.id}`} className="grid gap-3 rounded-xl bg-surface-container-low p-4">
-                    <Field id={`alert-summary-${alert.id}`} label={t("moderationPublicSummary")} error={hasLikelyPrivateData(summary) ? t("moderationPrivacyReview") : undefined}>
+                    <Field id={`alert-summary-${alert.id}`} label={t("moderationPublicSummary")} error={[hasLikelyPrivateData(summary) && t("moderationPrivacyReview"), hasLikelyName(summary) && text.nameWarning].filter(Boolean).join(" ") || undefined}>
                       {(props) => <Textarea {...props} rows={4} maxLength={500} value={summary} onChange={(event) => { setSummary(event.target.value); setConfirmed(false); }} />}
                     </Field>
                     <Field id={`alert-reason-${alert.id}`} label={t("moderationAlertReason")}>

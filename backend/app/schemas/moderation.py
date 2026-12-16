@@ -13,7 +13,9 @@ ReportStatus = Literal[
     "duplicate_candidate",
     "approved_for_publication",
 ]
-ModerationAction = Literal["triage", "needs_redaction", "duplicate_candidate", "rejected"]
+ModerationAction = Literal[
+    "triage", "needs_redaction", "duplicate_candidate", "rejected", "approved_for_publication"
+]
 ModerationReason = Literal[
     "routine_triage",
     "redaction_required",
@@ -60,6 +62,21 @@ class ModerationDecision(BaseModel):
 class ModerationDecisionReceipt(BaseModel):
     report_id: UUID
     status: str
+
+
+class LinkDuplicateRequest(BaseModel):
+    """Close a report as a confirmed repeat of another so it can never add to a public count."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    duplicate_of: UUID
+    confirm_link: Literal[True]
+
+
+class LinkDuplicateReceipt(BaseModel):
+    report_id: UUID
+    duplicate_of: UUID
+    status: Literal["rejected"]
 
 
 class PublishAlertRequest(BaseModel):
@@ -122,11 +139,12 @@ class ModerationAuditEvent(BaseModel):
     moderator_id: UUID
     action: Literal[
         "triage", "needs_redaction", "duplicate_candidate", "rejected", "published",
-        "correct_summary", "withdraw",
+        "approved_for_publication", "linked_duplicate", "correct_summary", "withdraw",
     ]
     reason: Literal[
         "routine_triage", "redaction_required", "possible_duplicate", "submission_policy",
-        "summary_reviewed", "duplicate_reviewed_distinct", "verified_correction",
+        "summary_reviewed", "duplicate_reviewed_distinct", "duplicate_confirmed",
+        "verified_correction",
         "privacy_concern", "outdated_information",
         "other_policy",
     ]

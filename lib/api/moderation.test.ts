@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getModerationEvidenceUrl, getModerationQueue } from "./moderation";
+import { getModerationEvidenceUrl, getModerationQueue, linkDuplicateReport } from "./moderation";
 import { mockApi } from "./test-helpers";
 
 const report = {
@@ -52,5 +52,38 @@ describe("getModerationEvidenceUrl", () => {
   it("only accepts https signed URLs", async () => {
     mockApi({ signed_url: "http://storage.example.test/x" });
     await expect(getModerationEvidenceUrl("token", "r1")).rejects.toThrow("unavailable");
+  });
+});
+
+describe("queue date filter", () => {
+  it("sends a valid received_from date", async () => {
+    const fetchMock = mockApi({ reports: [], count: 0 });
+    await getModerationQueue("token", "2026-12-01");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("received_from=2026-12-01");
+  });
+
+  it("ignores a malformed date", async () => {
+    const fetchMock = mockApi({ reports: [], count: 0 });
+    await getModerationQueue("token", "yesterday");
+    expect(String(fetchMock.mock.calls[0]?.[0])).not.toContain("received_from");
+  });
+});
+
+describe("linkDuplicateReport", () => {
+  it("sends an explicit confirmation and accepts a matching receipt", async () => {
+    const fetchMock = mockApi({ report_id: "r1", duplicate_of: "r2", status: "rejected" });
+    await expect(linkDuplicateReport("token", "r1", "r2")).resolves.toMatchObject({ status: "rejected" });
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toEqual({ duplicate_of: "r2", confirm_link: true });
+  });
+
+  it("rejects a receipt for a different report", async () => {
+    mockApi({ report_id: "r1", duplicate_of: "r3", status: "rejected" });
+    await expect(linkDuplicateReport("token", "r1", "r2")).rejects.toThrow("unavailable");
+  });
+
+  it("maps a refused link to conflict", async () => {
+    mockApi({ detail: "duplicate_link_conflict" }, 409);
+    await expect(linkDuplicateReport("token", "r1", "r2")).rejects.toThrow("conflict");
   });
 });

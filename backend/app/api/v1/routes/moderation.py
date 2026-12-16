@@ -1,4 +1,5 @@
 import re
+from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -16,6 +17,7 @@ from app.features.radar.store import (
     get_moderation_analytics,
     get_report_evidence_path,
     is_moderator,
+    link_duplicate_report,
     list_moderation_alerts,
     list_moderation_audit,
     list_moderation_reports,
@@ -24,6 +26,8 @@ from app.features.radar.store import (
     record_moderation_decision,
 )
 from app.schemas.moderation import (
+    LinkDuplicateReceipt,
+    LinkDuplicateRequest,
     ManageAlertReceipt,
     ManageAlertRequest,
     ModerationAlert,
@@ -81,10 +85,18 @@ async def get_moderation_queue(
     request: Request,
     principal: SupabasePrincipal = Depends(require_supabase_user),
     limit: int = Query(default=30, ge=1, le=50),
+    received_from: date | None = Query(
+        default=None,
+        description="Only reports received on or after this Sri Lanka calendar date.",
+    ),
 ) -> ModerationQueue:
     await _require_moderator(principal, request)
     try:
-        rows = await list_moderation_reports(request.app.state.settings, limit=limit)
+        rows = await list_moderation_reports(
+            request.app.state.settings,
+            limit=limit,
+            received_from=received_from,
+        )
         reports = []
         for row in rows:
             if row.get("follow_up_consent") is not True:
@@ -158,6 +170,40 @@ async def decide_report(
         )
     except ModerationConflict:
         raise HTTPException(status_code=409, detail="report_state_conflict") from None
+    except ModerationForbidden:
+        raise HTTPException(status_code=403, detail="moderator_access_required") from None
+    except (KeyError, ValueError, ReportStoreUnavailable, ReportStoreFailure, ValidationError):
+        raise HTTPException(status_code=503, detail="moderation_unavailable") from None
+
+
+@router.post(
+    "/reports/{report_id}/duplicate-link",
+    response_model=LinkDuplicateReceipt,
+    summary="Close a report as a confirmed duplicate of another report",
+)
+async def link_duplicate(
+    report_id: UUID,
+    link: LinkDuplicateRequest,
+    request: Request,
+    principal: SupabasePrincipal = Depends(require_supabase_user),
+) -> LinkDuplicateReceipt:
+    await _require_moderator(principal, request)
+    if link.duplicate_of == report_id:
+        raise HTTPException(status_code=422, detail="duplicate_link_self")
+    try:
+        result = await link_duplicate_report(
+            report_id,
+            link.duplicate_of,
+            principal.user_id,
+            request.app.state.settings,
+        )
+        return LinkDuplicateReceipt(
+            report_id=UUID(str(result["report_id"])),
+            duplicate_of=UUID(str(result["duplicate_of"])),
+            status="rejected",
+        )
+    except ModerationConflict:
+        raise HTTPException(status_code=409, detail="duplicate_link_conflict") from None
     except ModerationForbidden:
         raise HTTPException(status_code=403, detail="moderator_access_required") from None
     except (KeyError, ValueError, ReportStoreUnavailable, ReportStoreFailure, ValidationError):
