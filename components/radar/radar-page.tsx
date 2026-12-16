@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, Clock3, Flag, HeartHandshake, MapPin, Radar, SearchX, ShieldCheck, Users } from "lucide-react";
-import { getPublicAlerts, radarCategories, radarDistricts, type PublicAlert, type RadarDistrict, type RadarFilters } from "../../lib/api/radar";
+import { getAlertDistricts, getPublicAlerts, radarCategories, radarDistricts, type DistrictCount, type PublicAlert, type RadarFilters } from "../../lib/api/radar";
 import { districtName } from "../../lib/i18n/district-names";
 import { formatRelativeDay } from "../../lib/i18n/relative-day";
 import type { MessageKey } from "../../messages/en";
@@ -26,9 +26,9 @@ type FilterState = { category: string; district: string; language: string; range
 const EMPTY_FILTERS: FilterState = { category: "", district: "", language: "", range: "all" };
 
 /**
- * Display rule for the district panel: a district is listed only when the patterns shown
- * add up to at least this many community reports, to reduce re-identification in small
- * areas. Pending a documented aggregation policy (SECURITY_AND_PRIVACY.md).
+ * Display rule for the district panel: a district is listed only when its published patterns
+ * add up to at least this many community reports, to reduce re-identification in small areas.
+ * The database function and the API both enforce it; this value only fills the note text.
  */
 const DISTRICT_MIN_REPORTS = 3;
 const MAX_DISTRICTS = 8;
@@ -59,19 +59,34 @@ export function RadarPage() {
   const [alerts, setAlerts] = useState<PublicAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [districts, setDistricts] = useState<DistrictCount[]>([]);
+  const [districtsFailed, setDistrictsFailed] = useState(false);
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
 
   const loadAlerts = useCallback(async (next: FilterState) => {
     setLoading(true);
     setFailed(false);
-    try {
-      setAlerts(await getPublicAlerts(toApiFilters(next)));
-    } catch {
+    setDistrictsFailed(false);
+    const apiFilters = toApiFilters(next);
+    // District totals come from every published alert matching the filters (not just the 50 shown),
+    // and the client drops the district filter so the panel still compares districts.
+    const [alertResult, districtResult] = await Promise.allSettled([
+      getPublicAlerts(apiFilters),
+      getAlertDistricts(apiFilters),
+    ]);
+    if (alertResult.status === "fulfilled") {
+      setAlerts(alertResult.value);
+    } else {
       setAlerts([]);
       setFailed(true);
-    } finally {
-      setLoading(false);
     }
+    if (districtResult.status === "fulfilled") {
+      setDistricts(districtResult.value.slice(0, MAX_DISTRICTS));
+    } else {
+      setDistricts([]);
+      setDistrictsFailed(true);
+    }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -99,17 +114,7 @@ export function RadarPage() {
     : null;
   const mediumDate = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 
-  const districts = useMemo(() => {
-    const totals = new Map<RadarDistrict, number>();
-    for (const alert of alerts) {
-      if (alert.district) totals.set(alert.district, (totals.get(alert.district) ?? 0) + alert.report_count);
-    }
-    return [...totals.entries()]
-      .filter(([, count]) => count >= DISTRICT_MIN_REPORTS)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, MAX_DISTRICTS);
-  }, [alerts]);
-  const districtMax = districts[0]?.[1] ?? 0;
+  const districtMax = districts[0]?.report_count ?? 0;
 
   const guidance = [
     { href: "/academy/bank-impersonation", label: t("radarGuideBank") },
@@ -244,11 +249,13 @@ export function RadarPage() {
               <p className="mt-1 mb-4 text-body-md text-on-surface-variant">{fill(t("radarDistrictNote"), { min: DISTRICT_MIN_REPORTS })}</p>
               {loading ? (
                 <StatusMessage state="loading">{t("radarLoading")}</StatusMessage>
+              ) : districtsFailed ? (
+                <p className="m-0 text-body-md text-on-surface-variant">{t("radarDistrictUnavailable")}</p>
               ) : districts.length === 0 ? (
                 <p className="m-0 text-body-md text-on-surface-variant">{t("radarDistrictEmpty")}</p>
               ) : (
                 <ul className="m-0 grid list-none gap-3 p-0">
-                  {districts.map(([district, count]) => (
+                  {districts.map(({ district, report_count: count }) => (
                     <li key={district}>
                       <ProgressBar id={`district-${district}`} value={count} max={districtMax} label={districtName(district, locale)} valueText={String(count)} />
                     </li>

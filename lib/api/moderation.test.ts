@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getModerationEvidenceUrl, getModerationQueue, linkDuplicateReport } from "./moderation";
+import { getModerationEvidenceUrl, getModerationQueue, getModerationTrends, linkDuplicateReport } from "./moderation";
 import { mockApi } from "./test-helpers";
 
 const report = {
@@ -85,5 +85,31 @@ describe("linkDuplicateReport", () => {
   it("maps a refused link to conflict", async () => {
     mockApi({ detail: "duplicate_link_conflict" }, 409);
     await expect(linkDuplicateReport("token", "r1", "r2")).rejects.toThrow("conflict");
+  });
+});
+
+describe("getModerationTrends", () => {
+  const trends = {
+    generated_at: "2026-01-15T00:00:00Z",
+    window_days: 14,
+    current_from: "2026-01-02",
+    previous_from: "2025-12-19",
+    categories: [{ category: "delivery_fee", current: 6, previous: 2, rising: true }],
+    patterns: [{ category: "delivery_fee", district: "galle", current: 4, previous: 0, rising: true }],
+  };
+
+  it("accepts aggregate counts", async () => {
+    mockApi(trends);
+    await expect(getModerationTrends("token")).resolves.toEqual(trends);
+  });
+
+  it.each([
+    ["a pattern below 3", { ...trends, patterns: [{ ...trends.patterns[0], current: 2 }] }],
+    ["a pattern without a district", { ...trends, patterns: [{ ...trends.patterns[0], district: null }] }],
+    ["an unknown category", { ...trends, categories: [{ ...trends.categories[0], category: "other_thing" }] }],
+    ["another window", { ...trends, window_days: 7 }],
+  ])("rejects %s", async (_, payload) => {
+    mockApi(payload);
+    await expect(getModerationTrends("token")).rejects.toThrow("unavailable");
   });
 });

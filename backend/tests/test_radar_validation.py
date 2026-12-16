@@ -123,3 +123,26 @@ def test_single_report_approval_is_a_decision_not_a_publication() -> None:
     assert decision.action == "approved_for_publication"
     with pytest.raises(ValidationError):
         ModerationDecision(action="published", reason="summary_reviewed")
+
+
+def test_public_district_counts_never_carry_small_numbers() -> None:
+    from app.schemas.radar import DistrictCountList
+
+    valid = DistrictCountList.model_validate(
+        {"districts": [{"district": "galle", "report_count": 3}]}
+    )
+    assert valid.count_disclaimer == "community_submissions_not_verified_victims"
+    with pytest.raises(ValidationError):
+        DistrictCountList.model_validate({"districts": [{"district": "galle", "report_count": 2}]})
+    with pytest.raises(ValidationError):
+        DistrictCountList.model_validate(
+            {"districts": [{"district": "atlantis", "report_count": 5}]}
+        )
+
+
+def test_moderator_patterns_need_three_current_reports() -> None:
+    from app.schemas.moderation import PatternTrend
+
+    PatternTrend(category="prize", district="kandy", current=3, previous=0, rising=True)
+    with pytest.raises(ValidationError):
+        PatternTrend(category="prize", district="kandy", current=2, previous=0, rising=True)

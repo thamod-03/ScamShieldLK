@@ -228,6 +228,42 @@ export async function getModerationAnalytics(token: string): Promise<ModerationA
   return result as unknown as ModerationAnalytics;
 }
 
+export type CategoryTrend = { category: RadarCategory; current: number; previous: number; rising: boolean };
+export type PatternTrend = CategoryTrend & { district: RadarDistrict };
+export type ModerationTrends = {
+  generated_at: string;
+  window_days: 14;
+  current_from: string;
+  previous_from: string;
+  categories: CategoryTrend[];
+  patterns: PatternTrend[];
+};
+
+function isTrend(item: unknown, needsDistrict: boolean): boolean {
+  if (!item || typeof item !== "object") return false;
+  const value = item as Record<string, unknown>;
+  return radarCategories.includes(value.category as RadarCategory) &&
+    Number.isInteger(value.current) && Number(value.current) >= (needsDistrict ? 3 : 0) &&
+    Number.isInteger(value.previous) && Number(value.previous) >= 0 &&
+    typeof value.rising === "boolean" &&
+    (!needsDistrict || radarDistricts.includes(value.district as RadarDistrict));
+}
+
+export async function getModerationTrends(token: string): Promise<ModerationTrends> {
+  const payload = await send<unknown>("/api/v1/moderation/trends", token);
+  if (!payload || typeof payload !== "object") throw new Error("unavailable");
+  const result = payload as Record<string, unknown>;
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  if (typeof result.generated_at !== "string" || result.window_days !== 14 ||
+      typeof result.current_from !== "string" || !day.test(result.current_from) ||
+      typeof result.previous_from !== "string" || !day.test(result.previous_from) ||
+      !Array.isArray(result.categories) || !result.categories.every((item) => isTrend(item, false)) ||
+      !Array.isArray(result.patterns) || !result.patterns.every((item) => isTrend(item, true))) {
+    throw new Error("unavailable");
+  }
+  return result as unknown as ModerationTrends;
+}
+
 export async function decideModerationReport(
   token: string,
   reportId: string,

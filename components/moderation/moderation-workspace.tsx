@@ -6,6 +6,7 @@ import { createClient } from "../../lib/supabase/client";
 import {
   decideModerationReport,
   getModerationAnalytics,
+  getModerationTrends,
   getModerationAlerts,
   getModerationAudit,
   getModerationQueue,
@@ -17,6 +18,7 @@ import {
   type AlertManagementReason,
   type ModerationAlert,
   type ModerationAnalytics,
+  type ModerationTrends,
   type ModerationAuditEvent,
   type ModerationAction,
   type ModerationReason,
@@ -69,6 +71,7 @@ export function ModerationWorkspace() {
   const [reports, setReports] = useState<ModerationReport[]>([]);
   const [alerts, setAlerts] = useState<ModerationAlert[]>([]);
   const [analytics, setAnalytics] = useState<ModerationAnalytics | null>(null);
+  const [trends, setTrends] = useState<ModerationTrends | null>(null);
   const [auditEvents, setAuditEvents] = useState<ModerationAuditEvent[]>([]);
   const [statusFilter, setStatusFilter] = useState<QueueStatus | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState<RadarCategory | "">("");
@@ -99,16 +102,19 @@ export function ModerationWorkspace() {
     // D7: the email is shown only to the signed-in moderator; others are shown as short opaque IDs.
     setReviewer({ id: session.user.id, email: session.user.email ?? null });
     try {
-      const [nextReports, nextAlerts, nextAudit, nextAnalytics] = await Promise.all([
+      const [nextReports, nextAlerts, nextAudit, nextAnalytics, nextTrends] = await Promise.all([
         getModerationQueue(session.access_token, receivedPreset ? colomboDateDaysAgo(Number(receivedPreset)) : undefined),
         getModerationAlerts(session.access_token),
         getModerationAudit(session.access_token),
         getModerationAnalytics(session.access_token),
+        // Trends are a helper view; if they fail the rest of the workspace still loads.
+        getModerationTrends(session.access_token).catch(() => null),
       ]);
       setReports(nextReports);
       setAlerts(nextAlerts);
       setAuditEvents(nextAudit);
       setAnalytics(nextAnalytics);
+      setTrends(nextTrends);
       setSelectedIds((current) => current.filter((id) => nextReports.some((report) => report.id === id && report.status !== "duplicate_candidate")));
       setActiveId((current) => current && nextReports.some((report) => report.id === current) ? current : nextReports[0]?.id ?? null);
       setState("ready");
@@ -478,7 +484,7 @@ export function ModerationWorkspace() {
               <AlertsPanel alerts={alerts} busy={busy} onManage={manageAlert} />
             </TabPanel>
             <TabPanel idBase="moderation" id="analytics" value={section}>
-              <AnalyticsPanel analytics={analytics} />
+              <AnalyticsPanel analytics={analytics} trends={trends} />
             </TabPanel>
             <TabPanel idBase="moderation" id="audit" value={section}>
               <AuditPanel events={auditEvents} text={text} reviewerId={reviewer?.id ?? null} />

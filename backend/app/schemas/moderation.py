@@ -207,3 +207,29 @@ class ManageAlertReceipt(BaseModel):
     alert_id: UUID
     action: AlertChangeAction
     status: Literal["published", "withdrawn"]
+
+
+class CategoryTrend(BaseModel):
+    category: ScamCategory
+    current: Annotated[int, Field(ge=0)]
+    previous: Annotated[int, Field(ge=0)]
+    rising: bool
+
+
+class PatternTrend(BaseModel):
+    category: ScamCategory
+    district: SriLankaDistrict
+    current: Annotated[int, Field(ge=3)]
+    previous: Annotated[int, Field(ge=0)]
+    rising: bool
+
+
+class ModerationTrends(BaseModel):
+    """Last 14 Sri Lanka days against the 14 before; aggregate counts only."""
+
+    generated_at: datetime
+    window_days: Literal[14]
+    current_from: date
+    previous_from: date
+    categories: Annotated[list[CategoryTrend], Field(max_length=7)]
+    patterns: Annotated[list[PatternTrend], Field(max_length=10)]
