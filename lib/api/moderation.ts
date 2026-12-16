@@ -1,6 +1,6 @@
 import { radarCategories, radarChannels, radarDistricts, type RadarCategory, type RadarChannel, type RadarDistrict, type RadarLocale } from "./radar";
 
-export type ModerationAction = "triage" | "needs_redaction" | "duplicate_candidate" | "rejected";
+export type ModerationAction = "triage" | "needs_redaction" | "duplicate_candidate" | "rejected" | "approved_for_publication";
 export type ModerationReason = "routine_triage" | "redaction_required" | "possible_duplicate" | "submission_policy" | "summary_reviewed" | "duplicate_reviewed_distinct";
 export type AlertManagementAction = "correct_summary" | "withdraw";
 export type AlertManagementReason = "verified_correction" | "privacy_concern" | "outdated_information" | "other_policy";
@@ -158,9 +158,12 @@ async function send<T>(path: string, token: string, body?: unknown): Promise<T> 
   }
 }
 
-export async function getModerationQueue(token: string): Promise<ModerationReport[]> {
+/** `receivedFrom` is a Sri Lanka calendar date (YYYY-MM-DD); omit it for the whole queue. */
+export async function getModerationQueue(token: string, receivedFrom?: string): Promise<ModerationReport[]> {
+  const params = new URLSearchParams({ limit: "50" });
+  if (receivedFrom && /^\d{4}-\d{2}-\d{2}$/.test(receivedFrom)) params.set("received_from", receivedFrom);
   const payload = await send<unknown>(
-    "/api/v1/moderation/reports?limit=50",
+    `/api/v1/moderation/reports?${params.toString()}`,
     token,
   );
   if (!payload || typeof payload !== "object") throw new Error("unavailable");
@@ -239,6 +242,21 @@ export async function decideModerationReport(
   if (!payload || typeof payload !== "object") throw new Error("unavailable");
   const receipt = payload as Record<string, unknown>;
   if (receipt.report_id !== reportId || !activeStatuses.includes(String(receipt.status)) && receipt.status !== "rejected") {
+    throw new Error("unavailable");
+  }
+  return receipt;
+}
+
+/** Closes a report as a confirmed repeat of another, so it can never add to a public count. */
+export async function linkDuplicateReport(token: string, reportId: string, duplicateOf: string) {
+  const payload = await send<unknown>(
+    `/api/v1/moderation/reports/${encodeURIComponent(reportId)}/duplicate-link`,
+    token,
+    { duplicate_of: duplicateOf, confirm_link: true },
+  );
+  if (!payload || typeof payload !== "object") throw new Error("unavailable");
+  const receipt = payload as Record<string, unknown>;
+  if (receipt.report_id !== reportId || receipt.duplicate_of !== duplicateOf || receipt.status !== "rejected") {
     throw new Error("unavailable");
   }
   return receipt;

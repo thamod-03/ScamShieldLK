@@ -17,6 +17,8 @@ The assistant readiness endpoint is `GET /api/v1/assistant/availability`. `POST 
 
 `POST /api/v1/assistant/feedback` accepts only a helpful/not-helpful boolean and the answer language. It stores daily aggregate counts only, with no question, answer, source ID, user ID, or IP; aggregates are removed after 180 days. Apply migrations `202612120012_shared_api_rate_limits.sql` and `202612120014_assistant_feedback_aggregates.sql` to enable the shared rate limit and aggregate store.
 
+Moderation routes require a moderator token. `GET /api/v1/moderation/reports` accepts `limit` (1–50) and an optional `received_from` date (Sri Lanka calendar day). `POST /api/v1/moderation/reports/{id}/decision` accepts `approved_for_publication` only for triaged reports with the `summary_reviewed` reason; it publishes nothing. `POST /api/v1/moderation/reports/{id}/duplicate-link` with `{"duplicate_of": "<uuid>", "confirm_link": true}` closes the report as a confirmed repeat of another report in the same category, so it can never be counted in an alert. State conflicts (a report or alert changed by someone else) return 409. Apply `202612160016_moderation_gaps.sql` first.
+
 Copy `backend/.env.example` to `backend/.env` and set `SCAMSHIELD_ENV` and `SCAMSHIELD_CORS_ORIGINS` as needed. `SCAMSHIELD_CORS_ORIGINS` is a JSON array, for example `["http://localhost:3000"]`. For auth verification, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; for ScamRadar storage, also set `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key only in this backend environment. Never commit `.env` or secrets.
 
 ## Scope and safety

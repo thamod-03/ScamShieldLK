@@ -9,7 +9,7 @@ import type { ModerationScreenCopy } from "../../messages/moderation";
 import { useLocale } from "../localization/locale-provider";
 import { Button, Callout, Card, Checkbox, Field, Select, StatusMessage, Textarea } from "../ui";
 import { categoryLabel, decisionReasons, fill, shortId } from "./moderation-shared";
-import { hasLikelyPrivateData } from "./pii";
+import { hasLikelyName, hasLikelyPrivateData } from "./pii";
 
 export type PublicationDraft = {
   category: RadarCategory;
@@ -34,6 +34,9 @@ export function PublicationPanel({ text, draft, selected, busy, onChange, onRemo
   const dates = selected.map((report) => report.occurred_on).sort();
   const formatDate = (value?: string) => value ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value)) : "—";
   const privacyFlag = hasLikelyPrivateData(draft.summary);
+  // Warnings only: a moderator decides. The API separately refuses contact details and links.
+  const summaryWarning = [privacyFlag && t("moderationPrivacyReview"), hasLikelyName(draft.summary) && text.nameWarning]
+    .filter(Boolean).join(" ") || undefined;
   // Any edit to the draft clears the confirmation, so the moderator re-confirms what is published.
   const edit = (next: Partial<PublicationDraft>) => onChange({ ...next, confirmed: false });
   const canPublish = !busy && selected.length >= 3 && Boolean(draft.summary.trim()) && Boolean(draft.reason) && draft.confirmed;
@@ -91,7 +94,7 @@ export function PublicationPanel({ text, draft, selected, busy, onChange, onRemo
         </Field>
       </div>
 
-      <Field id="publication-summary" label={t("moderationPublicSummary")} error={privacyFlag ? t("moderationPrivacyReview") : undefined}>
+      <Field id="publication-summary" label={t("moderationPublicSummary")} error={summaryWarning}>
         {(props) => <Textarea {...props} rows={5} maxLength={500} value={draft.summary} onChange={(event) => edit({ summary: event.target.value })} />}
       </Field>
 

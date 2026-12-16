@@ -68,7 +68,7 @@ All test data is synthetic. Never add real messages, reports, contact details or
 | Layer | Command | What it covers |
 | --- | --- | --- |
 | API | `cd backend && uv run --locked pytest` | Detector and URL rules (including negation, Sinhala/Tamil phrases and the ReDoS guard), urgent-question rules, token verification, rate-limit failure handling, report and publication validation, personal-data redaction, duplicate matching, and a no-regression check on the evaluation corpus |
-| Frontend | `npm test` | Password, username and redirect rules, and the response checks in `lib/api/` (with `fetch` mocked) |
+| Frontend | `npm test` | Password, username and redirect rules, moderator-side contact and name detection, and the response checks in `lib/api/` (with `fetch` mocked) |
 | Database | `npm run test:db` | pgTAP tests in `supabase/tests/` for RLS, grants, usernames and alert-publication preconditions. Needs the local stack from `npx supabase start`. Each file runs in a rolled-back transaction. |
 
 On Windows, run Vitest from a path with an uppercase drive letter (`D:\...`, not `d:\...`). Otherwise it can load itself twice and fail with "Cannot read properties of undefined (reading 'config')".

@@ -1,6 +1,6 @@
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -268,6 +268,7 @@ async def list_moderation_reports(
     settings: Settings,
     *,
     limit: int,
+    received_from: date | None = None,
 ) -> list[dict[str, object]]:
     base_url = _base_url(settings)
     fields = (
@@ -283,6 +284,12 @@ async def list_moderation_reports(
                 "approved_for_publication)",
             ),
             ("delete_at", f"gt.{datetime.now(UTC).isoformat()}"),
+            *(
+                # Midnight in Sri Lanka time on the chosen day.
+                [("created_at", f"gte.{received_from.isoformat()}T00:00:00+05:30")]
+                if received_from
+                else []
+            ),
             ("order", "created_at.asc"),
             ("limit", str(limit)),
         ]
@@ -404,6 +411,23 @@ async def record_moderation_decision(
             "p_moderator_id": str(moderator_id),
             "p_action": decision.action,
             "p_reason": decision.reason,
+        },
+        settings,
+    )
+
+
+async def link_duplicate_report(
+    report_id: UUID,
+    duplicate_of: UUID,
+    moderator_id: UUID,
+    settings: Settings,
+) -> dict[str, object]:
+    return await _call_moderation_rpc(
+        "scamshield_link_duplicate_report",
+        {
+            "p_report_id": str(report_id),
+            "p_duplicate_of": str(duplicate_of),
+            "p_moderator_id": str(moderator_id),
         },
         settings,
     )

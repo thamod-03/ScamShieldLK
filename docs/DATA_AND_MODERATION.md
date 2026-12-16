@@ -20,10 +20,12 @@ This document describes a proposed model. Do not create persistent storage until
 submitted → triage → needs_redaction | duplicate_candidate | rejected
 needs_redaction → triage
 duplicate_candidate → triage (after review) | rejected
-triage → approved_for_publication → published → corrected/withdrawn
+any open status → rejected with duplicate_of (confirmed duplicate link, RW-21)
+triage → approved_for_publication (single-report approval, RW-21) → published → corrected/withdrawn
+approved_for_publication → triage (undo approval)
 ```
 
-Only authorized moderators can transition to `approved_for_publication` or `published`. Reports marked `duplicate_candidate` cannot be included in an alert until a moderator explicitly reviews them as distinct and returns them to triage; a dedicated audit reason records this decision, and the publication RPC independently enforces eligible states. Require a deliberate confirmation before publication and record an audit event for every decision. Reporters should see only their own report status when authenticated; public users see only approved alerts.
+Only authorized moderators can transition to `approved_for_publication` or `published`. Reports marked `duplicate_candidate` cannot be included in an alert until a moderator explicitly reviews them as distinct and returns them to triage; a dedicated audit reason records this decision, and the publication RPC independently enforces eligible states. Approval (`approved_for_publication`) is a per-report review step allowed only from `triage` with the `summary_reviewed` reason; it publishes nothing. A moderator can also close a report as a confirmed repeat of another open or published report in the same category (`scamshield_link_duplicate_report`, after an explicit confirmation): the report becomes `rejected`, `reports.duplicate_of` records the original, the audit reason is `duplicate_confirmed`, and it can never be counted in an alert. Require a deliberate confirmation before publication and record an audit event for every decision. Reporters should see only their own report status when authenticated; public users see only approved alerts.
 
 ## Public alert contract
 

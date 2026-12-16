@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Eye, EyeOff, FileText, History, Mail, Plus, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Eye, EyeOff, FileText, History, Link2, Mail, Plus, X } from "lucide-react";
 import type { ModerationAction, ModerationAuditEvent, ModerationReason, ModerationReport } from "../../lib/api/moderation";
 import { districtName } from "../../lib/i18n/district-names";
 import type { MessageKey } from "../../messages/en";
 import type { ModerationScreenCopy } from "../../messages/moderation";
 import { useLocale } from "../localization/locale-provider";
-import { Badge, Button, Card, Field, Select, Timeline } from "../ui";
+import { Badge, Button, Card, Checkbox, Field, Select, Timeline } from "../ui";
 import { categoryLabel, decisionReasons, fill, shortId, StatusBadge } from "./moderation-shared";
 import { segmentPrivateText, type PiiType } from "./pii";
 
-const PII_TYPES: PiiType[] = ["email", "phone", "number", "url"];
+const PII_TYPES: PiiType[] = ["email", "phone", "number", "url", "name"];
 
-export function ReportDetail({ report, text, auditEvents, reviewerId, evidenceUrl, inGroup, busy, onDecide, onToggleGroup, onDraftSummary, onRevealEvidence, onHideEvidence, onOpenReport, canOpenReport }: {
+export function ReportDetail({ report, text, auditEvents, reviewerId, evidenceUrl, inGroup, busy, linkCandidates, onDecide, onLinkDuplicate, onToggleGroup, onDraftSummary, onRevealEvidence, onHideEvidence, onOpenReport, canOpenReport }: {
   report: ModerationReport;
   text: ModerationScreenCopy;
   auditEvents: ModerationAuditEvent[];
@@ -21,7 +21,10 @@ export function ReportDetail({ report, text, auditEvents, reviewerId, evidenceUr
   evidenceUrl: string | undefined;
   inGroup: boolean;
   busy: boolean;
+  /** Other open reports in the same category, suggested duplicates first. */
+  linkCandidates: ModerationReport[];
   onDecide: (action: ModerationAction, reason: ModerationReason) => void;
+  onLinkDuplicate: (duplicateOf: string) => void;
   onToggleGroup: () => void;
   onDraftSummary: () => void;
   onRevealEvidence: () => void;
@@ -31,13 +34,17 @@ export function ReportDetail({ report, text, auditEvents, reviewerId, evidenceUr
 }) {
   const { locale, t } = useLocale();
   // Local display toggles only; never persisted (UI-13).
-  const [masked, setMasked] = useState<Record<PiiType, boolean>>({ email: true, phone: true, number: true, url: true });
+  const [masked, setMasked] = useState<Record<PiiType, boolean>>({ email: true, phone: true, number: true, url: true, name: true });
   const [reason, setReason] = useState<ModerationReason | "">("");
+  const [linkTarget, setLinkTarget] = useState("");
+  const [linkConfirmed, setLinkConfirmed] = useState(false);
 
   const segments = report.description ? segmentPrivateText(report.description) : [];
   const counts = PII_TYPES.reduce((acc, type) => ({ ...acc, [type]: segments.filter((segment) => segment.type === type).length }), {} as Record<PiiType, number>);
-  const maskLabels: Record<PiiType, string> = { email: text.maskEmail, phone: text.maskPhone, number: text.maskNumber, url: text.maskUrl };
+  const maskLabels: Record<PiiType, string> = { email: text.maskEmail, phone: text.maskPhone, number: text.maskNumber, url: text.maskUrl, name: text.maskName };
   const isDuplicate = report.status === "duplicate_candidate";
+  const isTriaged = report.status === "triage";
+  const isApproved = report.status === "approved_for_publication";
   const formatDate = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
   const formatTimestamp = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" }).format(new Date(value));
   const reportEvents = auditEvents
@@ -188,6 +195,71 @@ export function ReportDetail({ report, text, auditEvents, reviewerId, evidenceUr
           <Button variant="outline" disabled={busy || !reason} onClick={() => decide("duplicate_candidate")}>{t("moderationMarkDuplicate")}</Button>
           <Button variant="destructive-outline" disabled={busy || !reason} onClick={() => decide("rejected")}>{t("moderationReject")}</Button>
         </div>
+      </section>
+
+      <section aria-labelledby="report-approve-heading" className="grid gap-2 rounded-xl bg-surface-container-low p-4">
+        <h3 id="report-approve-heading" className="m-0 flex items-center gap-2 font-label text-label-lg text-on-surface">
+          <BadgeCheck size={16} aria-hidden="true" />{text.approve}
+        </h3>
+        {isApproved ? (
+          <p className="m-0 text-body-md text-on-surface-variant">{text.approvedNote}</p>
+        ) : (
+          <>
+            <p id="report-approve-hint" className="m-0 text-body-md text-on-surface-variant">{isTriaged ? text.approveHint : text.approveNeedsTriage}</p>
+            <Button
+              variant="soft"
+              className="justify-self-start"
+              icon={<BadgeCheck size={16} aria-hidden="true" />}
+              aria-describedby="report-approve-hint"
+              disabled={busy || !isTriaged}
+              onClick={() => onDecide("approved_for_publication", "summary_reviewed")}
+            >
+              {text.approve}
+            </Button>
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="report-link-heading" className="grid gap-3 rounded-xl border border-outline-variant p-4">
+        <h3 id="report-link-heading" className="m-0 flex items-center gap-2 font-label text-label-lg text-on-surface">
+          <Link2 size={16} aria-hidden="true" />{text.linkTitle}
+        </h3>
+        <p className="m-0 text-body-md text-on-surface-variant">{text.linkHint}</p>
+        {linkCandidates.length === 0 ? (
+          <p className="m-0 text-body-md text-on-surface-variant">{text.linkNone}</p>
+        ) : (
+          <>
+            <Field id="report-link-target" label={text.linkTarget}>
+              {(props) => (
+                <Select {...props} value={linkTarget} disabled={busy} onChange={(event) => { setLinkTarget(event.target.value); setLinkConfirmed(false); }}>
+                  <option value="">{text.linkChoose}</option>
+                  {linkCandidates.map((candidate) => (
+                    <option key={candidate.id} value={candidate.id}>
+                      {shortId(candidate.id)} · {formatDate(candidate.occurred_on)} · {candidate.district ? districtName(candidate.district, locale) : t("radarNoDistrict")}
+                      {report.possible_duplicate_ids.includes(candidate.id) ? ` (${text.linkSuggested})` : ""}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Checkbox
+              id="report-link-confirm"
+              label={text.linkConfirm}
+              checked={linkConfirmed}
+              disabled={busy || !linkTarget}
+              onChange={(event) => setLinkConfirmed(event.target.checked)}
+            />
+            <Button
+              variant="destructive-outline"
+              className="justify-self-start"
+              icon={<Link2 size={16} aria-hidden="true" />}
+              disabled={busy || !linkTarget || !linkConfirmed}
+              onClick={() => onLinkDuplicate(linkTarget)}
+            >
+              {text.linkAction}
+            </Button>
+          </>
+        )}
       </section>
 
       <section aria-labelledby="report-timeline-heading">

@@ -10,6 +10,7 @@ import {
   getModerationAudit,
   getModerationQueue,
   getModerationEvidenceUrl,
+  linkDuplicateReport,
   manageModeratedAlert,
   publishModeratedAlert,
   type AlertManagementAction,
@@ -40,6 +41,14 @@ type ActionError = "conflict" | "invalid" | "privacy_review" | "unavailable" | n
 type Section = "queue" | "alerts" | "analytics" | "audit";
 type Reviewer = { id: string; email: string | null };
 
+const RECEIVED_PRESETS = ["7", "30", "90"] as const;
+type ReceivedPreset = typeof RECEIVED_PRESETS[number] | "";
+
+/** The Sri Lanka calendar date `days` days ago, as YYYY-MM-DD. */
+function colomboDateDaysAgo(days: number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(new Date(Date.now() - days * 86_400_000));
+}
+
 const errorKey: Record<Exclude<ActionError, null>, MessageKey> = {
   conflict: "moderationConflict",
   privacy_review: "moderationPrivacyReview",
@@ -65,10 +74,13 @@ export function ModerationWorkspace() {
   const [categoryFilter, setCategoryFilter] = useState<RadarCategory | "">("");
   const [districtFilter, setDistrictFilter] = useState<RadarDistrict | "">("");
   const [query, setQuery] = useState("");
+  const [receivedPreset, setReceivedPreset] = useState<ReceivedPreset>("");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<PublicationDraft>({ category: "other", district: "", language: locale, summary: "", reason: "", confirmed: false });
   const [actionError, setActionError] = useState<ActionError>(null);
+  // Overrides the generic message for a specific action's conflict.
+  const [actionErrorText, setActionErrorText] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [evidenceUrls, setEvidenceUrls] = useState<Record<string, string>>({});
@@ -88,7 +100,7 @@ export function ModerationWorkspace() {
     setReviewer({ id: session.user.id, email: session.user.email ?? null });
     try {
       const [nextReports, nextAlerts, nextAudit, nextAnalytics] = await Promise.all([
-        getModerationQueue(session.access_token),
+        getModerationQueue(session.access_token, receivedPreset ? colomboDateDaysAgo(Number(receivedPreset)) : undefined),
         getModerationAlerts(session.access_token),
         getModerationAudit(session.access_token),
         getModerationAnalytics(session.access_token),
@@ -104,7 +116,7 @@ export function ModerationWorkspace() {
       const code = caught instanceof Error ? caught.message : "unavailable";
       setState(code === "sign_in" ? "signin" : code === "forbidden" ? "forbidden" : "unavailable");
     }
-  }, []);
+  }, [receivedPreset]);
 
   useEffect(() => {
     let active = true;
@@ -122,9 +134,10 @@ export function ModerationWorkspace() {
   }
 
   /** Shared error handling for every write. Returns true on success. */
-  async function run(write: (token: string) => Promise<unknown>, successNotice: string): Promise<boolean> {
+  async function run(write: (token: string) => Promise<unknown>, successNotice: string, conflictText = ""): Promise<boolean> {
     setBusy(true);
     setActionError(null);
+    setActionErrorText("");
     setNotice("");
     try {
       await write(await tokenOrFail());
@@ -140,6 +153,7 @@ export function ModerationWorkspace() {
         await load();
       }
       setActionError(toActionError(code));
+      if (code === "conflict" && conflictText) setActionErrorText(conflictText);
       return false;
     } finally {
       setBusy(false);
@@ -173,6 +187,14 @@ export function ModerationWorkspace() {
   async function decide(reportId: string, action: ModerationAction, reason: ModerationReason) {
     const saved = await run((token) => decideModerationReport(token, reportId, action, reason), t("moderationDecisionSaved"));
     if (saved && action === "duplicate_candidate") {
+      setSelectedIds((current) => current.filter((id) => id !== reportId));
+      setDraft((current) => ({ ...current, confirmed: false }));
+    }
+  }
+
+  async function linkDuplicate(reportId: string, duplicateOf: string) {
+    const saved = await run((token) => linkDuplicateReport(token, reportId, duplicateOf), text.linkDone, text.linkConflict);
+    if (saved) {
       setSelectedIds((current) => current.filter((id) => id !== reportId));
       setDraft((current) => ({ ...current, confirmed: false }));
     }
@@ -255,6 +277,12 @@ export function ModerationWorkspace() {
     return haystack.includes(needle);
   });
   const activeReport = reports.find((report) => report.id === activeId) ?? null;
+  const linkCandidates = activeReport
+    ? reports
+      .filter((report) => report.id !== activeReport.id && report.category === activeReport.category)
+      .sort((a, b) => Number(activeReport.possible_duplicate_ids.includes(b.id)) - Number(activeReport.possible_duplicate_ids.includes(a.id)) ||
+        a.occurred_on.localeCompare(b.occurred_on))
+    : [];
   const selectedReports = reports.filter((report) => selectedIds.includes(report.id));
 
   function handleRowKeys(event: KeyboardEvent<HTMLTableSectionElement>) {
@@ -303,7 +331,7 @@ export function ModerationWorkspace() {
             <div className="mb-4 grid gap-2" aria-live="polite">
               {busy && <StatusMessage state="loading">{t("moderationSaving")}</StatusMessage>}
               {notice && <StatusMessage state="success">{notice}</StatusMessage>}
-              {actionError && <StatusMessage state="error">{t(errorKey[actionError])}</StatusMessage>}
+              {actionError && <StatusMessage state="error">{actionErrorText || t(errorKey[actionError])}</StatusMessage>}
             </div>
 
             <Tabs idBase="moderation" label={text.sectionsLabel} items={tabs} value={section} onChange={setSection} className="mb-6" />
@@ -324,7 +352,7 @@ export function ModerationWorkspace() {
                     ...queueStatuses.map((status) => ({ value: status, label: `${t(`moderationStatus_${status}` as MessageKey)} (${statusCounts[status] ?? 0})` })),
                   ]}
                 />
-                <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
                   <Field id="moderation-search" label={text.search}>
                     {(props) => (
                       <div className="relative">
@@ -346,6 +374,15 @@ export function ModerationWorkspace() {
                       <Select {...props} value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value as RadarDistrict | "")}>
                         <option value="">{t("radarAllDistricts")}</option>
                         {radarDistricts.map((item) => <option key={item} value={item}>{districtName(item, locale)}</option>)}
+                      </Select>
+                    )}
+                  </Field>
+                  {/* Server-side: the queue is reloaded with only reports received since that date. */}
+                  <Field id="moderation-received" label={text.receivedFilter}>
+                    {(props) => (
+                      <Select {...props} value={receivedPreset} disabled={busy} onChange={(event) => setReceivedPreset(event.target.value as ReceivedPreset)}>
+                        <option value="">{text.receivedAny}</option>
+                        {RECEIVED_PRESETS.map((days) => <option key={days} value={days}>{fill(text.receivedLast, { days })}</option>)}
                       </Select>
                     )}
                   </Field>
@@ -413,7 +450,9 @@ export function ModerationWorkspace() {
                     evidenceUrl={evidenceUrls[activeReport.id]}
                     inGroup={selectedIds.includes(activeReport.id)}
                     busy={busy}
+                    linkCandidates={linkCandidates}
                     onDecide={(action, reason) => void decide(activeReport.id, action, reason)}
+                    onLinkDuplicate={(duplicateOf) => void linkDuplicate(activeReport.id, duplicateOf)}
                     onToggleGroup={() => toggleGroup(activeReport.id)}
                     onDraftSummary={() => draftFromReport(activeReport)}
                     onRevealEvidence={() => void revealEvidence(activeReport.id)}

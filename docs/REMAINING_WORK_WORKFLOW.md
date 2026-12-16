@@ -27,7 +27,7 @@ The slices are a way to organise the work, not product phases. Every slice works
 
 **What is not true yet:**
 
-- **Never run for real:** none of the database-backed features have been used against a real Supabase project. All 15 migrations are unapplied, and the auth email flows are untested.
+- **Never run for real:** none of the database-backed features have been used against a real Supabase project. All 16 migrations are unapplied, and the auth email flows are untested.
 - **No deployment:** there are no staging or production hosts, no deployment config and no API container.
 - **Off by default:**
   - ScamRadar report intake;
@@ -111,7 +111,7 @@ RW-01, RW-07, RW-13 (with generic contacts), RW-29 and the tooling part of RW-25
 **Goal:** any developer or agent can run the web app, the API and a local Supabase together, with every migration applied. Most slices below need this.
 
 **Scope:**
-- Run the Supabase CLI locally (`supabase start`) using the existing `supabase/config.toml`, and apply all 15 migrations in order. Fix any migration that fails on a clean database.
+- Run the Supabase CLI locally (`supabase start`) using the existing `supabase/config.toml`, and apply all 16 migrations in order. Fix any migration that fails on a clean database.
 - Add `supabase/seed.sql`, for local use only. It holds fictional accounts: one moderator, one source reviewer and one ordinary user, plus a few fictional reports, all clearly marked as fictional. Never apply it to staging or production.
 - Document the local `.env.local` and `backend/.env` values in the README. Include the email-testing inbox (Inbucket) so sign-up and reset emails can be followed locally.
 - Document SQL snippets for granting the moderator and source-reviewer roles by UUID, and reference them from the runbook.
@@ -199,7 +199,7 @@ RW-01, RW-07, RW-13 (with generic contacts), RW-29 and the tooling part of RW-25
 **Agent + owner (D11, credentials)** · `chore/staging-auth` · Depends on: RW-26 for the staging host; RW-01
 
 **Scope:**
-- **Apply migrations:** all 15, including `202612130015_account_usernames.sql`, to the staging Supabase project, following runbook step 3.
+- **Apply migrations:** all 16, including `202612130015_account_usernames.sql` and `202612160016_moderation_gaps.sql`, to the staging Supabase project, following runbook step 3.
 - **Configure Supabase Auth** as in runbook step 5:
   - confirm-email turned on;
   - email templates that use `token_hash`;
@@ -646,7 +646,7 @@ A slice is done when:
 | RW-17 | Academy content expansion | D19 | Not started | |
 | RW-18 | Knowledge checks and badges | D18 | Not started | |
 | RW-20 | ScamRadar on staging | Credentials | Not started | |
-| RW-21 | Moderation workspace gaps | Agent | Not started | |
+| RW-21 | Moderation workspace gaps | Agent | Done (local stack; staging with RW-20) | Single-report approval, confirmed duplicate link, received-date filter, title-based name warning; migration 16 also fixes 503-instead-of-409 on stale decisions |
 | RW-22 | AI-assisted moderation hints | Provider review | Not started | |
 | RW-23 | Emerging-pattern analytics | Agent | Not started | |
 | RW-24 | Policy pages | D20 | Not started | |
