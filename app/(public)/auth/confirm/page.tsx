@@ -1,6 +1,11 @@
 import { AuthPage } from "../../../../components/auth/auth-page";
 import { ConfirmLinkForm } from "../../../../components/auth/confirm-link-form";
 import { param, type SearchParams } from "../../../../lib/auth/search-params";
+import { titleMetadata } from "../../../../lib/i18n/page-metadata";
+
+export function generateMetadata() {
+  return titleMetadata("/auth/confirm");
+}
 
 /**
  * Landing page for links in Supabase Auth emails (sign-up confirmation and password reset).

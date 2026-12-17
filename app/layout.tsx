@@ -4,21 +4,23 @@ import { connection } from "next/server";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { LocaleProvider } from "../components/localization/locale-provider";
+import { DocumentTitle } from "../components/localization/document-title";
 import { isLocale, LOCALE_COOKIE } from "../lib/i18n/locale-preference";
+import { homeTitles } from "../lib/i18n/page-titles";
 
 const localizedMetadata = {
   en: {
-    title: "ScamShield LK — Digital safety for Sri Lanka",
+    title: homeTitles.en,
     description: "Check suspicious messages, learn common scam warning signs, and explore anonymized community patterns.",
     locale: "en_LK",
   },
   si: {
-    title: "ScamShield LK — ශ්‍රී ලංකාවේ ඩිජිටල් ආරක්ෂාව",
+    title: homeTitles.si,
     description: "සැක සහිත පණිවිඩ පරීක්ෂා කර, වංචා අනතුරු ඇඟවීම් හඳුනාගෙන, නිර්නාමික ප්‍රජා රටා ගවේෂණය කරන්න.",
     locale: "si_LK",
   },
   ta: {
-    title: "ScamShield LK — இலங்கையின் டிஜிட்டல் பாதுகாப்பு",
+    title: homeTitles.ta,
     description: "சந்தேகத்திற்குரிய செய்திகளைச் சரிபார்த்து, மோசடி எச்சரிக்கை அறிகுறிகளைக் கற்றுக் கொண்டு, பெயரறியாத சமூகப் போக்குகளைப் பாருங்கள்.",
     locale: "ta_LK",
   },
@@ -71,6 +73,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} className={fontVariables}>
       <body>
         <LocaleProvider initialLocale={locale} hasCookiePreference={isLocale(stored)}>
+          <DocumentTitle />
           {children}
         </LocaleProvider>
       </body>

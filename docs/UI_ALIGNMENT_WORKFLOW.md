@@ -434,7 +434,7 @@ The product owner reversed D1 and D2 on 2026-12-12.
   - **Fixed in RW-03:**
     - Lesson text-size buttons: the visible "A−/A/A+" did not match their `aria-label` (WCAG 2.5.3, axe `label-content-name-mismatch`). The names are now screen-reader-only text.
     - Tamil at 360 px scrolled sideways on `/`, `/academy` and `/radar`. `Button`/`LinkButton` now cap at `max-w-full` and wrap long labels; the `PageHeader` actions and `CardHeader` trailing slots cap at full width; the `PageHeader` title uses a 20rem flex basis (so actions wrap underneath instead of squeezing the h1) and breaks a word that is wider than the screen; the ScamRadar card date line and "last updated" line wrap.
-  - **Observed, not changed:** after client-side navigation focus stays on the link that was used, and Next.js's route announcer reads the new page's h1. That is acceptable, but every page shares one `<title>` (WCAG 2.4.2): follow-up `fix/page-titles` adds localized per-page titles.
+  - **Observed, not changed:** after client-side navigation focus stays on the link that was used, and Next.js's route announcer reads the new page's h1. That is acceptable. Every page used to share one `<title>` (WCAG 2.4.2); `fix/page-titles` gives each route a localized title ("Scam Academy · ScamShield LK", the lesson name on lesson and quiz pages, the not-found heading on unknown URLs) that follows a language switch. `e2e/titles.spec.ts` checks it.
   - **Still needs people:** a manual screen-reader walkthrough with NVDA and TalkBack/VoiceOver, and a side-by-side review of the CI screenshots against each `screen.png`. Record findings here.
 
 **Accepted deviations from the Stitch screens:**
