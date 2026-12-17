@@ -226,6 +226,7 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
           {analysis.explanation && (
             <section aria-labelledby="result-ai-heading" className="mt-4">
               <h3 id="result-ai-heading" className="m-0 text-title-lg text-on-surface">{copy.aiExplanationTitle}</h3>
+              <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{copy.aiExplanationNote}</p>
               <p className="mt-1 mb-0">{analysis.explanation.summary}</p>
               {analysis.explanation.signal_explanations.length > 0 && (
                 <ul className="mt-2 mb-0 grid gap-1 pl-5">
