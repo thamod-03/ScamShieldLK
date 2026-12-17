@@ -7,7 +7,7 @@ const valid = {
   signals: [{ code: "credential_request" }],
   safe_next_steps: ["do_not_share_credentials", "verify_independently"],
   limitations: ["rules_are_not_proof"],
-  rules_version: "text-rules-v3",
+  rules_version: "text-rules-v4",
   retention: "not_stored",
 };
 
