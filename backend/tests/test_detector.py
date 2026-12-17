@@ -119,3 +119,20 @@ def test_income_pattern_has_no_polynomial_backtracking() -> None:
     start = time.perf_counter()
     analyze(hostile[:5000])
     assert time.perf_counter() - start < 1.0
+
+def test_invisible_joiners_do_not_hide_tamil_phrases() -> None:
+    # Tamil OCR and some keyboards add U+200C after a pulli; the phrase must still match.
+    text = (
+        "\u0b95\u0b9f\u0bcd\u0b9f\u0ba3\u0bae\u0bcd\u200c "
+        "\u0b9a\u0bc6\u0bb2\u0bc1\u0ba4\u0bcd\u0ba4\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd\u200c."
+    )
+    assert SignalCode.ADVANCE_PAYMENT_REQUEST in codes(text, "ta")
+
+
+def test_sinhala_zero_width_joiner_is_kept() -> None:
+    # "අදම ක්‍රියා කරන්න" needs U+200D; removing it would break the urgency phrase.
+    text = (
+        "\u0d85\u0daf\u0db8 "
+        "\u0d9a\u0dca\u200d\u0dbb\u0dd2\u0dba\u0dcf \u0d9a\u0dbb\u0db1\u0dca\u0db1."
+    )
+    assert SignalCode.URGENCY_PRESSURE in codes(text, "si")

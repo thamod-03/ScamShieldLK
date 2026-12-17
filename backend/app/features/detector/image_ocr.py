@@ -10,7 +10,7 @@ from typing import Literal
 from PIL import Image, ImageOps
 
 from app.core.config import Settings
-from app.features.detector.service import analyze_message
+from app.features.detector.service import RULES_VERSION, analyze_message
 from app.schemas.analysis import (
     AnalysisRequest,
     AnalysisResponse,
@@ -26,6 +26,30 @@ _MAX_ANALYSIS_TEXT_CHARS = 5_000
 _CONTENT_TYPES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 _TESSERACT_LANGUAGES = {"en": "eng", "si": "sin", "ta": "tam"}
 _CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+# A single OCR line break may be where the screenshot wrapped (a phrase continues) or a real
+# break (a sender line, a "do not share" disclaimer). Both readings are analyzed and the more
+# cautious result is kept, so wrapping cannot hide a phrase and joining cannot widen negation.
+_WRAPPED_LINE = re.compile(r"[ \t]*(?<!\n)\n(?!\n)[ \t]*")
+_BLANK_LINES = re.compile(r"\n\s*\n")
+OCR_RULES_VERSION = f"{RULES_VERSION}+local-ocr-v2"
+
+
+_RISK_ORDER = {
+    RiskLevel.INCONCLUSIVE: 0,
+    RiskLevel.LOW_RISK: 1,
+    RiskLevel.SUSPICIOUS: 2,
+    RiskLevel.HIGH_RISK: 3,
+}
+
+
+def normalize_line_endings(text: str) -> str:
+    # Tesseract on Windows ends lines with \r\n; treat every line ending the same way.
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def join_wrapped_lines(text: str) -> str:
+    text = normalize_line_endings(text)
+    return _WRAPPED_LINE.sub(" ", _BLANK_LINES.sub("\n\n", text)).replace("\n\n", "\n")
 
 
 class InvalidScreenshot(Exception):
@@ -153,7 +177,7 @@ def _inconclusive_analysis(
         signals=[],
         safe_next_steps=[NextStepCode.TREAT_AS_INCONCLUSIVE, NextStepCode.VERIFY_INDEPENDENTLY],
         limitations=sorted(limitations, key=lambda item: item.value),
-        rules_version="text-rules-v1+local-ocr-v1",
+        rules_version=OCR_RULES_VERSION,
         retention="not_stored",
     )
 
@@ -183,21 +207,27 @@ def analyze_screenshot(
             analysis=_inconclusive_analysis(language, LimitationCode.OCR_NO_TEXT_EXTRACTED),
         )
 
-    truncated = len(extracted) > _MAX_ANALYSIS_TEXT_CHARS
-    request = AnalysisRequest(
-        input_type="message",
-        text=extracted[:_MAX_ANALYSIS_TEXT_CHARS],
-        language_hint=language,
-        explanation_consent=False,
+    readings = (normalize_line_endings(extracted), join_wrapped_lines(extracted))
+    truncated = len(readings[0]) > _MAX_ANALYSIS_TEXT_CHARS
+    analysis = max(
+        (
+            analyze_message(AnalysisRequest(
+                input_type="message",
+                text=reading[:_MAX_ANALYSIS_TEXT_CHARS],
+                language_hint=language,
+                explanation_consent=False,
+            ))
+            for reading in readings
+        ),
+        key=lambda result: (_RISK_ORDER[result.risk], len(result.signals)),
     )
-    analysis = analyze_message(request)
     limitations = set(analysis.limitations)
     limitations.add(LimitationCode.OCR_QUALITY_UNVALIDATED)
     if truncated:
         limitations.add(LimitationCode.OCR_TEXT_TRUNCATED)
     analysis = analysis.model_copy(update={
         "limitations": sorted(limitations, key=lambda item: item.value),
-        "rules_version": "text-rules-v1+local-ocr-v1",
+        "rules_version": OCR_RULES_VERSION,
         "explanation": None,
     })
     return ImageAnalysisResponse(ocr_status="completed", analysis=analysis)

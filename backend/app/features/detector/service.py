@@ -1,5 +1,6 @@
 ﻿import ipaddress
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from app.schemas.analysis import (
@@ -13,7 +14,17 @@ from app.schemas.analysis import (
     UrlAnalysisRequest,
 )
 
-RULES_VERSION = "text-rules-v3"
+RULES_VERSION = "text-rules-v4"
+
+# Invisible characters that carry no meaning for these rules but split phrases: Tamil OCR and
+# some keyboards put U+200C after a pulli. U+200D (ZWJ) is kept: Sinhala needs it (e.g. ක්‍රියා).
+_INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u2060\ufeff"))
+
+
+def normalize_text(text: str) -> str:
+    """NFC-normalize and drop invisible joiners so equivalent spellings match the same rules."""
+    return unicodedata.normalize("NFC", text).translate(_INVISIBLE)
+
 
 _CREDENTIAL_REQUESTS = (
     re.compile(
@@ -99,7 +110,7 @@ def _has_unnegated_match(patterns: tuple[re.Pattern[str], ...], text: str) -> bo
 
 def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
     """Return advisory rule indicators without retaining or echoing submitted text."""
-    text = request.text
+    text = normalize_text(request.text)
     folded = text.casefold()
     signals: set[SignalCode] = set()
 
