@@ -8,11 +8,12 @@ from urllib.request import Request, urlopen
 
 from pydantic import ValidationError
 
+from app.core import groq
 from app.core.config import Settings
 from app.schemas.analysis import GeneratedExplanation, RiskLevel, SignalCode
 
 Locale = Literal["en", "si", "ta"]
-_MAX_RESPONSE_BYTES = 8_192
+_MAX_RESPONSE_BYTES = groq.MAX_RESPONSE_BYTES
 _UNSAFE_OUTPUT = re.compile(r"(?:https?://|www\.|(?:\+?\d[\s().-]*){7,})", re.IGNORECASE)
 
 
@@ -51,7 +52,9 @@ async def explain_signals(
             },
         ],
         "temperature": 0,
-        "max_completion_tokens": 350,
+        # Room for brief hidden reasoning plus a Sinhala/Tamil answer (350 was cut off).
+        "max_completion_tokens": 1_500,
+        **groq.reasoning_options(settings.groq_model),
         "response_format": {
             "type": "json_schema",
             "json_schema": {
@@ -86,10 +89,7 @@ async def explain_signals(
     request = Request(
         "https://api.groq.com/openai/v1/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {settings.groq_api_key}",
-            "Content-Type": "application/json",
-        },
+        headers=groq.headers(settings.groq_api_key),
         method="POST",
     )
     try:

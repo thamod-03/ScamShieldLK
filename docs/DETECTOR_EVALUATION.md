@@ -40,4 +40,27 @@ Fixed in `text-rules-v4` / `local-ocr-v2`:
 
 Still open: Sinhala recognition accuracy (consider image upscaling/binarization or a different model, measured on a reviewed set), and a reviewed screenshot corpus in all three languages before OCR is enabled for users (RW-10, D19).
 
+## Groq explanation and Safety Assistant local check (2026-12-17)
+
+Groq `openai/gpt-oss-20b` (the configured model), local Supabase, fictional inputs. Assistant sources were three local-only test records (publisher "ScamShield LK local test (not a real source)", `https://example.test/...` URLs) proposed and approved through the reviewer API for this check only (revoke them, or reset the local database, afterwards). They are not real guidance and must never be approved outside a local stack.
+
+| Check | Result |
+|---|---|
+| AI explanation, en/si/ta, with consent | Returned in 1.4–5 s; only risk, signal codes and language were sent |
+| AI explanation without consent, or inconclusive result | No provider call |
+| Assistant, short keyword questions (en/si/ta) | Cited answers |
+| Assistant, natural questions ("Should I share my OTP with a caller from my bank?", Sinhala and Tamil equivalents) | Abstained before the fix, cited answers after |
+| Assistant, unrelated question (income tax) | Abstained, no provider call |
+| Assistant, question containing an OTP-like number and a phone number | Answered; the redacted values were not echoed |
+| `/assistant` page in English and Tamil | Answer, citation chip and excerpts shown; Tamil shows the draft-translation notice |
+
+Fixed:
+
+- Groq's edge returned 403 (error 1010) for Python's default `urllib` User-Agent. Provider calls now send `ScamShieldLK-API/1.0` (`app/core/groq.py`).
+- `gpt-oss` models spent most of the 350–600 token budget on reasoning, so answers were cut off (`finish_reason: length`) and Sinhala/Tamil failed JSON validation. Calls to `openai/gpt-oss*` now send `reasoning_effort: low` and `include_reasoning: false`, token caps are 1,500 (explanations) and 2,000 (assistant), and the response size cap is 32 KB.
+- Retrieval required every question word to appear in one excerpt, so nearly every natural question abstained. Migration `202612170018_assistant_search_terms.sql` matches on meaningful words instead (see F-06).
+- The detector result now says the AI explanation is written by an AI model from the listed signals, can contain mistakes and does not change the result.
+
+Still open: Sinhala and Tamil retrieval matches exact words only, so differently inflected forms can miss; generated Sinhala and Tamil answers have not had fluent review; real sources need the D19 approver and the source packet.
+
 These results describe a small fictional corpus. Expand to independent legitimate lookalikes and scams before setting performance thresholds. Record Sinhala and Tamil baselines only after fluent reviewers label the examples and review the guidance. Include permitted public examples once their reuse terms and provenance are recorded.

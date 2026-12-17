@@ -6,13 +6,14 @@ from urllib.request import Request, urlopen
 
 from pydantic import ValidationError
 
+from app.core import groq
 from app.core.config import Settings
 from app.schemas.assistant import (
     AssistantSourceCitation,
     GeneratedAssistantAnswer,
 )
 
-_MAX_RESPONSE_BYTES = 8_192
+_MAX_RESPONSE_BYTES = groq.MAX_RESPONSE_BYTES
 _UNSAFE_OUTPUT = re.compile(r"(?:https?://|www\.|(?:\+?\d[\s().-]*){7,})", re.IGNORECASE)
 _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 _CREDENTIAL_VALUE = re.compile(
@@ -93,7 +94,9 @@ async def generate_grounded_answer(
             },
         ],
         "temperature": 0,
-        "max_completion_tokens": 650,
+        # Room for brief hidden reasoning plus a cited Sinhala/Tamil answer.
+        "max_completion_tokens": 2_000,
+        **groq.reasoning_options(settings.groq_model),
         "response_format": {
             "type": "json_schema",
             "json_schema": {
@@ -118,10 +121,7 @@ async def generate_grounded_answer(
     request = Request(
         "https://api.groq.com/openai/v1/chat/completions",
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {settings.groq_api_key}",
-            "Content-Type": "application/json",
-        },
+        headers=groq.headers(settings.groq_api_key),
         method="POST",
     )
     try:
