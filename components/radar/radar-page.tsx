@@ -137,9 +137,11 @@ export function RadarPage() {
         <div className="grid gap-3">
           {lastUpdatedText && (
             <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-label text-label-md text-on-surface-variant">
-              <Clock3 size={16} aria-hidden="true" />
-              <span>{fill(t("radarLastUpdated"), { time: lastUpdatedText })}</span>
-              <span aria-hidden="true">•</span>
+              <span className="inline-flex items-start gap-2">
+                <Clock3 size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                <span>{fill(t("radarLastUpdated"), { time: lastUpdatedText })}</span>
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">•</span>
               <span>{t("radarSource")}</span>
             </p>
           )}
@@ -225,11 +227,11 @@ export function RadarPage() {
                       </div>
                       <p className="m-0 text-body-lg text-on-surface" lang={alert.language}>{alert.summary}</p>
                       <div className="flex flex-wrap gap-x-5 gap-y-1 text-body-md text-on-surface-variant">
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-flex flex-wrap items-center gap-x-1.5">
                           <MapPin size={16} aria-hidden="true" />
                           {t("radarFilterDistrict")}: {alert.district ? districtName(alert.district, locale) : t("radarNoDistrict")}
                         </span>
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-flex flex-wrap items-center gap-x-1.5">
                           <CalendarDays size={16} aria-hidden="true" />
                           {t("radarFirstSeen")}: <time dateTime={alert.first_seen}>{mediumDate(alert.first_seen)}</time>
                           <span aria-hidden="true">•</span>

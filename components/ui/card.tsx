@@ -54,7 +54,7 @@ export function CardHeader({ title, description, icon, trailing, headingLevel = 
           {description && <p className="mt-1 mb-0 text-body-md text-on-surface-variant">{description}</p>}
         </div>
       </div>
-      {trailing && <div className="shrink-0">{trailing}</div>}
+      {trailing && <div className="max-w-full shrink-0">{trailing}</div>}
     </div>
   );
 }

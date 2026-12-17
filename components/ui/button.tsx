@@ -30,7 +30,8 @@ export function buttonClasses({ variant = "primary", size = "md", fullWidth = fa
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex items-center justify-center rounded-lg font-label transition-colors",
+    // max-w-full + text-center: long Sinhala/Tamil labels wrap inside narrow screens instead of overflowing.
+    "inline-flex max-w-full items-center justify-center rounded-lg text-center font-label transition-colors",
     "disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
     variantClasses[variant],
     variant === "text" ? "min-h-touch px-1" : sizeClasses[size],

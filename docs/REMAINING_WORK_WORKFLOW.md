@@ -629,7 +629,7 @@ A slice is done when:
 |---|---|---|---|---|
 | RW-01 | Local full-stack environment | Agent | Done | #39 |
 | RW-02 | Automated test foundation | D13 (approved) | Done (required checks need owner setup) | pytest, Vitest and pgTAP suites in CI; make the three test jobs required in branch protection (RW-04) |
-| RW-03 | Browser QA and UI-15 completion | D14 | Not started | |
+| RW-03 | Browser QA and UI-15 completion | D14 (accepted) | Done (automated); manual screen-reader walkthrough and screenshot review need people | Playwright + axe CI job on the full local stack; fixed label-in-name on lesson text size and Tamil 360 px overflow; per-page titles follow in `fix/page-titles` |
 | RW-04 | Repository and host hardening | D12, owner | Not started | |
 | RW-05 | Auth and account data on staging | D11, credentials | In progress (`chore/staging-auth`) | |
 | RW-06 | Account-linked ScamRadar reports | D15 | Not started | |

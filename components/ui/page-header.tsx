@@ -31,12 +31,13 @@ export function PageHeader({ eyebrow, eyebrowIcon, title, intro, actions, align 
   const centered = align === "center";
   return (
     <header className={cn("mb-6 flex flex-wrap gap-4 md:mb-8", centered ? "flex-col items-center text-center" : "items-end justify-between", className)}>
-      <div className={cn("min-w-0", centered ? "max-w-3xl" : "max-w-3xl flex-1")}>
+      <div className={cn("min-w-0", centered ? "max-w-3xl" : "max-w-3xl grow basis-80")}>
         {eyebrow && <Eyebrow icon={eyebrowIcon} className="mb-3">{eyebrow}</Eyebrow>}
-        <h1 id={id} className="m-0 text-display-lg-mobile text-on-surface md:text-display-lg">{title}</h1>
+        {/* A long Sinhala/Tamil word may be wider than a 360px screen; let it break rather than overflow. */}
+        <h1 id={id} className="m-0 text-display-lg-mobile text-on-surface [overflow-wrap:break-word] md:text-display-lg">{title}</h1>
         {intro && <p className="mt-3 mb-0 text-body-lg text-on-surface-variant">{intro}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
+      {actions && <div className="flex max-w-full shrink-0 flex-wrap gap-3">{actions}</div>}
     </header>
   );
 }

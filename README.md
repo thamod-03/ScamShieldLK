@@ -70,12 +70,21 @@ All test data is synthetic. Never add real messages, reports, contact details or
 | API | `cd backend && uv run --locked pytest` | Detector and URL rules (including negation, Sinhala/Tamil phrases and the ReDoS guard), urgent-question rules, token verification, rate-limit failure handling, report and publication validation, personal-data redaction, duplicate matching, and a no-regression check on the evaluation corpus |
 | Frontend | `npm test` | Password, username and redirect rules, moderator-side contact and name detection, and the response checks in `lib/api/` (with `fetch` mocked) |
 | Database | `npm run test:db` | pgTAP tests in `supabase/tests/` for RLS, grants, usernames and alert-publication preconditions. Needs the local stack from `npx supabase start`. Each file runs in a rolled-back transaction. |
+| Browser | `npm run test:e2e` | Playwright on the full local stack (`e2e/`): the critical journeys (check a message, a lesson quiz, ScamRadar and a private report, sign-up with email confirmation and password reset through the local Mailpit inbox, the moderator queue, the skip link); an axe WCAG 2.2 AA scan of every public route in English, Sinhala and Tamil; and a layout check at 360, 768, 1024 and 1440 px that fails when a page scrolls sideways or a control's text is cut off. Full-page screenshots go to `test-results/` (a CI artifact, never committed). |
+
+### Browser QA locally
+
+1. `npx supabase start`, then `npm run local:env` (once).
+2. `npx playwright install chromium` (once).
+3. `npm run test:e2e`. Playwright starts `npm run dev` and the API (`uv run uvicorn` on port 8000) unless they are already running. The journeys create fictional reports and `pw-…@example.test` accounts in the local database only.
+
+If Windows has reserved port 8000 (Hyper-V does this after Docker starts; `netsh int ipv4 show excludedportrange protocol=tcp` lists the ranges), run the API on a free port, set `NEXT_PUBLIC_API_BASE_URL` in `.env.local` to match, and run `PLAYWRIGHT_API_PORT=<port> npm run test:e2e`.
 
 On Windows, run Vitest from a path with an uppercase drive letter (`D:\...`, not `d:\...`). Otherwise it can load itself twice and fail with "Cannot read properties of undefined (reading 'config')".
 
 ## Project guidance
 
-GitHub Actions runs frontend lint, type checks, unit tests, a production build and npm audit; FastAPI lint, pytest, pip-audit, compilation and import checks; and the pgTAP database tests against a throwaway local Supabase stack, on pushes and pull requests. The API installs dependencies from `backend/uv.lock`. CodeQL scans JavaScript/TypeScript and Python; Dependabot checks npm, pip and GitHub Actions dependencies weekly. Configure `main` branch protection, require CI and CodeQL checks, and enable GitHub secret scanning/dependency alerts in repository settings before treating the remote as protected.
+GitHub Actions runs frontend lint, type checks, unit tests, a production build and npm audit; FastAPI lint, pytest, pip-audit, compilation and import checks; the pgTAP database tests against a throwaway local Supabase stack; and the Playwright browser QA job against the full local stack (screenshots and the HTML report are uploaded as the `browser-qa` artifact), on pushes and pull requests. The API installs dependencies from `backend/uv.lock`. CodeQL scans JavaScript/TypeScript and Python; Dependabot checks npm, pip and GitHub Actions dependencies weekly. Configure `main` branch protection, require CI and CodeQL checks, and enable GitHub secret scanning/dependency alerts in repository settings before treating the remote as protected.
 
 - [`AGENTS.md`](AGENTS.md): Codex and general coding-agent rules.
 - [`CLAUDE.md`](CLAUDE.md): Claude Code entry point.
