@@ -96,9 +96,9 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
               value={textSize}
               onChange={setLessonTextSize}
               options={[
-                { value: "sm", label: <span aria-hidden="true">A−</span>, ariaLabel: text.textSmaller },
-                { value: "md", label: <span aria-hidden="true">A</span>, ariaLabel: text.textDefault },
-                { value: "lg", label: <span aria-hidden="true">A+</span>, ariaLabel: text.textLarger },
+                { value: "sm", label: <><span aria-hidden="true">A−</span><span className="sr-only">{text.textSmaller}</span></> },
+                { value: "md", label: <><span aria-hidden="true">A</span><span className="sr-only">{text.textDefault}</span></> },
+                { value: "lg", label: <><span aria-hidden="true">A+</span><span className="sr-only">{text.textLarger}</span></> },
               ]}
             />
             <Button variant="text" icon={<SkipForward size={16} aria-hidden="true" />} onClick={onSkip}>{text.skipLesson}</Button>

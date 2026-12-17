@@ -22,3 +22,8 @@ supabase/.temp/
 
 # Supabase CLI local branch state
 supabase/.branches/
+
+# Playwright output (screenshots are CI artifacts, never committed)
+/test-results/
+/playwright-report/
+/blob-report/
