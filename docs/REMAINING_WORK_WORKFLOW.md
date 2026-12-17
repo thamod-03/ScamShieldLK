@@ -64,18 +64,20 @@ The slices are a way to organise the work, not product phases. Every slice works
 
 These choices block or shape specific slices. Record each answer here when it's made.
 
-| ID | Decision | Blocks | Recommended default |
+On **2026-12-17** the product owner accepted the recommended default for every open decision. Where a default still needs something from the owner (credentials, named people, text), the last column says so; until it arrives, those slices stay blocked.
+
+| ID | Decision | Blocks | Decision and what is still needed |
 |---|---|---|---|
-| D11 | Hosting providers and regions for web, API and Supabase | RW-05, RW-26 | Vercel (web), Render (API), Supabase in the nearest available region; recheck data terms |
-| D12 | Code scanning: buy GitHub Code Security, make the repo public, or keep results as run artifacts only | RW-04 | Keep the current artifact-based CodeQL until the repo is public or Code Security is bought |
-| D13 | Approve adding automated tests and running them in CI | RW-02, RW-03 | **Approved 2026-12-15** for pytest, Vitest and pgTAP (RW-02); Playwright is still D14 |
-| D14 | Approve Playwright as a dev dependency for browser QA | RW-03 | Approve; run it locally and in CI only |
-| D15 | What account-linked reports keep after the account is deleted | RW-06 | Remove the account link and keep the report, which is still anonymous to the public |
-| D16 | URL reputation provider, if any | RW-11 | A provider that checks hash prefixes, so full URLs never leave the server; otherwise keep structure-only checks |
-| D17 | Allow multi-turn assistant conversations (D9 revisit) | RW-16 | Keep single-turn until assistant evaluation passes |
-| D18 | Save Academy badges and pre/post checks to accounts (D4 revisit) | RW-18 | Display only; no new stored data |
-| D19 | Who reviews Sinhala and Tamil copy and the official sources | RW-14, RW-15, RW-17, RW-25 | Named fluent reviewers per language, plus a source approver |
-| D20 | Who writes and approves the policy pages | RW-24 | Owner-provided text with a legal review |
+| D11 | Hosting providers and regions for web, API and Supabase | RW-05, RW-26 | **Accepted 2026-12-17:** Vercel (web), Render (API), Supabase in the nearest available region; recheck data terms before signing up. *Still needed:* accounts and staging credentials from the owner |
+| D12 | Code scanning: buy GitHub Code Security, make the repo public, or keep results as run artifacts only | RW-04 | **Accepted 2026-12-17:** keep the current artifact-based CodeQL until the repo is public or Code Security is bought |
+| D13 | Approve adding automated tests and running them in CI | RW-02, RW-03 | **Approved 2026-12-15** for pytest, Vitest and pgTAP (RW-02) |
+| D14 | Approve Playwright as a dev dependency for browser QA | RW-03 | **Accepted 2026-12-17:** approved as a dev dependency; run it locally and in CI only |
+| D15 | What account-linked reports keep after the account is deleted | RW-06 | **Accepted 2026-12-17:** remove the account link (`on delete set null`) and keep the report, which stays anonymous to the public and follows the normal 90-day retention |
+| D16 | URL reputation provider, if any | RW-11 | **Accepted 2026-12-17:** only a provider that checks hash prefixes, so full URLs never leave the server. No provider is chosen yet, so structure-only checks stay; RW-11 starts with a design review once one is proposed |
+| D17 | Allow multi-turn assistant conversations (D9 revisit) | RW-16 | **Accepted 2026-12-17:** keep single-turn until the RW-15 assistant evaluation passes; RW-16 stays parked |
+| D18 | Save Academy badges and pre/post checks to accounts (D4 revisit) | RW-18 | **Accepted 2026-12-17:** display only; no new stored data |
+| D19 | Who reviews Sinhala and Tamil copy and the official sources | RW-14, RW-15, RW-17, RW-25 | **Accepted 2026-12-17:** named fluent reviewers per language, plus a source approver. *Still needed:* the owner names the people |
+| D20 | Who writes and approves the policy pages | RW-24 | **Accepted 2026-12-17:** owner-provided text with a legal review. *Still needed:* the text and the reviewer |
 
 ## Build order
 
