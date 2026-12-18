@@ -128,3 +128,27 @@ def test_production_mode_reads_the_documented_variable(monkeypatch, name: str) -
     # The docs and .env.example use SCAMSHIELD_ENV; it was silently ignored before.
     monkeypatch.setenv(name, "production")
     assert Settings(_env_file=None).environment == "production"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ('["https://scamshield.example"]', ["https://scamshield.example"]),
+        ("https://scamshield.example/", ["https://scamshield.example"]),
+        (
+            "https://a.example, https://b.example",
+            ["https://a.example", "https://b.example"],
+        ),
+        ('"https://scamshield.example"', ["https://scamshield.example"]),
+    ],
+)
+def test_cors_origins_accepts_json_or_plain_urls(monkeypatch, raw: str, expected) -> None:
+    # A plain URL in SCAMSHIELD_CORS_ORIGINS used to crash the API at startup.
+    monkeypatch.setenv("SCAMSHIELD_CORS_ORIGINS", raw)
+    assert Settings(_env_file=None).cors_origins == expected
+
+
+def test_cors_origins_rejects_broken_json(monkeypatch) -> None:
+    monkeypatch.setenv("SCAMSHIELD_CORS_ORIGINS", '["https://a.example"')
+    with pytest.raises(ValueError, match="SCAMSHIELD_CORS_ORIGINS"):
+        Settings(_env_file=None)

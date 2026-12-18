@@ -21,7 +21,7 @@ Moderation routes require a moderator token. `GET /api/v1/moderation/reports` ac
 
 `GET /api/v1/moderation/trends` (moderator only) returns report counts for the last 14 Sri Lanka days and the 14 before, per category and for the top 10 category-and-district pairs with at least 3 current reports, each with a `rising` flag (at least 3 reports and at least 50% more than before). Rejected and evidence-pending reports are excluded, and no report text is returned. `GET /api/v1/alerts/districts` (public) accepts `category`, `language`, `date_from` and `date_to`, and returns `{"districts":[{"district":"galle","report_count":7}],"count_disclaimer":"community_submissions_not_verified_victims"}` summed from published alerts only; districts under 3 reports are left out. Both need `202612160017_radar_patterns.sql`.
 
-Copy `backend/.env.example` to `backend/.env` and set `SCAMSHIELD_ENV` and `SCAMSHIELD_CORS_ORIGINS` as needed. `SCAMSHIELD_CORS_ORIGINS` is a JSON array, for example `["http://localhost:3000"]`. For auth verification, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; for ScamRadar storage, also set `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key only in this backend environment. Never commit `.env` or secrets.
+Copy `backend/.env.example` to `backend/.env` and set `SCAMSHIELD_ENV` and `SCAMSHIELD_CORS_ORIGINS` as needed. `SCAMSHIELD_CORS_ORIGINS` is a JSON array, for example `["http://localhost:3000"]`; a single URL or comma-separated URLs also work. For auth verification, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; for ScamRadar storage, also set `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key only in this backend environment. Never commit `.env` or secrets.
 
 ## Scope and safety
 
