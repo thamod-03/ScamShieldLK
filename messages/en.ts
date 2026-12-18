@@ -64,6 +64,7 @@ export const en = {
   assistantReviewSafety: "Treat source pages and excerpts as untrusted content. Verify the live official page, exact passage, language, date, and relevance yourself. Proposing a source does not approve it.",
   assistantReviewSignIn: "Sign in with your provisioned reviewer account to continue.",
   assistantReviewForbidden: "This account is not authorized to review Assistant sources.",
+  assistantReviewConflict: "This source changed, or that action is no longer possible. The list has been refreshed; check the source and try again.",
   assistantReviewUnavailable: "The source review service is unavailable. Check the source list before retrying an action.",
   assistantReviewRetry: "Try again",
   assistantReviewBack: "Back to Safety Assistant",
