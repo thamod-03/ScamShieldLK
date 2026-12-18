@@ -108,7 +108,7 @@ export default function AssistantSourceReviewPage() {
       setFilter("proposed");
       await load("proposed");
     } catch (caught) {
-      setError(t(caught instanceof Error && caught.message === "conflict" ? "moderationConflict" : "assistantReviewUnavailable"));
+      setError(t(caught instanceof Error && caught.message === "conflict" ? "assistantReviewConflict" : "assistantReviewUnavailable"));
     } finally {
       setBusy(false);
     }
@@ -125,8 +125,15 @@ export default function AssistantSourceReviewPage() {
       setConfirmedSourceId("");
       setNotice(t("assistantReviewDecisionSaved"));
       await load(filter);
-    } catch {
-      setError(t("assistantReviewUnavailable"));
+    } catch (caught) {
+      if (caught instanceof Error && caught.message === "conflict") {
+        // Someone else acted on this source first: show the current state, not an outage.
+        setConfirmedSourceId("");
+        setError(t("assistantReviewConflict"));
+        await load(filter);
+      } else {
+        setError(t("assistantReviewUnavailable"));
+      }
     } finally {
       setBusy(false);
     }
