@@ -44,6 +44,9 @@ export type AssistantPageCopy = {
   channelsIntro: string;
   channels: Channel[];
   checkMessage: string;
+  pastedTitle: string;
+  pastedBody: string;
+  pastedAction: string;
 };
 
 // Official channels are named generically: phone numbers and links stay out until FX-06
@@ -135,6 +138,9 @@ export const assistantPageCopy: Record<Locale, AssistantPageCopy> = {
       { name: "Sri Lanka Police cyber crime unit", hint: "Use the official police reporting channel." },
     ],
     checkMessage: "Check a message instead",
+    pastedTitle: "This looks like a message you received",
+    pastedBody: "The assistant answers questions about what to do. To check a message itself for warning signs, use the message checker. Your text will be filled in for you.",
+    pastedAction: "Check this message",
   },
   si: {
     eyebrow: "පුරවැසි ආරක්ෂණ මඟ පෙන්වීම",
@@ -222,6 +228,9 @@ export const assistantPageCopy: Record<Locale, AssistantPageCopy> = {
       { name: "ශ්‍රී ලංකා පොලිසියේ සයිබර් අපරාධ ඒකකය", hint: "නිල පොලිස් වාර්තා කිරීමේ මාර්ගය භාවිත කරන්න." },
     ],
     checkMessage: "ඒ වෙනුවට පණිවිඩයක් පරීක්ෂා කරන්න",
+    pastedTitle: "මෙය ඔබට ලැබුණු පණිවිඩයක් ලෙස පෙනේ",
+    pastedBody: "සහායක කළ යුතු දේ පිළිබඳ ප්‍රශ්නවලට පිළිතුරු දෙයි. පණිවිඩයක අනතුරු ඇඟවීම් ලකුණු පරීක්ෂා කිරීමට, පණිවිඩ පරීක්ෂකය භාවිත කරන්න. ඔබේ පෙළ ස්වයංක්‍රීයව ඇතුළත් වේ.",
+    pastedAction: "මෙම පණිවිඩය පරීක්ෂා කරන්න",
   },
   ta: {
     eyebrow: "குடிமக்கள் பாதுகாப்பு வழிகாட்டல்",
@@ -309,5 +318,8 @@ export const assistantPageCopy: Record<Locale, AssistantPageCopy> = {
       { name: "இலங்கை பொலிஸ் இணையக் குற்றப் பிரிவு", hint: "அதிகாரப்பூர்வ பொலிஸ் புகாரளிப்பு வழியைப் பயன்படுத்துங்கள்." },
     ],
     checkMessage: "அதற்குப் பதிலாக செய்தியைச் சரிபார்க்கவும்",
+    pastedTitle: "இது நீங்கள் பெற்ற செய்தியாகத் தெரிகிறது",
+    pastedBody: "உதவியாளர் என்ன செய்வது என்ற கேள்விகளுக்குப் பதிலளிக்கிறது. ஒரு செய்தியில் எச்சரிக்கை அறிகுறிகளைச் சரிபார்க்க, செய்தி சரிபார்ப்பைப் பயன்படுத்தவும். உங்கள் உரை தானாக நிரப்பப்படும்.",
+    pastedAction: "இந்தச் செய்தியைச் சரிபார்க்கவும்",
   },
 };
