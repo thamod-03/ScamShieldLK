@@ -24,6 +24,10 @@ class SignalCode(StrEnum):
     PUNYCODE_HOST = "punycode_host"
     IP_LITERAL_HOST = "ip_literal_host"
     URL_EMBEDDED_CREDENTIALS = "url_embedded_credentials"
+    SECRECY_REQUEST = "secrecy_request"
+    PRIVATE_CHANNEL_REQUEST = "private_channel_request"
+    ACCOUNT_THREAT = "account_threat"
+    NEW_NUMBER_MONEY_REQUEST = "new_number_money_request"
 
 
 class NextStepCode(StrEnum):
@@ -111,7 +115,7 @@ class GeneratedExplanation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     summary: Annotated[str, StringConstraints(min_length=1, max_length=400)]
-    signal_explanations: Annotated[list[SignalExplanation], Field(max_length=9)]
+    signal_explanations: Annotated[list[SignalExplanation], Field(max_length=len(SignalCode))]
 
 
 class SecondOpinionAssessment(StrEnum):

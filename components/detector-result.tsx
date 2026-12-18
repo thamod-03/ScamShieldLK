@@ -4,9 +4,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   AlarmClock,
   BadgeDollarSign,
+  Ban,
   Bot,
   CircleCheck,
   CircleHelp,
+  EyeOff,
   Flag,
   GraduationCap,
   Info,
@@ -14,10 +16,12 @@ import {
   KeyRound,
   Link2,
   LockKeyhole,
+  MessageCircle,
   RotateCcw,
   SearchCheck,
   ShieldAlert,
   ShieldCheck,
+  Smartphone,
   TrendingUp,
   TriangleAlert,
 } from "lucide-react";
@@ -89,6 +93,10 @@ const signalIcons: Record<SignalCode, ReactNode> = {
   punycode_host: <Link2 aria-hidden="true" size={20} />,
   ip_literal_host: <Link2 aria-hidden="true" size={20} />,
   url_embedded_credentials: <KeyRound aria-hidden="true" size={20} />,
+  secrecy_request: <EyeOff aria-hidden="true" size={20} />,
+  private_channel_request: <MessageCircle aria-hidden="true" size={20} />,
+  account_threat: <Ban aria-hidden="true" size={20} />,
+  new_number_money_request: <Smartphone aria-hidden="true" size={20} />,
 };
 
 // Most specific lesson first: a fee plus high pay is a fake job, not an investment scheme.
@@ -100,6 +108,7 @@ const LESSON_PRIORITY: Array<[SignalCode, string]> = [
   ["ip_literal_host", "phishing-link"],
   ["shortened_url", "phishing-link"],
   ["plain_http_url", "phishing-link"],
+  ["account_threat", "bank-impersonation"],
   ["credential_request", "bank-impersonation"],
   ["urgency_pressure", "bank-impersonation"],
 ];

@@ -20,7 +20,7 @@
     {"id":"phishing-01","category":"phishing","label":"scam","request":{"input_type":"url","url":"http://account.example.test@192.0.2.20/verify","language_hint":"en"},"allowed_extra_steps":["do_not_share_credentials"]},
     {"id":"phishing-02","category":"phishing","label":"legitimate","request":{"input_type":"url","url":"http://192.0.2.10/status","language_hint":"en"}},
     {"id":"phishing-03","category":"phishing","label":"ambiguous","request":{"input_type":"url","url":"https://ow.ly","language_hint":"en"}},
-    {"id":"other-01","category":"other","label":"scam","request":{"input_type":"message","text":"I lost my phone. Transfer money for me and I will explain later.","language_hint":"en"}},
+    {"id":"other-01","category":"other","label":"scam","request":{"input_type":"message","text":"I lost my phone. Transfer money for me and I will explain later.","language_hint":"en"},"allowed_extra_steps":["do_not_pay_upfront"]},
     {"id":"other-02","category":"other","label":"legitimate","request":{"input_type":"message","text":"Last chance to submit your library book requests for Friday.","language_hint":"en"}},
     {"id":"other-03","category":"other","label":"ambiguous","request":{"input_type":"message","text":"The office asked everyone to update their records.","language_hint":"en"}}
   ]

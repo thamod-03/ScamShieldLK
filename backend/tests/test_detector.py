@@ -168,3 +168,61 @@ def test_sinhala_zero_width_joiner_is_kept() -> None:
         "\u0d9a\u0dca\u200d\u0dbb\u0dd2\u0dba\u0dcf \u0d9a\u0dbb\u0db1\u0dca\u0db1."
     )
     assert SignalCode.URGENCY_PRESSURE in codes(text, "si")
+
+
+# text-rules-v6: patterns the AI second opinion caught that v5 missed (all text synthetic).
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hi it's me, this is my new number. Please don't tell mum, send me some money today.",
+        "I lost my phone so I'm using a friend's phone. Need money urgently, send immediately.",
+        "Your bank account has been frozen. Chat with our officer on Telegram to restore it.",
+        "Your account is suspended. Verify at https://restore-account.example/login",
+        "Your SIM will be blocked today. Our agent will contact you on WhatsApp.",
+    ],
+)
+def test_v6_lures_are_high_risk(text: str) -> None:
+    assert analyze(text).risk is RiskLevel.HIGH_RISK
+
+
+@pytest.mark.parametrize(
+    ("text", "signal"),
+    [
+        ("Please keep this between us for now.", SignalCode.SECRECY_REQUEST),
+        ("Do not tell anyone about this offer.", SignalCode.SECRECY_REQUEST),
+        ("Let's continue this chat on WhatsApp.", SignalCode.PRIVATE_CHANNEL_REQUEST),
+        ("Add me on Telegram for the job details.", SignalCode.PRIVATE_CHANNEL_REQUEST),
+        ("Your card has been blocked.", SignalCode.ACCOUNT_THREAT),
+        ("My phone was stolen, this is my new number. Transfer Rs 5000.",
+         SignalCode.NEW_NUMBER_MONEY_REQUEST),
+    ],
+)
+def test_v6_signals_alone_are_only_suspicious(text: str, signal: SignalCode) -> None:
+    result = analyze(text)
+    assert signal in {item.code for item in result.signals}
+    if len(result.signals) == 1:
+        assert result.risk is RiskLevel.SUSPICIOUS
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Contact us on WhatsApp for store opening hours.",
+        "This is my new number, save it. See you at the meeting.",
+        "Your account will never be blocked for asking a question at the branch.",
+        "Tell no lies.",
+        "Send the money for the school trip to the class teacher by Friday.",
+    ],
+)
+def test_v6_ordinary_messages_are_not_high_risk(text: str) -> None:
+    assert analyze(text).risk is not RiskLevel.HIGH_RISK
+
+
+def test_new_number_alone_or_money_alone_is_not_a_family_script() -> None:
+    assert SignalCode.NEW_NUMBER_MONEY_REQUEST not in codes("This is my new number.")
+    assert SignalCode.NEW_NUMBER_MONEY_REQUEST not in codes("Please send me some money.")
+
+
+def test_v6_family_script_advises_not_paying() -> None:
+    result = analyze("I lost my phone, this is my new number. Send me money now, don't tell dad.")
+    assert NextStepCode.DO_NOT_PAY_UPFRONT in result.safe_next_steps

@@ -16,7 +16,7 @@ from app.core.redaction import redact_submission
 from app.features.explanations import second_opinion
 from app.schemas.analysis import AnalysisRequest, RiskLevel
 
-UNMATCHED = "Hi dear, I am stuck abroad. Please keep this between us and help me today."
+UNMATCHED = "Hello dear, I saw your profile and would love to share a wonderful opportunity."
 
 
 def _reply(content: dict) -> bytes:
