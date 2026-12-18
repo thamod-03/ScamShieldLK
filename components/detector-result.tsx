@@ -10,6 +10,7 @@ import {
   Flag,
   GraduationCap,
   Info,
+  Sparkles,
   KeyRound,
   Link2,
   LockKeyhole,
@@ -21,9 +22,10 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { clearAnalysisResult, getAnalysisResult, type EphemeralAnalysisResult } from "../lib/analysis-result-session";
-import type { AnalysisRisk, SignalCode } from "../lib/api/analyses";
+import type { AiSecondOpinion, AnalysisRisk, SignalCode } from "../lib/api/analyses";
 import { academyCopy } from "../messages/academy";
 import { detectorCopy } from "../messages/detector";
+import { secondOpinionCopy } from "../messages/detector-second-opinion";
 import { useLocale } from "./localization/locale-provider";
 import { TranslationNotice } from "./localization/translation-notice";
 import { cn } from "../lib/cn";
@@ -106,6 +108,42 @@ function lessonFor(signals: SignalCode[]): string | null {
   return LESSON_PRIORITY.find(([code]) => signals.includes(code))?.[1] ?? null;
 }
 
+function SecondOpinionSection({ opinion }: { opinion: AiSecondOpinion | null }) {
+  const { locale } = useLocale();
+  const copy = secondOpinionCopy[locale];
+  return (
+    <section aria-labelledby="result-second-opinion-heading" className="mt-6">
+      <Card tone="muted">
+        <div className="flex flex-wrap items-center gap-3">
+          <Sparkles size={20} aria-hidden="true" className="shrink-0 text-primary" />
+          <h3 id="result-second-opinion-heading" className="m-0 text-title-lg text-on-surface">{copy.title}</h3>
+          <Badge tone="neutral" size="sm">{copy.experimental}</Badge>
+        </div>
+        {opinion ? (
+          <>
+            <p className="mt-3 mb-0 text-body-lg font-medium text-on-surface">{copy.assessment[opinion.assessment]}</p>
+            <p className="mt-2 mb-0 text-body-md text-on-surface">{opinion.summary}</p>
+            {opinion.indicators.length > 0 && (
+              <>
+                <h4 className="mt-4 mb-0 font-label text-label-md text-on-surface">{copy.indicatorsTitle}</h4>
+                <ul className="mt-2 mb-0 grid gap-1 pl-5 text-body-md text-on-surface">
+                  {opinion.indicators.map((code) => <li key={code}>{copy.indicators[code]}</li>)}
+                </ul>
+              </>
+            )}
+            {opinion.assessment !== "no_clear_signs" && (
+              <p className="mt-4 mb-0 text-body-md font-medium text-on-surface">{copy.caution}</p>
+            )}
+            <p className="mt-4 mb-0 text-body-md text-on-surface-variant">{copy.note}</p>
+          </>
+        ) : (
+          <p className="mt-3 mb-0 text-body-md text-on-surface-variant">{copy.unavailable}</p>
+        )}
+      </Card>
+    </section>
+  );
+}
+
 export function DetectorResult({ analysisId }: { analysisId: string }) {
   const { locale } = useLocale();
   const copy = detectorCopy[locale];
@@ -144,12 +182,14 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
       </EmptyState>
     );
   } else {
-    const { analysis, ocrStatus, usedAiExplanation } = result;
+    const { analysis, ocrStatus, usedAiExplanation, usedSecondOpinion } = result;
     const style = riskStyle[analysis.risk];
     const signalCodes = analysis.signals.map((signal) => signal.code);
     const lessonId = lessonFor(signalCodes);
     const lesson = lessonId ? academyCopy[locale].lessons.find((item) => item.id === lessonId) : undefined;
-    const retentionDetail = usedAiExplanation ? copy.resultWithAi : ocrStatus ? copy.imageResultNotStored : text.noAi;
+    const retentionDetail = analysis.second_opinion ? secondOpinionCopy[locale].retention
+      : usedAiExplanation ? copy.resultWithAi : ocrStatus ? copy.imageResultNotStored : text.noAi;
+    const showSecondOpinion = Boolean(usedSecondOpinion) && signalCodes.length === 0;
     const ocrMessage = ocrStatus === "completed" ? copy.ocrCompleted
       : ocrStatus === "unreadable" ? copy.ocrUnreadable
       : ocrStatus === "unsupported_language" ? copy.ocrUnsupported
@@ -181,7 +221,10 @@ export function DetectorResult({ analysisId }: { analysisId: string }) {
             {signalCodes.length > 0 && <Badge tone="neutral" size="sm">{text.patternCount(signalCodes.length)}</Badge>}
           </div>
           {signalCodes.length === 0 ? (
-            <EmptyState icon={<CircleHelp aria-hidden="true" size={24} />} title={text.noSignalsTitle}><p className="m-0">{text.noSignals}</p></EmptyState>
+            <>
+              <EmptyState icon={<CircleHelp aria-hidden="true" size={24} />} title={text.noSignalsTitle}><p className="m-0">{text.noSignals}</p></EmptyState>
+              {showSecondOpinion && <SecondOpinionSection opinion={analysis.second_opinion ?? null} />}
+            </>
           ) : (
             <ul className="m-0 grid list-none gap-4 p-0">
               {signalCodes.map((code) => (

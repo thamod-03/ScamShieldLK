@@ -53,6 +53,8 @@ class AnalysisRequest(BaseModel):
     text: Annotated[str, StringConstraints(min_length=1, max_length=5000)]
     language_hint: Literal["en", "si", "ta"] = "en"
     explanation_consent: bool = False
+    # Separate, stronger consent: a redacted copy of the message text goes to the provider.
+    second_opinion_consent: bool = False
 
 
 class UrlAnalysisRequest(BaseModel):
@@ -112,6 +114,35 @@ class GeneratedExplanation(BaseModel):
     signal_explanations: Annotated[list[SignalExplanation], Field(max_length=9)]
 
 
+class SecondOpinionAssessment(StrEnum):
+    POSSIBLE_SCAM_SIGNS = "possible_scam_signs"
+    NO_CLEAR_SIGNS = "no_clear_signs"
+    UNSURE = "unsure"
+
+
+class SecondOpinionIndicator(StrEnum):
+    IMPERSONATION = "impersonation"
+    UNEXPECTED_PRIZE_OR_REFUND = "unexpected_prize_or_refund"
+    PAYMENT_OR_FEE_REQUEST = "payment_or_fee_request"
+    PERSONAL_DETAILS_REQUEST = "personal_details_request"
+    URGENCY_OR_THREAT = "urgency_or_threat"
+    TOO_GOOD_TO_BE_TRUE = "too_good_to_be_true"
+    LINK_OR_APP_INSTALL = "link_or_app_install"
+    MOVE_TO_PRIVATE_CHAT = "move_to_private_chat"
+    EMOTIONAL_PRESSURE = "emotional_pressure"
+    SECRECY_REQUEST = "secrecy_request"
+
+
+class AiSecondOpinion(BaseModel):
+    """Advisory model view used only when the rules matched nothing. Never sets `risk`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    assessment: SecondOpinionAssessment
+    indicators: Annotated[list[SecondOpinionIndicator], Field(max_length=10)]
+    summary: Annotated[str, StringConstraints(min_length=1, max_length=400)]
+
+
 class AnalysisResponse(BaseModel):
     risk: RiskLevel
     signals: list[AnalysisSignal]
@@ -120,6 +151,7 @@ class AnalysisResponse(BaseModel):
     rules_version: str = Field(min_length=1)
     retention: Literal["not_stored"] = "not_stored"
     explanation: GeneratedExplanation | None = None
+    second_opinion: AiSecondOpinion | None = None
 
 
 class ImageAnalysisResponse(BaseModel):
@@ -129,3 +161,4 @@ class ImageAnalysisResponse(BaseModel):
 
 class AnalysisCapabilities(BaseModel):
     llm_explanations_available: bool
+    llm_second_opinion_available: bool = False

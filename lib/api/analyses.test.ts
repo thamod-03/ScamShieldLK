@@ -27,10 +27,37 @@ describe("analysis client", () => {
     ["unknown step", { ...valid, safe_next_steps: ["click_the_link"] }],
     ["retained input", { ...valid, retention: "stored" }],
     ["long explanation", { ...valid, explanation: { summary: "x".repeat(401), signal_explanations: [] } }],
+    ["unknown second-opinion assessment", { ...valid, second_opinion: { assessment: "safe", indicators: [], summary: "x" } }],
+    ["unknown second-opinion indicator", { ...valid, second_opinion: { assessment: "unsure", indicators: ["made_up"], summary: "x" } }],
+    ["empty second-opinion summary", { ...valid, second_opinion: { assessment: "unsure", indicators: [], summary: "" } }],
     ["not an object", "nope"],
   ])("rejects a response with %s", async (_, body) => {
     mockApi(body);
     await expect(analyzeMessage("fictional text", "en", false)).rejects.toThrow("analysis_unavailable");
+  });
+
+  it("sends second-opinion consent and accepts a valid second opinion", async () => {
+    const withOpinion = {
+      ...valid,
+      risk: "inconclusive",
+      signals: [],
+      second_opinion: {
+        assessment: "possible_scam_signs",
+        indicators: ["secrecy_request"],
+        summary: "It asks you to keep a request secret.",
+      },
+    };
+    const fetchMock = mockApi(withOpinion);
+    await expect(analyzeMessage("fictional text", "en", false, true)).resolves.toEqual(withOpinion);
+    const body = JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body));
+    expect(body.second_opinion_consent).toBe(true);
+  });
+
+  it("does not ask for a second opinion by default", async () => {
+    const fetchMock = mockApi(valid);
+    await analyzeMessage("fictional text", "en", false);
+    const body = JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body));
+    expect(body.second_opinion_consent).toBe(false);
   });
 
   it("maps a rejected URL to invalid_url", async () => {

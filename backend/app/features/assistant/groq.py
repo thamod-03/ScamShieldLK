@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.core import groq
 from app.core.config import Settings
+from app.core.redaction import redact_personal_values
 from app.schemas.assistant import (
     AssistantSourceCitation,
     GeneratedAssistantAnswer,
@@ -15,25 +16,11 @@ from app.schemas.assistant import (
 
 _MAX_RESPONSE_BYTES = groq.MAX_RESPONSE_BYTES
 _UNSAFE_OUTPUT = re.compile(r"(?:https?://|www\.|(?:\+?\d[\s().-]*){7,})", re.IGNORECASE)
-_EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
-_CREDENTIAL_VALUE = re.compile(
-    r"\b(?:otp|one[- ]time code|pin|password|passcode|verification code|security code|cvv|cvc)"
-    r"\b\s*(?:is|was|:|=)\s*[^\s,;.!?]+",
-    re.IGNORECASE,
-)
-_DIGIT_SEQUENCE = re.compile(r"(?<!\d)(?:\+?\d[\d\s().-]{5,}\d)(?!\d)")
 
 
 def redact_question(question: str) -> str:
     """Remove common contact, credential and long-number values before provider transfer."""
-    redacted = _EMAIL.sub("[email removed]", question)
-    redacted = _CREDENTIAL_VALUE.sub("[credential removed]", redacted)
-
-    def redact_long_number(match: re.Match[str]) -> str:
-        digits = sum(character.isdigit() for character in match.group(0))
-        return "[number removed]" if digits >= 7 else match.group(0)
-
-    return _DIGIT_SEQUENCE.sub(redact_long_number, redacted)
+    return redact_personal_values(question)
 
 
 async def generate_grounded_answer(

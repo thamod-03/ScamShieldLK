@@ -14,6 +14,7 @@ import {
 } from "../../lib/api/analyses";
 import { cn } from "../../lib/cn";
 import { detectorCopy } from "../../messages/detector";
+import { secondOpinionCopy } from "../../messages/detector-second-opinion";
 import { useLocale } from "../localization/locale-provider";
 import { Button, Card, Checkbox, FileDrop, Input, StatusMessage, TabPanel, Tabs, Textarea } from "../ui";
 
@@ -35,6 +36,7 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   const { locale, t } = useLocale();
   const router = useRouter();
   const copy = detectorCopy[locale];
+  const opinionCopy = secondOpinionCopy[locale];
   const [mode, setMode] = useState<CheckMode>("message");
   const [input, setInput] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -42,12 +44,17 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [aiExplanationAvailable, setAiExplanationAvailable] = useState(false);
   const [aiConsentLocale, setAiConsentLocale] = useState<"en" | "si" | "ta" | null>(null);
+  const [secondOpinionAvailable, setSecondOpinionAvailable] = useState(false);
+  // Tied to the locale it was given in, like the explanation consent, so it never carries over.
+  const [secondOpinionLocale, setSecondOpinionLocale] = useState<"en" | "si" | "ta" | null>(null);
   const loading = analysisState === "loading";
 
   useEffect(() => {
     let active = true;
     void getAnalysisCapabilities().then((capabilities) => {
-      if (active) setAiExplanationAvailable(capabilities.llm_explanations_available);
+      if (!active) return;
+      setAiExplanationAvailable(capabilities.llm_explanations_available);
+      setSecondOpinionAvailable(capabilities.llm_second_opinion_available);
     });
     return () => { active = false; };
   }, []);
@@ -61,6 +68,7 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   // Any edit invalidates a previous error and a consent given for the previous input.
   function resetForEdit() {
     setAiConsentLocale(null);
+    setSecondOpinionLocale(null);
     setAnalysisState("idle");
     setAnalysisError(null);
   }
@@ -95,8 +103,10 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
       return;
     }
     const includeAiExplanation = mode !== "screenshot" && aiExplanationAvailable && aiConsentLocale === locale;
+    const includeSecondOpinion = mode === "message" && secondOpinionAvailable && secondOpinionLocale === locale;
     setAnalysisState("loading");
     setAiConsentLocale(null);
+    setSecondOpinionLocale(null);
     let resultId: string | null = null;
     try {
       let result: AnalysisResponse;
@@ -107,10 +117,15 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
         ocrStatus = imageResult.ocr_status;
       } else {
         result = mode === "message"
-          ? await analyzeMessage(input, locale, includeAiExplanation)
+          ? await analyzeMessage(input, locale, includeAiExplanation, includeSecondOpinion)
           : await analyzeUrl(input, locale, includeAiExplanation);
       }
-      resultId = createAnalysisResult({ analysis: result, ocrStatus, usedAiExplanation: includeAiExplanation });
+      resultId = createAnalysisResult({
+        analysis: result,
+        ocrStatus,
+        usedAiExplanation: includeAiExplanation,
+        usedSecondOpinion: includeSecondOpinion,
+      });
       router.push(`/detector/${resultId}`);
     } catch (error) {
       if (resultId) clearAnalysisResult(resultId);
@@ -223,6 +238,18 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
           checked={aiConsentLocale === locale}
           disabled={loading}
           onChange={(event) => setAiConsentLocale(event.target.checked ? locale : null)}
+        />
+      )}
+
+      {secondOpinionAvailable && mode === "message" && (
+        <Checkbox
+          id="ai-second-opinion-consent"
+          className="mt-4"
+          label={opinionCopy.consentLabel}
+          description={opinionCopy.disclosure}
+          checked={secondOpinionLocale === locale}
+          disabled={loading}
+          onChange={(event) => setSecondOpinionLocale(event.target.checked ? locale : null)}
         />
       )}
 
