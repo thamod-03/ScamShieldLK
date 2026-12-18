@@ -2,6 +2,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from enum import StrEnum
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import (
     BaseModel,
@@ -75,6 +76,9 @@ class ReportCreate(BaseModel):
     evidence_image_mime_type: Literal["image/jpeg", "image/png", "image/webp"] | None = None
     evidence_image_base64: Annotated[str, StringConstraints(max_length=6_990_508)] | None = None
     retention_acknowledged: Literal[True]
+    # Explicit choice to link the report to the signed-in account (RW-06). Needs a valid
+    # bearer token and a username; anonymous reporting stays the default.
+    account_link: bool = False
 
     @field_validator("description")
     @classmethod
@@ -109,6 +113,24 @@ class ReportReceipt(BaseModel):
     status: Literal["submitted"]
     private_data_retention_days: Literal[90]
     evidence_received: bool
+    account_linked: bool = False
+
+
+ReporterStatus = Literal["received", "in_review", "included_in_alert", "closed"]
+
+
+class MyReport(BaseModel):
+    """Status of one of the signed-in reporter's linked reports. Never includes content."""
+
+    id: UUID
+    category: ScamCategory
+    status: ReporterStatus
+    submitted_at: datetime
+    delete_at: datetime
+
+
+class MyReportList(BaseModel):
+    reports: list[MyReport]
 
 
 class ReportIntakeAvailability(BaseModel):

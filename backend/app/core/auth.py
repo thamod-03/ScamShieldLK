@@ -158,6 +158,13 @@ async def verify_access_token(token: str, settings: Settings) -> SupabasePrincip
         raise AuthUnavailable from error
 
 
+async def bearer_credentials(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+) -> HTTPAuthorizationCredentials | None:
+    """Optional bearer token, for routes that verify it only when a feature needs it."""
+    return credentials
+
+
 async def require_supabase_user(
     request: FastAPIRequest,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),

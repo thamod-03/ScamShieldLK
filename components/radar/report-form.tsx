@@ -6,7 +6,9 @@ import { loadMyProfile } from "../../lib/auth/actions";
 import { getReportIntakeAvailability, radarCategories, radarChannels, radarDistricts, submitCommunityReport, type RadarCategory, type RadarChannel, type RadarDistrict } from "../../lib/api/radar";
 import { districtName } from "../../lib/i18n/district-names";
 import type { MessageKey } from "../../messages/en";
+import { reportAccountCopy } from "../../messages/report-account";
 import { reportDemoCopy } from "../../messages/report-demo";
+import { createClient } from "../../lib/supabase/client";
 import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
 import { BackLink, Badge, Button, Callout, Card, Checkbox, Field, FileDrop, Input, LinkButton, PageHeader, Select, StatusMessage, Textarea, ToggleGroup } from "../ui";
@@ -39,11 +41,14 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
   const { locale, t } = useLocale();
   const demo = mode === "demo";
   const demoText = reportDemoCopy[locale];
+  const accountText = reportAccountCopy[locale];
   const [intakeStatus, setIntakeStatus] = useState<"checking" | "enabled" | "disabled" | "unavailable">(demo ? "enabled" : "checking");
-  const [demoUsername, setDemoUsername] = useState<string | null>(null);
+  // Username of the signed-in person, if any; only then can a report be linked (RW-06).
+  const [username, setUsername] = useState<string | null>(null);
+  const [linkedAs, setLinkedAs] = useState<string | null>(null);
   const [availabilityAttempt, setAvailabilityAttempt] = useState(0);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"invalid" | "limited" | "unavailable" | "consent" | null>(null);
+  const [error, setError] = useState<"invalid" | "limited" | "unavailable" | "consent" | "sign_in" | "needs_username" | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [followUp, setFollowUp] = useState(false);
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
@@ -60,15 +65,14 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
     return () => { active = false; };
   }, [availabilityAttempt, demo]);
 
-  // Demo only: preview linking a report to the signed-in account by username instead of email.
+  // Offer account linking only to a signed-in person who has a username.
   useEffect(() => {
-    if (!demo) return;
     let active = true;
     void loadMyProfile().then((result) => {
-      if (active && result.status === "ok") setDemoUsername(result.username);
+      if (active && result.status === "ok") setUsername(result.username);
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [demo]);
+  }, []);
 
   useEffect(() => {
     if (submitted) document.getElementById("report-success-title")?.focus();
@@ -94,6 +98,7 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
 
   function startAnother() {
     setSubmitted(false);
+    setLinkedAs(null);
     setFollowUp(false);
     setError(null);
     setEvidenceFile(null);
@@ -139,8 +144,19 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
         return;
       }
     }
+    const accountLink = Boolean(username) && data.get("account_link") === "on";
+    let accessToken: string | undefined;
+    if (accountLink) {
+      const { data: sessionData } = await createClient()?.auth.getSession() ?? { data: { session: null } };
+      accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        setError("sign_in");
+        setPending(false);
+        return;
+      }
+    }
     try {
-      await submitCommunityReport({
+      const receipt = await submitCommunityReport({
         category: data.get("category") as RadarCategory,
         encounter_channel: data.get("encounter_channel") as RadarChannel,
         district: (data.get("district") || undefined) as RadarDistrict | undefined,
@@ -154,9 +170,11 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
           evidence_image_mime_type: evidenceFile.type as "image/jpeg" | "image/png" | "image/webp",
           evidence_image_base64,
         } : {}),
-      });
+        ...(accountLink ? { account_link: true } : {}),
+      }, accessToken);
       form.reset();
       setEvidenceFile(null);
+      setLinkedAs(receipt.accountLinked ? username : null);
       setSubmitted(true);
     } catch (caught) {
       const reason = caught instanceof Error ? caught.message : "report_unavailable";
@@ -164,7 +182,13 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
         setIntakeStatus("disabled");
         return;
       }
-      setError(reason === "report_invalid" ? "invalid" : reason === "report_rate_limited" ? "limited" : "unavailable");
+      setError(
+        reason === "report_invalid" ? "invalid"
+          : reason === "report_rate_limited" ? "limited"
+          : reason === "report_sign_in_required" ? "sign_in"
+          : reason === "report_account_link_needs_username" ? "needs_username"
+          : "unavailable",
+      );
     } finally {
       setPending(false);
     }
@@ -184,6 +208,11 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
         <h1 id="report-success-title" tabIndex={-1} className="mt-4 mb-0 text-headline-lg text-on-surface">{t("reportSuccessTitle")}</h1>
         <p className="mt-2 mb-0 text-body-lg text-on-surface-variant">{t("reportSuccessCopy")}</p>
         {demo && <StatusMessage state="info" className="mt-4">{demoText.successNote}</StatusMessage>}
+        {linkedAs && (
+          <StatusMessage state="success" className="mt-4" action={<LinkButton href="/account" variant="outline" size="sm">{t("accountTitle")}</LinkButton>}>
+            {accountText.linkedSuccess.replace("{username}", linkedAs)}
+          </StatusMessage>
+        )}
         <Callout tone="info" className="mt-5">{t("reportAfterSubmit")}</Callout>
         <h2 className="mt-6 mb-3 text-title-lg text-on-surface">{t("reportChannelsTitle")}</h2>
         <ul className="m-0 grid list-none gap-3 p-0">
@@ -316,12 +345,12 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
                 {(props) => <Input {...props} name="follow_up_email" type="email" maxLength={254} autoComplete="email" disabled={pending} />}
               </Field>
             )}
-            {demo && demoUsername && (
+            {username && (
               <Checkbox
                 id="report-account-link"
                 name="account_link"
-                label={demoText.accountLink.replace("{username}", demoUsername)}
-                description={`${demoText.accountLinkHint} ${demoText.accountLinkPreview}`}
+                label={accountText.accountLink.replace("{username}", username)}
+                description={demo ? `${accountText.accountLinkHint} ${accountText.demoNote}` : accountText.accountLinkHint}
                 disabled={pending}
               />
             )}
@@ -342,7 +371,7 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
           <div className="empty:hidden">
             {error && (
               <StatusMessage state="error">
-                {error === "invalid" ? t("reportValidationError") : error === "limited" ? t("reportRateLimited") : error === "consent" ? t("reportConsentRequired") : t("reportUnavailable")}
+                {error === "invalid" ? t("reportValidationError") : error === "limited" ? t("reportRateLimited") : error === "consent" ? t("reportConsentRequired") : error === "sign_in" ? accountText.errorSignIn : error === "needs_username" ? accountText.errorNeedsUsername : t("reportUnavailable")}
               </StatusMessage>
             )}
           </div>

@@ -634,16 +634,16 @@ A slice is done when:
 | RW-03 | Browser QA and UI-15 completion | D14 (accepted) | Done (automated); manual screen-reader walkthrough and screenshot review need people | Playwright + axe CI job on the full local stack; fixed label-in-name on lesson text size and Tamil 360 px overflow; localized per-page titles added in `fix/page-titles` |
 | RW-04 | Repository and host hardening | D12, owner | Not started | |
 | RW-05 | Auth and account data on staging | D11, credentials | In progress (`chore/staging-auth`) | |
-| RW-06 | Account-linked ScamRadar reports | D15 | Not started | |
+| RW-06 | Account-linked ScamRadar reports | D15 (accepted) | Done (local stack; staging with RW-05/RW-20) | Migration 19: optional `reporter_user_id` → `profiles` (`on delete set null`), consent time, reporter status RLS; `/reports/mine`; link checkbox, "My reports" on `/account`, `@username` for moderators; demo form kept |
 | RW-07 | URL checks consistency (FX-01) | Agent | Done | #34 |
 | RW-08 | Detector rule gaps (FX-02) | Agent, D19 | Mostly done; cross-language and Singlish open | #35 |
 | RW-09 | Detector evaluation corpus | Agent, D19 | English baseline done; Sinhala/Tamil open | #36 |
-| RW-10 | OCR enablement | D11 | Not started | |
+| RW-10 | OCR enablement | D11 | Local check done (#46); user enablement not started | Tamil/line-wrap fixes in `text-rules-v4`/`local-ocr-v2`; Sinhala accuracy and a reviewed screenshot set still needed |
 | RW-11 | URL reputation check | D16 | Not started | |
 | RW-12 | Optional ML classifier | Data-gated | Not started | |
 | RW-13 | Urgent-response templates | Agent, D19 review | Done (copy draft until D19) | Fixed-rule `POST /assistant/urgent-check` (`urgent-v1`) and trilingual templates; si/ta wording and phrase lists need native review; test cases go to RW-02 |
 | RW-14 | Verified official contacts (FX-06) | D19 | Not started | |
-| RW-15 | Assistant sources and enablement | D19, credentials | Not started | |
+| RW-15 | Assistant sources and enablement | D19, credentials | Code path checked locally (#47); real sources not started | Groq fixes and meaningful-word retrieval (migration 18); needs approved real sources, the D19 approver and fluent review of si/ta answers |
 | RW-16 | Multi-turn assistant | D17 | Not started | |
 | RW-17 | Academy content expansion | D19 | Not started | |
 | RW-18 | Knowledge checks and badges | D18 | Not started | |

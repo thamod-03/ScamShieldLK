@@ -76,6 +76,31 @@ test("sign up, confirm the email and reset the password", async ({ page }) => {
   await expect(page.getByText(/Your password has been changed/)).toBeVisible();
 });
 
+test("a signed-in reporter links a report and follows its status", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address").fill("learner@example.test");
+  await page.getByRole("textbox", { name: "Password", exact: true }).fill(seedPassword);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/");
+
+  await page.goto("/radar/report");
+  const link = page.getByRole("checkbox", { name: "Link this report to my account as @demo_learner" });
+  await expect(link).not.toBeChecked(); // anonymous stays the default
+  await page.getByLabel("What kind of pattern did you see?").selectOption("prize");
+  await page.getByRole("group", { name: "Where did you encounter it?" }).getByRole("radio").first().check({ force: true });
+  await page.getByLabel("What happened? (optional)").fill("Playwright fixture: a fictional prize message linked to an account.");
+  await link.check();
+  await page.getByRole("checkbox", { name: /stored privately for moderation/ }).check();
+  await page.getByRole("button", { name: "Submit private report" }).click();
+  await expect(page.getByText("This report is linked to @demo_learner.")).toBeVisible();
+
+  await page.goto("/account");
+  const reports = page.getByRole("region", { name: "My reports" });
+  await expect(reports.getByText("Received").first()).toBeVisible();
+  await expect(reports).not.toContainText("Playwright fixture"); // status only, never the text
+  await expectNoSeriousA11y(page);
+});
+
 test("a moderator opens the review queue", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByLabel("Email address").fill("moderator@example.test");

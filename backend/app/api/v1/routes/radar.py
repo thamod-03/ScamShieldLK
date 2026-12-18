@@ -2,9 +2,11 @@ import base64
 import binascii
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import ValidationError
 
+from app.core.auth import SupabasePrincipal, bearer_credentials, require_supabase_user
 from app.core.shared_rate_limit import SharedRateLimitUnavailable, allow_request
 from app.features.detector.image_ocr import (
     InvalidScreenshot,
@@ -14,14 +16,18 @@ from app.features.detector.image_ocr import (
 from app.features.radar.store import (
     ReportStoreFailure,
     ReportStoreUnavailable,
+    get_profile_username,
     get_public_district_counts,
     list_public_alerts,
+    list_reporter_reports,
     submit_report,
 )
 from app.schemas.radar import (
     AlertFilters,
     AlertList,
     DistrictCountList,
+    MyReport,
+    MyReportList,
     PublicAlert,
     ReportCreate,
     ReportIntakeAvailability,
@@ -137,6 +143,7 @@ async def create_report(
     report: ReportCreate,
     request: Request,
     response: Response,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_credentials),
 ) -> ReportReceipt:
     response.headers["Cache-Control"] = "no-store"
     if not request.app.state.settings.radar_intake_ready:
@@ -155,6 +162,17 @@ async def create_report(
     if not allowed:
         response.headers["Retry-After"] = str(retry_after)
         raise HTTPException(status_code=429, detail="report_rate_limited")
+    # The token is read only when the reporter explicitly chose to link the report.
+    reporter_user_id = None
+    if report.account_link:
+        principal = await require_supabase_user(request, credentials)
+        try:
+            username = await get_profile_username(principal.user_id, request.app.state.settings)
+        except (ReportStoreUnavailable, ReportStoreFailure) as error:
+            raise HTTPException(status_code=503, detail="report_submission_unavailable") from error
+        if username is None:
+            raise HTTPException(status_code=409, detail="report_account_link_needs_username")
+        reporter_user_id = principal.user_id
     try:
         evidence_png = None
         if report.evidence_image_base64 and report.evidence_image_mime_type:
@@ -176,6 +194,7 @@ async def create_report(
             report,
             request.app.state.settings,
             evidence_png=evidence_png,
+            reporter_user_id=reporter_user_id,
         )
     except ReportStoreUnavailable as error:
         raise HTTPException(status_code=503, detail="report_submission_unavailable") from error
@@ -186,4 +205,50 @@ async def create_report(
         status="submitted",
         private_data_retention_days=90,
         evidence_received=evidence_png is not None,
+        account_linked=reporter_user_id is not None,
     )
+
+
+# Internal moderation states shown to a reporter in plain terms.
+_REPORTER_STATUS = {
+    "submitted": "received",
+    "triage": "in_review",
+    "needs_redaction": "in_review",
+    "duplicate_candidate": "in_review",
+    "approved_for_publication": "in_review",
+    "published": "included_in_alert",
+    "rejected": "closed",
+}
+
+
+@router.get(
+    "/reports/mine",
+    response_model=MyReportList,
+    summary="Status of the signed-in reporter's account-linked reports (no content)",
+)
+async def get_my_reports(
+    request: Request,
+    response: Response,
+    principal: SupabasePrincipal = Depends(require_supabase_user),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_credentials),
+) -> MyReportList:
+    response.headers["Cache-Control"] = "no-store"
+    if credentials is None:  # pragma: no cover - require_supabase_user already rejects this
+        raise HTTPException(status_code=401, detail="authentication_required")
+    try:
+        rows = await list_reporter_reports(credentials.credentials, request.app.state.settings)
+    except (ReportStoreUnavailable, ReportStoreFailure) as error:
+        raise HTTPException(status_code=503, detail="my_reports_unavailable") from error
+    reports = []
+    for row in rows:
+        status = _REPORTER_STATUS.get(str(row.get("status")))
+        if status is None:
+            continue
+        reports.append(MyReport.model_validate({
+            "id": row.get("id"),
+            "category": row.get("category"),
+            "status": status,
+            "submitted_at": row.get("created_at"),
+            "delete_at": row.get("delete_at"),
+        }))
+    return MyReportList(reports=reports)

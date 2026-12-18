@@ -34,6 +34,13 @@ describe("getModerationQueue", () => {
     await expect(getModerationQueue("token")).rejects.toThrow("unavailable");
   });
 
+  it("accepts a linked reporter username and rejects a malformed one", async () => {
+    mockApi({ reports: [{ ...report, reporter_username: "reporter_a" }], count: 1 });
+    await expect(getModerationQueue("token")).resolves.toEqual([{ ...report, reporter_username: "reporter_a" }]);
+    mockApi({ reports: [{ ...report, reporter_username: "person@example.test" }], count: 1 });
+    await expect(getModerationQueue("token")).rejects.toThrow("unavailable");
+  });
+
   it("rejects a mismatched count", async () => {
     mockApi({ reports: [report], count: 2 });
     await expect(getModerationQueue("token")).rejects.toThrow("unavailable");

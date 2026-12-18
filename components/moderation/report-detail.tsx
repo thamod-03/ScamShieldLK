@@ -6,6 +6,7 @@ import type { ModerationAction, ModerationAuditEvent, ModerationReason, Moderati
 import { districtName } from "../../lib/i18n/district-names";
 import type { MessageKey } from "../../messages/en";
 import type { ModerationScreenCopy } from "../../messages/moderation";
+import { reportAccountCopy } from "../../messages/report-account";
 import { useLocale } from "../localization/locale-provider";
 import { Badge, Button, Card, Checkbox, Field, Select, Timeline } from "../ui";
 import { categoryLabel, decisionReasons, fill, shortId, StatusBadge } from "./moderation-shared";
@@ -75,6 +76,10 @@ export function ReportDetail({ report, text, auditEvents, reviewerId, evidenceUr
           <div><dt className="font-label text-label-md text-on-surface-variant">{t("moderationDate")}</dt><dd className="m-0 text-on-surface">{formatDate(report.occurred_on)}</dd></div>
           <div><dt className="font-label text-label-md text-on-surface-variant">{t("moderationLanguage")}</dt><dd className="m-0 text-on-surface">{t(report.language === "en" ? "localeEnglish" : report.language === "si" ? "localeSinhala" : "localeTamil")}</dd></div>
           <div><dt className="font-label text-label-md text-on-surface-variant">{t("moderationExpires")}</dt><dd className="m-0 text-on-surface">{formatDate(report.delete_at)}</dd></div>
+          <div className="col-span-2">
+            <dt className="font-label text-label-md text-on-surface-variant">{reportAccountCopy[locale].moderatorLinked}</dt>
+            <dd className="m-0 break-all text-on-surface">{report.reporter_username ? `@${report.reporter_username}` : reportAccountCopy[locale].moderatorAnonymous}</dd>
+          </div>
         </dl>
       </header>
 

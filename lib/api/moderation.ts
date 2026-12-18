@@ -19,6 +19,8 @@ export type ModerationReport = {
   delete_at: string;
   possible_duplicate_ids: string[];
   evidence_available: boolean;
+  /** Present only when the reporter chose to link the report to their account (RW-06). */
+  reporter_username?: string | null;
 };
 
 export type ModerationAlert = {
@@ -86,6 +88,8 @@ function isModerationReport(value: unknown): value is ModerationReport {
     (typeof report.description === "string" || report.description === null) &&
     typeof report.follow_up_consent === "boolean" &&
     typeof report.evidence_available === "boolean" &&
+    (report.reporter_username === undefined || report.reporter_username === null ||
+      (typeof report.reporter_username === "string" && /^[a-z0-9_]{3,20}$/.test(report.reporter_username))) &&
     (report.follow_up_consent
       ? typeof report.follow_up_email === "string" && report.follow_up_email.length <= 254
       : report.follow_up_email === null) &&
