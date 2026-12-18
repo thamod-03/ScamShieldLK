@@ -47,10 +47,12 @@ def _request(
     prefer: str | None = None,
     conflict_on_4xx: bool = False,
     timeout: float,
+    user_token: str | None = None,
 ) -> object:
+    # With user_token, PostgREST runs as that user (RLS applies) and key is the publishable key.
     headers = {
         "apikey": key,
-        "Authorization": f"Bearer {key}",
+        "Authorization": f"Bearer {user_token or key}",
         "Accept": "application/json",
     }
     if body is not None:
@@ -78,6 +80,7 @@ async def submit_report(
     report: ReportCreate,
     settings: Settings,
     evidence_png: bytes | None = None,
+    reporter_user_id: UUID | None = None,
 ) -> str:
     base_url = _base_url(settings)
     report_uuid = uuid4()
@@ -96,6 +99,9 @@ async def submit_report(
         "id": str(report_uuid),
         "evidence_path": evidence_path,
     }
+    if reporter_user_id is not None:
+        payload["reporter_user_id"] = str(reporter_user_id)
+        payload["account_link_consented_at"] = datetime.now(UTC).isoformat()
     body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
 
     def insert() -> object:
@@ -134,6 +140,46 @@ async def submit_report(
             # Keep pending row/path for the authenticated retention job if compensation fails.
             raise ReportStoreFailure from None
     return report_id
+
+
+async def get_profile_username(user_id: UUID, settings: Settings) -> str | None:
+    """Username of an account, or None if it has not chosen one."""
+    base_url = _base_url(settings)
+    params = urlencode([("select", "username"), ("user_id", f"eq.{user_id}"), ("limit", "1")])
+    result = await asyncio.to_thread(lambda: _request(
+        f"{base_url}/profiles?{params}",
+        key=settings.supabase_service_role_key or "",
+        timeout=settings.report_storage_timeout_seconds,
+    ))
+    if not isinstance(result, list):
+        raise ReportStoreFailure
+    if not result:
+        return None
+    username = result[0].get("username") if isinstance(result[0], dict) else None
+    return username if isinstance(username, str) else None
+
+
+async def list_reporter_reports(access_token: str, settings: Settings) -> list[dict[str, object]]:
+    """The caller's own linked reports, read as that user so RLS and column grants apply."""
+    if not settings.supabase_url or not settings.supabase_publishable_key:
+        raise ReportStoreUnavailable
+    base_url = settings.supabase_url.rstrip("/") + "/rest/v1"
+    params = urlencode([
+        ("select", "id,category,status,created_at,delete_at"),
+        ("status", "neq.evidence_pending"),
+        ("delete_at", f"gt.{datetime.now(UTC).isoformat()}"),
+        ("order", "created_at.desc"),
+        ("limit", "50"),
+    ])
+    result = await asyncio.to_thread(lambda: _request(
+        f"{base_url}/reports?{params}",
+        key=settings.supabase_publishable_key or "",
+        user_token=access_token,
+        timeout=settings.report_storage_timeout_seconds,
+    ))
+    if not isinstance(result, list) or any(not isinstance(row, dict) for row in result):
+        raise ReportStoreFailure
+    return result
 
 
 async def get_report_evidence_path(report_id: UUID, settings: Settings) -> str | None:
@@ -273,7 +319,9 @@ async def list_moderation_reports(
     base_url = _base_url(settings)
     fields = (
         "id,category,encounter_channel,district,occurred_on,language,description,"
-        "follow_up_consent,follow_up_email,status,created_at,delete_at,evidence_path"
+        "follow_up_consent,follow_up_email,status,created_at,delete_at,evidence_path,"
+        # Username of a reporter who chose to link the report (RW-06); null otherwise.
+        "reporter:profiles!reports_reporter_user_id_fkey(username)"
     )
     params = urlencode(
         [

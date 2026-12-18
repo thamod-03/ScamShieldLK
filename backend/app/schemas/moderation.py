@@ -41,6 +41,8 @@ class ModerationReport(BaseModel):
     delete_at: datetime
     possible_duplicate_ids: list[UUID] = Field(default_factory=list, max_length=50)
     evidence_available: bool = False
+    # Set only when the reporter chose to link the report to their account (RW-06).
+    reporter_username: str | None = None
 
 
 class ModerationEvidenceAccess(BaseModel):

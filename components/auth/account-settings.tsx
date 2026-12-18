@@ -6,6 +6,7 @@ import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
 import { createClient } from "../../lib/supabase/client";
 import { Button, Callout, Card, Field, Input, LinkButton, PageHeader, StatusMessage } from "../ui";
+import { MyReportsSection } from "./my-reports-section";
 import { UsernameSection } from "./username-section";
 
 type AccountState = "unconfigured" | "checking" | "signed-out" | "load-failed" | "ready" | "submitting" | "deleted";
@@ -115,6 +116,8 @@ export function AccountSettings() {
               <UsernameSection />
               <Callout tone="privacy">{t("accountSafetyCopy")}</Callout>
             </Card>
+
+            <MyReportsSection />
 
             <Card as="section" tone="danger" aria-labelledby="account-delete-heading" padding="lg" className="grid gap-4">
               <h2 id="account-delete-heading" className="m-0 flex items-center gap-2 text-title-lg text-on-surface">

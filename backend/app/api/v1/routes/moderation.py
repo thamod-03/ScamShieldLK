@@ -104,6 +104,10 @@ async def get_moderation_queue(
             if row.get("follow_up_consent") is not True:
                 row["follow_up_email"] = None
             row["evidence_available"] = bool(row.get("evidence_path"))
+            reporter = row.pop("reporter", None)
+            row["reporter_username"] = (
+                reporter.get("username") if isinstance(reporter, dict) else None
+            )
             reports.append(ModerationReport.model_validate(row))
         related: dict[UUID, set[UUID]] = {report.id: set() for report in reports}
         for left, right in find_possible_duplicate_pairs(reports):
