@@ -245,7 +245,7 @@ RW-01, RW-07, RW-13 (with generic contacts), RW-29 and the tooling part of RW-25
   - the live report form shows the "Link to my account as @username" checkbox when the person is signed in and has a username;
   - `/account` gets a "My reports" list showing status only;
   - the moderator detail panel shows `@username`.
-- **Docs:** update `DATA_AND_MODERATION.md`, `SECURITY_AND_PRIVACY.md` and the deletion rules. Decide whether to keep `/radar/report/demo` or remove it.
+- **Docs:** update `DATA_AND_MODERATION.md`, `SECURITY_AND_PRIVACY.md` and the deletion rules. `/radar/report/demo` was removed on 2026-12-18.
 
 **Out of scope:** messaging between moderators and reporters.
 

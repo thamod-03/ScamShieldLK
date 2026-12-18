@@ -11,7 +11,7 @@ const pageCopy = {
   en: {
     eyebrow: "Free & private check",
     title: "Check something suspicious",
-    intro: "Paste a message, check a link, or upload a screenshot to look for common scam warning signs.",
+    intro: "Paste a message or check a link to look for common scam warning signs.",
     privacyTitle: "Never submit OTPs, passwords, PINs, full card numbers, or bank account details.",
     privacyBody: "Your checked content is used only to produce this result and is not stored by ScamShield.",
     helpTitle: "Need more help?",
@@ -24,7 +24,7 @@ const pageCopy = {
   si: {
     eyebrow: "නොමිලේ සහ පුද්ගලික පරීක්ෂාව",
     title: "සැක සහිත දෙයක් පරීක්ෂා කරන්න",
-    intro: "පොදු වංචා අනතුරු ඇඟවීමේ ලකුණු සොයා බැලීමට පණිවිඩයක් අලවන්න, සබැඳියක් පරීක්ෂා කරන්න, නැතහොත් තිර රුවක් උඩුගත කරන්න.",
+    intro: "පොදු වංචා අනතුරු ඇඟවීමේ ලකුණු සොයා බැලීමට පණිවිඩයක් අලවන්න, නැතහොත් සබැඳියක් පරීක්ෂා කරන්න.",
     privacyTitle: "OTP, මුරපද, PIN, සම්පූර්ණ කාඩ්පත් අංක හෝ බැංකු ගිණුම් විස්තර කිසිවිටෙක ඇතුළත් නොකරන්න.",
     privacyBody: "ඔබ පරීක්ෂා කරන අන්තර්ගතය මෙම ප්‍රතිඵලය සඳහා පමණක් භාවිත වන අතර ScamShield විසින් ගබඩා නොකෙරේ.",
     helpTitle: "තවත් උදව් අවශ්‍යද?",
@@ -37,7 +37,7 @@ const pageCopy = {
   ta: {
     eyebrow: "இலவச மற்றும் தனிப்பட்ட சரிபார்ப்பு",
     title: "சந்தேகமான ஒன்றைச் சரிபார்க்கவும்",
-    intro: "பொதுவான மோசடி எச்சரிக்கை அறிகுறிகளைக் கண்டறிய ஒரு செய்தியை ஒட்டவும், இணைப்பைச் சரிபார்க்கவும் அல்லது திரைப்பிடிப்பைப் பதிவேற்றவும்.",
+    intro: "பொதுவான மோசடி எச்சரிக்கை அறிகுறிகளைக் கண்டறிய ஒரு செய்தியை ஒட்டவும் அல்லது இணைப்பைச் சரிபார்க்கவும்.",
     privacyTitle: "OTP, கடவுச்சொற்கள், PIN, முழு அட்டை எண்கள் அல்லது வங்கிக் கணக்கு விவரங்களை ஒருபோதும் சமர்ப்பிக்க வேண்டாம்.",
     privacyBody: "நீங்கள் சரிபார்க்கும் உள்ளடக்கம் இந்த முடிவை உருவாக்க மட்டுமே பயன்படுத்தப்படுகிறது; ScamShield அதைச் சேமிப்பதில்லை.",
     helpTitle: "மேலும் உதவி தேவையா?",

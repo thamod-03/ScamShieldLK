@@ -348,12 +348,7 @@ export function AssistantWorkspace() {
 
             {enabled && (
               <>
-                <p className="mt-4 mb-0 text-body-md text-on-surface-variant">
-                  {t("assistantProviderDisclosure")}{" "}
-                  <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer" className="text-primary-container underline underline-offset-4">
-                    {t("assistantProviderDetails")}<span className="sr-only"> ({text.opensNewTab})</span>
-                  </a>
-                </p>
+                <p className="mt-4 mb-0 text-body-md text-on-surface-variant">{t("assistantProviderDisclosure")}</p>
                 <Checkbox
                   id="assistant-consent"
                   className="mt-4"

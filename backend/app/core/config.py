@@ -1,11 +1,15 @@
 ﻿from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    environment: Literal["development", "test", "production"] = "development"
+    # Documented as SCAMSHIELD_ENV; SCAMSHIELD_ENVIRONMENT (the prefix default) also works.
+    environment: Literal["development", "test", "production"] = Field(
+        default="development",
+        validation_alias=AliasChoices("SCAMSHIELD_ENV", "SCAMSHIELD_ENVIRONMENT", "environment"),
+    )
     cors_origins: list[str] = ["http://localhost:3000"]
     groq_api_key: str | None = Field(default=None, validation_alias="GROQ_API_KEY")
     groq_model: str = Field(default="openai/gpt-oss-120b", validation_alias="GROQ_MODEL")

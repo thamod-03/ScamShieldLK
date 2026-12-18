@@ -2,7 +2,7 @@
 
 ## Status and ownership
 
-This is an operational checklist, not evidence that ScamShield LK is deployed. No production host, Supabase project, domain, or credentials are configured in this checkout. Vercel (web), Render (FastAPI), and Supabase (data/auth) are candidates from the architecture docs; select and configure the actual providers before use. An operator with access to each provider owns deployment, backups, access control, monitoring, and incident response.
+This is an operational checklist, not evidence that ScamShield LK is deployed. No production host, Supabase project, domain, or credentials are configured in this checkout. The chosen hosts (2026-12-18) are **Vercel** for the Next.js web app, **Railway** for the FastAPI service and **Supabase** for data and auth; see [Vercel and Railway setup](#vercel-and-railway-setup). An operator with access to each provider owns deployment, backups, access control, monitoring, and incident response.
 
 ## Release and deployment
 
@@ -15,9 +15,38 @@ This is an operational checklist, not evidence that ScamShield LK is deployed. N
 7. **Smoke-check staging with fictional data.** Open the public home, detector, Academy, Assistant, ScamRadar, sign-in, and moderator routes. Analyze a fictional message and a non-sensitive sample URL; confirm output is advisory and no provider is called while disabled. Confirm database-backed routes show honest unavailable states until migrations and credentials are ready. Exercise auth, report intake, retention acknowledgement, moderation and deletion only in a separate staging project. Never create a false public incident in production as a smoke check.
 8. **Release the web and API.** Deploy the reviewed immutable commit. Verify API liveness, frontend/API CORS, login/logout with provisioned staging user, deterministic analysis, Supabase database features, and the enabled feature flags. Check platform deploy logs and error metrics. Roll back application deployments to the last healthy immutable release if necessary. Keep database migrations backward-compatible with the previous application release; prefer forward fixes when schema changes have been applied.
 
-Supabase's migration workflow is documented in its [database migration guide](https://supabase.com/docs/guides/deployment/database-migrations). Vercel distinguishes Development, Preview, and Production environment values; changes take effect on new deployments ([environment variables](https://vercel.com/docs/environment-variables)). If using Render, its HTTP health check accepts a 2xx/3xx response; the current API health endpoint only proves process liveness ([Render health checks](https://render.com/docs/health-checks)).
+Supabase's migration workflow is documented in its [database migration guide](https://supabase.com/docs/guides/deployment/database-migrations). Vercel distinguishes Development, Preview, and Production environment values; changes take effect on new deployments ([environment variables](https://vercel.com/docs/environment-variables)). Railway's health check uses `healthcheckPath` from `backend/railway.json`; the API health endpoint only proves process liveness.
 
-## Monitoring and service operation
+## Vercel and Railway setup
+
+Do this for a staging pair first, then repeat for production with separate projects, Supabase project and secrets.
+
+### Railway (FastAPI)
+
+1. Create a Railway service from the GitHub repository and set its **root directory to `backend`**. Railway then uses `backend/railway.json`: it builds `backend/Dockerfile` (Python 3.11, locked dependencies, non-root user, `SCAMSHIELD_ENV=production`) and health-checks `GET /api/v1/health`.
+2. Set variables in Railway (never in the repository):
+   - `SCAMSHIELD_CORS_ORIGINS=["https://<your-domain>"]`: the exact Vercel production origin. Add a staging origin only on the staging service.
+   - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (service-role key only here).
+   - `SCAMSHIELD_RETENTION_JOB_TOKEN` (random, 32+ characters) before report intake.
+   - Feature flags, all `false` until their gates in step 4 above pass: `SCAMSHIELD_RADAR_INTAKE_ENABLED`, `SCAMSHIELD_LLM_ENABLED`, `SCAMSHIELD_ASSISTANT_ENABLED`, `SCAMSHIELD_OCR_ENABLED`. Add `GROQ_API_KEY` only when the AI features are approved.
+   - `SCAMSHIELD_ENV` is already `production` in the image. Production hides `/api/docs` and makes rate limits fail closed without Supabase. Before 2026-12-18 the setting silently ignored `SCAMSHIELD_ENV`; only `SCAMSHIELD_ENVIRONMENT` worked. Both now work.
+3. **Client IP for rate limits.** The image starts uvicorn with `--proxy-headers`, but uvicorn trusts forwarded headers only from `FORWARDED_ALLOW_IPS` (default `127.0.0.1`). Until that is set, every visitor shares the proxy's address and one rate-limit bucket. That is safe (it over-limits) but strict. On staging, confirm which addresses Railway's edge connects from and that a client-sent `X-Forwarded-For` cannot change the address the API sees. Only then set `FORWARDED_ALLOW_IPS` to those proxy addresses. Do not use `*`: uvicorn then trusts the left-most, client-controlled entry.
+4. Screenshot OCR is not in the default image. To enable it after RW-10, build with the `WITH_OCR=true` build argument (installs Tesseract with English, Sinhala and Tamil data) and set `SCAMSHIELD_OCR_ENABLED=true`. The web app shows the Screenshot tab only while OCR is enabled.
+5. Generate a Railway domain or attach `api.<your-domain>`, then check `https://<api-host>/api/v1/health` returns `{"status":"ok"}` and `/api/docs` returns 404.
+
+### Vercel (Next.js)
+
+1. Import the repository in Vercel. The framework (Next.js) and build command are detected; the root directory is the repository root. Pick a function region close to Sri Lanka (for example Singapore, `sin1`) in project settings.
+2. Set environment variables for **Production** and, with staging values, **Preview**:
+   - `NEXT_PUBLIC_API_BASE_URL=https://<api-host>` (no trailing slash),
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+   - `SITE_URL=https://<your-domain>` (used in auth emails).
+   `NEXT_PUBLIC_*` values are built into the browser bundle: never put a service-role key or provider key there. Redeploy after changing them.
+3. Keep Vercel's production branch as `main`, so a merged, CI-green pull request is what goes live. Preview deployments must point at the staging API and Supabase project, never production data.
+4. Attach the domain, then update Supabase Auth (Site URL, `<SITE_URL>/auth/confirm` redirect) and the Railway `SCAMSHIELD_CORS_ORIGINS` to match it exactly.
+5. Smoke-check as in step 7 above, with fictional data only.
+
+
 
 - Monitor the web and API host's availability, deployment failures, latency, CPU/memory, and HTTP 4xx/5xx rates. Watch for repeated 429 and 503 responses, especially from report intake, assistant retrieval, auth verification, and the shared rate-limit RPC.
 - In Supabase, monitor database availability/capacity, Auth errors, migration history, and the scheduled `pg_cron` jobs for report cleanup and expired rate-limit buckets. Check that rate-limit rows expire and that the cleanup job is succeeding; production throttling fails closed if the RPC cannot decide.

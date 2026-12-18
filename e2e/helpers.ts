@@ -14,7 +14,6 @@ export const publicRoutes = [
   "/academy/fake-job/quiz",
   "/radar",
   "/radar/report",
-  "/radar/report/demo",
   "/sign-in",
   "/sign-up",
   "/forgot-password",
