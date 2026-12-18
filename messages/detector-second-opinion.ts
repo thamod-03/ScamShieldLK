@@ -19,7 +19,7 @@ export type SecondOpinionCopy = {
 export const secondOpinionCopy: Record<Locale, SecondOpinionCopy> = {
   en: {
     consentLabel: "If the rules find nothing, ask AI for a second opinion",
-    disclosure: "If selected and no warning patterns match, a copy of your message is sent to Groq (United States) after phone numbers, emails, links, codes and long numbers are removed. Names and other details you typed may remain, so remove anything personal first. ScamShield does not store it; Groq may keep inputs and outputs for up to 30 days for reliability or abuse monitoring unless Zero Data Retention is enabled. This choice applies to this check only.",
+    disclosure: "If selected and no warning patterns match, a copy of your message is sent to a third-party AI service provider in the United States after phone numbers, emails, links, codes and long numbers are removed. Names and other details you typed may remain, so remove anything personal first. ScamShield does not store it; the provider may keep it for up to 30 days for reliability or abuse checks. This choice applies to this check only.",
     title: "AI second opinion",
     experimental: "Experimental",
     note: "Written by an AI model from a redacted copy of your message. It can be wrong, has not been tested on Sinhala or Tamil messages, and does not change the result above.",
@@ -43,11 +43,11 @@ export const secondOpinionCopy: Record<Locale, SecondOpinionCopy> = {
     },
     caution: "Do not reply, pay or share details until you have checked through a phone number or website you already know is official.",
     unavailable: "An AI second opinion was requested but is not available right now. The rules-only result above still applies.",
-    retention: "A redacted copy of your message was sent to Groq for the optional second opinion. ScamShield did not store it.",
+    retention: "A redacted copy of your message was sent to the AI service provider for the optional second opinion. ScamShield did not store it.",
   },
   si: {
     consentLabel: "නීතිවලට කිසිවක් හමු නොවුණොත්, AI ගෙන් දෙවන මතයක් ඉල්ලන්න",
-    disclosure: "තෝරාගෙන කිසිදු අනතුරු ඇඟවීමේ රටාවක් නොගැළපුණහොත්, දුරකථන අංක, ඊමේල්, සබැඳි, කේත සහ දිගු අංක ඉවත් කළ පසු ඔබේ පණිවිඩයේ පිටපතක් Groq (එක්සත් ජනපදය) වෙත යවනු ලැබේ. ඔබ ටයිප් කළ නම් සහ වෙනත් විස්තර ඉතිරි විය හැකි බැවින්, පෞද්ගලික දේ පළමුව ඉවත් කරන්න. ScamShield එය ගබඩා නොකරයි; Zero Data Retention සක්‍රිය කර නොමැති නම්, Groq විසින් දින 30ක් දක්වා දත්ත තබා ගත හැක. මෙම තේරීම මෙම පරීක්ෂාවට පමණි.",
+    disclosure: "තෝරාගෙන කිසිදු අනතුරු ඇඟවීමේ රටාවක් නොගැළපුණහොත්, දුරකථන අංක, ඊමේල්, සබැඳි, කේත සහ දිගු අංක ඉවත් කළ පසු ඔබේ පණිවිඩයේ පිටපතක් එක්සත් ජනපදයේ තෙවන පාර්ශ්ව AI සේවා සපයන්නෙකු වෙත යවනු ලැබේ. ඔබ ටයිප් කළ නම් සහ වෙනත් විස්තර ඉතිරි විය හැකි බැවින්, පෞද්ගලික දේ පළමුව ඉවත් කරන්න. ScamShield එය ගබඩා නොකරයි; විශ්වසනීයත්වය හෝ අනිසි භාවිත පරීක්ෂාව සඳහා සපයන්නා දින 30ක් දක්වා එය තබා ගත හැක. මෙම තේරීම මෙම පරීක්ෂාවට පමණි.",
     title: "AI දෙවන මතය",
     experimental: "පර්යේෂණාත්මක",
     note: "ඔබේ පණිවිඩයේ සංස්කරණය කළ පිටපතකින් AI ආකෘතියක් ලියූ මතයකි. එය වැරදි විය හැකි අතර, සිංහල හෝ දෙමළ පණිවිඩ මත තවම පරීක්ෂා කර නැත. එය ඉහත ප්‍රතිඵලය වෙනස් නොකරයි.",
@@ -71,11 +71,11 @@ export const secondOpinionCopy: Record<Locale, SecondOpinionCopy> = {
     },
     caution: "ඔබ දැනටමත් නිල බව දන්නා දුරකථන අංකයක් හෝ වෙබ් අඩවියක් හරහා පරීක්ෂා කරන තුරු පිළිතුරු දීම, මුදල් ගෙවීම හෝ විස්තර බෙදා ගැනීම නොකරන්න.",
     unavailable: "AI දෙවන මතයක් ඉල්ලූ නමුත් දැනට ලබාගත නොහැක. ඉහත නීති පමණක් මත වූ ප්‍රතිඵලය තවමත් අදාළ වේ.",
-    retention: "විකල්ප දෙවන මතය සඳහා ඔබේ පණිවිඩයේ සංස්කරණය කළ පිටපතක් Groq වෙත යවන ලදී. ScamShield එය ගබඩා කළේ නැත.",
+    retention: "විකල්ප දෙවන මතය සඳහා ඔබේ පණිවිඩයේ සංස්කරණය කළ පිටපතක් AI සේවා සපයන්නා වෙත යවන ලදී. ScamShield එය ගබඩා කළේ නැත.",
   },
   ta: {
     consentLabel: "விதிகள் எதையும் கண்டறியாவிட்டால், AI-யிடம் இரண்டாவது கருத்தைக் கேட்கவும்",
-    disclosure: "தேர்ந்தெடுத்து எந்த எச்சரிக்கை வடிவமும் பொருந்தாவிட்டால், தொலைபேசி எண்கள், மின்னஞ்சல்கள், இணைப்புகள், குறியீடுகள் மற்றும் நீண்ட எண்கள் நீக்கப்பட்ட பின் உங்கள் செய்தியின் நகல் Groq-க்கு (அமெரிக்கா) அனுப்பப்படும். நீங்கள் தட்டச்சு செய்த பெயர்களும் பிற விவரங்களும் இருக்கக்கூடும், எனவே தனிப்பட்டவற்றை முதலில் நீக்கவும். ScamShield அதைச் சேமிக்காது; Zero Data Retention இயக்கப்படாவிட்டால் Groq 30 நாட்கள் வரை வைத்திருக்கலாம். இந்தத் தேர்வு இந்தச் சரிபார்ப்புக்கு மட்டும்.",
+    disclosure: "தேர்ந்தெடுத்து எந்த எச்சரிக்கை வடிவமும் பொருந்தாவிட்டால், தொலைபேசி எண்கள், மின்னஞ்சல்கள், இணைப்புகள், குறியீடுகள் மற்றும் நீண்ட எண்கள் நீக்கப்பட்ட பின் உங்கள் செய்தியின் நகல் அமெரிக்காவில் உள்ள மூன்றாம் தரப்பு AI சேவை வழங்குநருக்கு அனுப்பப்படும். நீங்கள் தட்டச்சு செய்த பெயர்களும் பிற விவரங்களும் இருக்கக்கூடும், எனவே தனிப்பட்டவற்றை முதலில் நீக்கவும். ScamShield அதைச் சேமிக்காது; நம்பகத்தன்மை அல்லது தவறான பயன்பாட்டுச் சோதனைகளுக்காக வழங்குநர் 30 நாட்கள் வரை வைத்திருக்கலாம். இந்தத் தேர்வு இந்தச் சரிபார்ப்புக்கு மட்டும்.",
     title: "AI இரண்டாவது கருத்து",
     experimental: "சோதனை நிலை",
     note: "உங்கள் செய்தியின் திருத்தப்பட்ட நகலிலிருந்து AI மாதிரி எழுதியது. இது தவறாக இருக்கலாம், சிங்களம் அல்லது தமிழ்ச் செய்திகளில் இன்னும் சோதிக்கப்படவில்லை, மேலும் மேலே உள்ள முடிவை மாற்றாது.",
@@ -99,6 +99,6 @@ export const secondOpinionCopy: Record<Locale, SecondOpinionCopy> = {
     },
     caution: "அதிகாரப்பூர்வமானது என்று ஏற்கனவே தெரிந்த தொலைபேசி எண் அல்லது இணையதளம் மூலம் சரிபார்க்கும் வரை பதிலளிக்கவோ, பணம் செலுத்தவோ, விவரங்களைப் பகிரவோ வேண்டாம்.",
     unavailable: "AI இரண்டாவது கருத்து கோரப்பட்டது, ஆனால் இப்போது கிடைக்கவில்லை. மேலே உள்ள விதிகள் மட்டும் அடிப்படையிலான முடிவு தொடர்ந்து பொருந்தும்.",
-    retention: "விருப்ப இரண்டாவது கருத்துக்காக உங்கள் செய்தியின் திருத்தப்பட்ட நகல் Groq-க்கு அனுப்பப்பட்டது. ScamShield அதைச் சேமிக்கவில்லை.",
+    retention: "விருப்ப இரண்டாவது கருத்துக்காக உங்கள் செய்தியின் திருத்தப்பட்ட நகல் AI சேவை வழங்குநருக்கு அனுப்பப்பட்டது. ScamShield அதைச் சேமிக்கவில்லை.",
   },
 };

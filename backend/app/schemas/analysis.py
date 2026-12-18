@@ -166,3 +166,5 @@ class ImageAnalysisResponse(BaseModel):
 class AnalysisCapabilities(BaseModel):
     llm_explanations_available: bool
     llm_second_opinion_available: bool = False
+    # Off in production until OCR quality is validated (RW-10); the UI then hides Screenshot.
+    screenshot_ocr_available: bool = False

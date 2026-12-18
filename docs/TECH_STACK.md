@@ -26,7 +26,7 @@ Browser
 | Retrieval | Postgres full-text search first; pgvector if needed | Keeps trusted Sri Lankan source material close to product data and reduces early infrastructure. | Retrieval quality depends on reviewed, current sources and citations; embeddings do not establish authority. |
 | OCR/classification | Start with deterministic checks; add Python libraries behind FastAPI when justified | Prevents a separate service from day one while retaining a natural home for OCR and ML when needed. | Do not promise screenshot or ML capability until integrated and measured. |
 | UI design | Google Stitch | Already selected and used to generate the 11-screen ScamShield design set. Rapid iteration from prompts supports the user's workflow. | Generated screens are references, not production code; review responsive behavior, accessibility, privacy copy, and implementation details. |
-| Hosting | Next.js host + container host for FastAPI + Supabase | Lets each runtime use a suitable platform and database service. Vercel and Render are reasonable initial candidates from the proposal. | Multiple vendors mean environment, CORS, logs, health checks, and deployment coordination. Pick exact providers when deployment constraints are known. |
+| Hosting | Vercel (Next.js) + Railway (FastAPI container, `backend/Dockerfile`) + Supabase | Chosen 2026-12-18. Each runtime uses a suitable platform; see `OPERATIONS_RUNBOOK.md` for setup. |
 
 ## Recommended API ownership
 

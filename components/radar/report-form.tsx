@@ -1,13 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { BadgeCheck, Eye, Flag, FlaskConical, Landmark, LockKeyhole, Radar, ShieldCheck, Siren, UsersRound } from "lucide-react";
+import { BadgeCheck, Eye, Flag, Landmark, LockKeyhole, Radar, ShieldCheck, Siren, UsersRound } from "lucide-react";
 import { loadMyProfile } from "../../lib/auth/actions";
 import { getReportIntakeAvailability, radarCategories, radarChannels, radarDistricts, submitCommunityReport, type RadarCategory, type RadarChannel, type RadarDistrict } from "../../lib/api/radar";
 import { districtName } from "../../lib/i18n/district-names";
 import type { MessageKey } from "../../messages/en";
 import { reportAccountCopy } from "../../messages/report-account";
-import { reportDemoCopy } from "../../messages/report-demo";
 import { createClient } from "../../lib/supabase/client";
 import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
@@ -31,18 +30,11 @@ function todayLocal() {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 }
 
-const DEMO_DELAY_MS = 700;
-
-/**
- * /radar/report (Stitch "report_scam_pattern"). Reports are private until a moderator publishes an anonymized summary.
- * mode "demo" (/radar/report/demo) is a clearly labelled mock: no network request, upload or storage happens.
- */
-export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
+/** /radar/report (Stitch "report_scam_pattern"). Reports are private until a moderator publishes an anonymized summary. */
+export function ReportForm() {
   const { locale, t } = useLocale();
-  const demo = mode === "demo";
-  const demoText = reportDemoCopy[locale];
   const accountText = reportAccountCopy[locale];
-  const [intakeStatus, setIntakeStatus] = useState<"checking" | "enabled" | "disabled" | "unavailable">(demo ? "enabled" : "checking");
+  const [intakeStatus, setIntakeStatus] = useState<"checking" | "enabled" | "disabled" | "unavailable">("checking");
   // Username of the signed-in person, if any; only then can a report be linked (RW-06).
   const [username, setUsername] = useState<string | null>(null);
   const [linkedAs, setLinkedAs] = useState<string | null>(null);
@@ -55,7 +47,6 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
   const [evidenceError, setEvidenceError] = useState<"invalid" | "large" | null>(null);
 
   useEffect(() => {
-    if (demo) return;
     let active = true;
     void getReportIntakeAvailability().then((enabled) => {
       if (active) setIntakeStatus(enabled ? "enabled" : "disabled");
@@ -63,7 +54,7 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
       if (active) setIntakeStatus("unavailable");
     });
     return () => { active = false; };
-  }, [availabilityAttempt, demo]);
+  }, [availabilityAttempt]);
 
   // Offer account linking only to a signed-in person who has a username.
   useEffect(() => {
@@ -117,16 +108,6 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
       return;
     }
     setPending(true);
-    if (demo) {
-      // Mock submit: the form data and any chosen image are never read, sent or stored.
-      await new Promise((resolve) => window.setTimeout(resolve, DEMO_DELAY_MS));
-      form.reset();
-      setEvidenceFile(null);
-      setFollowUp(false);
-      setSubmitted(true);
-      setPending(false);
-      return;
-    }
     let evidence_image_base64: string | undefined;
     if (evidenceFile) {
       try {
@@ -207,7 +188,6 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
         <span className="grid size-14 place-items-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant" aria-hidden="true"><BadgeCheck aria-hidden="true" size={28} /></span>
         <h1 id="report-success-title" tabIndex={-1} className="mt-4 mb-0 text-headline-lg text-on-surface">{t("reportSuccessTitle")}</h1>
         <p className="mt-2 mb-0 text-body-lg text-on-surface-variant">{t("reportSuccessCopy")}</p>
-        {demo && <StatusMessage state="info" className="mt-4">{demoText.successNote}</StatusMessage>}
         {linkedAs && (
           <StatusMessage state="success" className="mt-4" action={<LinkButton href="/account" variant="outline" size="sm">{t("accountTitle")}</LinkButton>}>
             {accountText.linkedSuccess.replace("{username}", linkedAs)}
@@ -249,18 +229,12 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
             {t("reportIntakeUnavailable")}
           </StatusMessage>
         )}
-        {!checking && (
-          <LinkButton href="/radar/report/demo" variant="soft" className="mt-4" icon={<FlaskConical size={16} aria-hidden="true" />}>{demoText.tryDemo}</LinkButton>
-        )}
       </>
     );
   } else {
     body = (
       <>
         <PageHeader eyebrow={t("reportEyebrow")} eyebrowIcon={<LockKeyhole aria-hidden="true" size={16} />} title={t("reportPageTitle")} intro={t("reportPageIntro")} />
-        {demo && (
-          <Callout tone="restricted" icon={<FlaskConical size={18} aria-hidden="true" />} title={demoText.badge} className="mb-4">{demoText.notice}</Callout>
-        )}
         <Callout tone="danger">{t("reportNeverShare")}</Callout>
 
         <Card as="form" padding="lg" className="mt-6 grid gap-6 shadow-sm" onSubmit={(event: FormEvent<HTMLFormElement>) => void submit(event)} aria-labelledby="report-form-label">
@@ -350,7 +324,7 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
                 id="report-account-link"
                 name="account_link"
                 label={accountText.accountLink.replace("{username}", username)}
-                description={demo ? `${accountText.accountLinkHint} ${accountText.demoNote}` : accountText.accountLinkHint}
+                description={accountText.accountLinkHint}
                 disabled={pending}
               />
             )}
@@ -392,7 +366,6 @@ export function ReportForm({ mode = "live" }: { mode?: "live" | "demo" }) {
       <div className="mx-auto w-full max-w-3xl px-4 py-10 md:px-6 md:py-14">
         <TranslationNotice />
         {!submitted && <BackLink href="/radar">{t("reportBackToRadar")}</BackLink>}
-        {demo && <Badge tone="accent" icon={<FlaskConical size={14} aria-hidden="true" />} className="mb-4">{demoText.badge}</Badge>}
         {body}
       </div>
     </main>

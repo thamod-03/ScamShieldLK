@@ -38,7 +38,6 @@ function pageName(pathname: string, locale: Locale): string | undefined {
     case "/academy": return t.academyTitle;
     case "/radar": return t.radarPageTitle;
     case "/radar/report": return t.reportPageTitle;
-    case "/radar/report/demo": return extra.reportDemo;
     case "/moderation": return t.moderationTitle;
     case "/account": return t.accountTitle;
     case "/sign-in": return t.signIn;

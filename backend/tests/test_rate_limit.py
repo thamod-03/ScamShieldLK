@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
 from app.core import auth, shared_rate_limit
+from app.core.config import Settings
 from app.core.rate_limit import InProcessRateLimiter
 from app.core.shared_rate_limit import SharedRateLimitUnavailable, allow_request
 
@@ -120,3 +121,10 @@ def test_missing_bearer_token_is_401() -> None:
     with pytest.raises(HTTPException) as caught:
         asyncio.run(auth.require_supabase_user(SimpleNamespace(), None))
     assert caught.value.status_code == 401
+
+
+@pytest.mark.parametrize("name", ["SCAMSHIELD_ENV", "SCAMSHIELD_ENVIRONMENT"])
+def test_production_mode_reads_the_documented_variable(monkeypatch, name: str) -> None:
+    # The docs and .env.example use SCAMSHIELD_ENV; it was silently ignored before.
+    monkeypatch.setenv(name, "production")
+    assert Settings(_env_file=None).environment == "production"

@@ -133,6 +133,7 @@ async def analysis_capabilities(request: Request, response: Response) -> Analysi
     return AnalysisCapabilities(
         llm_explanations_available=available,
         llm_second_opinion_available=available,
+        screenshot_ocr_available=settings.ocr_enabled,
     )
 
 

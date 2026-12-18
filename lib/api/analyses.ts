@@ -69,6 +69,7 @@ export type AiSecondOpinion = {
 export type AnalysisCapabilities = {
   llm_explanations_available: boolean;
   llm_second_opinion_available: boolean;
+  screenshot_ocr_available: boolean;
 };
 
 const assessments: SecondOpinionAssessment[] = ["possible_scam_signs", "no_clear_signs", "unsure"];
@@ -240,7 +241,7 @@ export async function analyzeImage(
 }
 
 export async function getAnalysisCapabilities(): Promise<AnalysisCapabilities> {
-  const none = { llm_explanations_available: false, llm_second_opinion_available: false };
+  const none = { llm_explanations_available: false, llm_second_opinion_available: false, screenshot_ocr_available: false };
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!baseUrl) return none;
   try {
@@ -254,6 +255,7 @@ export async function getAnalysisCapabilities(): Promise<AnalysisCapabilities> {
     return {
       llm_explanations_available: capabilities.llm_explanations_available === true,
       llm_second_opinion_available: capabilities.llm_second_opinion_available === true,
+      screenshot_ocr_available: capabilities.screenshot_ocr_available === true,
     };
   } catch {
     return none;

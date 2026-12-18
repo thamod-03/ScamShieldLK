@@ -46,6 +46,8 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   const [aiExplanationAvailable, setAiExplanationAvailable] = useState(false);
   const [aiConsentLocale, setAiConsentLocale] = useState<"en" | "si" | "ta" | null>(null);
   const [secondOpinionAvailable, setSecondOpinionAvailable] = useState(false);
+  // Screenshot mode is offered only when the server has OCR switched on.
+  const [screenshotAvailable, setScreenshotAvailable] = useState(false);
   // Tied to the locale it was given in, like the explanation consent, so it never carries over.
   const [secondOpinionLocale, setSecondOpinionLocale] = useState<"en" | "si" | "ta" | null>(null);
   const loading = analysisState === "loading";
@@ -56,6 +58,7 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
       if (!active) return;
       setAiExplanationAvailable(capabilities.llm_explanations_available);
       setSecondOpinionAvailable(capabilities.llm_second_opinion_available);
+      setScreenshotAvailable(capabilities.screenshot_ocr_available);
     });
     return () => { active = false; };
   }, []);
@@ -152,6 +155,8 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
     }
   }
 
+  const modes = screenshotAvailable ? MODES : MODES.filter((option) => option !== "screenshot");
+
   const tabIcons: Record<CheckMode, React.ReactNode> = {
     message: <MessageSquareText aria-hidden="true" size={18} />,
     link: <Link2 aria-hidden="true" size={18} />,
@@ -187,7 +192,7 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
         variant={isPage ? "filled" : "soft"}
         value={mode}
         onChange={switchMode}
-        items={MODES.map((option) => ({ id: option, label: t(option), icon: tabIcons[option], disabled: loading }))}
+        items={modes.map((option) => ({ id: option, label: t(option), icon: tabIcons[option], disabled: loading }))}
       />
 
       {isPage && (
@@ -197,7 +202,7 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
         </div>
       )}
 
-      {MODES.map((option) => (
+      {modes.map((option) => (
         <TabPanel key={option} idBase={TAB_ID} id={option} value={mode} className={isPage ? "mt-4" : "mt-5"}>
           {option === mode && (
             option === "screenshot" ? (
@@ -303,15 +308,15 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
   if (!isPage) return checker;
 
   const helpers: Array<{ target: CheckMode; icon: React.ReactNode; title: string; body: string; action: string }> = [
-    { target: "link", icon: <Link2 aria-hidden="true" size={20} />, title: copy.helperLinkTitle, body: copy.helperLinkBody, action: copy.helperLinkAction },
-    { target: "screenshot", icon: <ImageIcon aria-hidden="true" size={20} />, title: copy.helperScreenshotTitle, body: copy.helperScreenshotBody, action: copy.helperScreenshotAction },
-  ];
+    { target: "link" as const, icon: <Link2 aria-hidden="true" size={20} />, title: copy.helperLinkTitle, body: copy.helperLinkBody, action: copy.helperLinkAction },
+    { target: "screenshot" as const, icon: <ImageIcon aria-hidden="true" size={20} />, title: copy.helperScreenshotTitle, body: copy.helperScreenshotBody, action: copy.helperScreenshotAction },
+  ].filter((helper) => modes.includes(helper.target));
 
   return (
     <div className={className}>
       {checker}
       {mode === "message" && (
-        <ul className="m-0 mt-5 grid list-none gap-4 p-0 md:grid-cols-2">
+        <ul className={cn("m-0 mt-5 grid list-none gap-4 p-0", helpers.length > 1 && "md:grid-cols-2")}>
           {helpers.map((helper) => (
             <li key={helper.target}>
               <Card tone="muted" className="flex h-full flex-col gap-3">

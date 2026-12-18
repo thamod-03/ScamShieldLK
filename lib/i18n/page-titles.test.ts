@@ -4,7 +4,7 @@ import { academyCopy } from "../../messages/academy";
 
 const routes = [
   "/detector", "/detector/abc123", "/assistant", "/assistant/review", "/academy",
-  "/academy/fake-job", "/academy/fake-job/quiz", "/radar", "/radar/report", "/radar/report/demo",
+  "/academy/fake-job", "/academy/fake-job/quiz", "/radar", "/radar/report",
   "/moderation", "/account", "/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/auth/confirm",
 ];
 

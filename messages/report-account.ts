@@ -5,8 +5,6 @@ import type { MyReportStatus } from "../lib/api/radar";
 export type ReportAccountCopy = {
   accountLink: string;
   accountLinkHint: string;
-  /** Shown under the checkbox on /radar/report/demo. */
-  demoNote: string;
   linkedSuccess: string;
   errorSignIn: string;
   errorNeedsUsername: string;
@@ -26,7 +24,6 @@ export const reportAccountCopy: Record<Locale, ReportAccountCopy> = {
   en: {
     accountLink: "Link this report to my account as @{username}",
     accountLinkHint: "Optional. Moderators see your username instead of your email address, and you can follow the report's status on your account page. Your username is never shown publicly.",
-    demoNote: "Demo only: nothing is linked or saved.",
     linkedSuccess: "This report is linked to @{username}. You can follow its status on your account page.",
     errorSignIn: "Your sign-in has expired. Sign in again to link this report, or untick the box to send it anonymously.",
     errorNeedsUsername: "Choose a username on your account page before linking a report, or untick the box to send it anonymously.",
@@ -49,7 +46,6 @@ export const reportAccountCopy: Record<Locale, ReportAccountCopy> = {
   si: {
     accountLink: "මෙම වාර්තාව @{username} ලෙස මගේ ගිණුමට සම්බන්ධ කරන්න",
     accountLinkHint: "අත්‍යවශ්‍ය නොවේ. සමාලෝචකයින්ට ඔබගේ ඊමේල් ලිපිනය වෙනුවට ඔබගේ පරිශීලක නාමය පෙනෙන අතර, ඔබගේ ගිණුම් පිටුවෙන් වාර්තාවේ තත්ත්වය බැලිය හැක. ඔබගේ පරිශීලක නාමය කිසිවිටෙක පොදුවේ නොපෙන්වයි.",
-    demoNote: "ආදර්ශනයක් පමණි: කිසිවක් සම්බන්ධ කරනු හෝ සුරකිනු නොලැබේ.",
     linkedSuccess: "මෙම වාර්තාව @{username} වෙත සම්බන්ධ කර ඇත. ඔබගේ ගිණුම් පිටුවෙන් එහි තත්ත්වය බැලිය හැක.",
     errorSignIn: "ඔබගේ පුරනය කල් ඉකුත් වී ඇත. මෙම වාර්තාව සම්බන්ධ කිරීමට නැවත පුරනය වන්න, නැතහොත් නිර්නාමිකව යැවීමට කොටුව ඉවත් කරන්න.",
     errorNeedsUsername: "වාර්තාවක් සම්බන්ධ කිරීමට පෙර ඔබගේ ගිණුම් පිටුවෙන් පරිශීලක නාමයක් තෝරන්න, නැතහොත් නිර්නාමිකව යැවීමට කොටුව ඉවත් කරන්න.",
@@ -72,7 +68,6 @@ export const reportAccountCopy: Record<Locale, ReportAccountCopy> = {
   ta: {
     accountLink: "இந்த அறிக்கையை @{username} ஆக என் கணக்குடன் இணைக்கவும்",
     accountLinkHint: "விருப்பத்தேர்வு. மதிப்பாய்வாளர்கள் உங்கள் மின்னஞ்சல் முகவரிக்குப் பதிலாக உங்கள் பயனர்பெயரைப் பார்ப்பார்கள்; அறிக்கையின் நிலையை உங்கள் கணக்குப் பக்கத்தில் பார்க்கலாம். உங்கள் பயனர்பெயர் பொதுவில் ஒருபோதும் காட்டப்படாது.",
-    demoNote: "மாதிரி மட்டும்: எதுவும் இணைக்கப்படவோ சேமிக்கப்படவோ இல்லை.",
     linkedSuccess: "இந்த அறிக்கை @{username} உடன் இணைக்கப்பட்டது. அதன் நிலையை உங்கள் கணக்குப் பக்கத்தில் பார்க்கலாம்.",
     errorSignIn: "உங்கள் உள்நுழைவு காலாவதியானது. இந்த அறிக்கையை இணைக்க மீண்டும் உள்நுழையவும், அல்லது பெயரின்றி அனுப்ப பெட்டியின் தேர்வை நீக்கவும்.",
     errorNeedsUsername: "அறிக்கையை இணைக்கும் முன் உங்கள் கணக்குப் பக்கத்தில் பயனர்பெயரைத் தேர்வுசெய்யவும், அல்லது பெயரின்றி அனுப்ப பெட்டியின் தேர்வை நீக்கவும்.",
