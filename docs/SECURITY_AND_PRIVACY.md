@@ -7,6 +7,7 @@ ScamShield LK receives content that may include private communications and finan
 - Never ask for OTPs, passwords, PINs, card security codes, full card numbers, or bank account credentials.
 - Warn users before message, screenshot, URL, or report submission. Encourage cropping/redaction of names, phone numbers, account details, addresses, and unrelated conversation content.
 - Keep raw analysis input ephemeral by default. Persist only the minimum metadata needed for an explicitly requested feature.
+- The optional AI second opinion is the only detector path that sends message text to a provider. It needs a separate per-request consent that names Groq, the United States and the 30-day logging window, and says names and typed details may remain. Before transfer the API removes emails, credential values, phone/account-length numbers, links and 4–6 digit codes, and trims to 2,000 characters. Neither the text nor the model output is stored or logged.
 - Academy cross-device sync stores only completed lesson IDs and consent/completion timestamps after an explicit choice; users can withdraw sync and delete saved progress. Quiz answers and scores remain in memory only.
 - Separate consent to retain analysis/report data from consent to contact a user. Both are optional and specific.
 - Define deletion and retention behavior before enabling storage. Provide deletion for user-associated records where applicable.

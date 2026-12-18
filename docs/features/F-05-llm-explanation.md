@@ -18,7 +18,7 @@ When explicitly enabled and separately consented to, ScamShield can turn already
 - No browsing, tools, or server side effects are available to the model.
 
 ## Current slice
-The server-only provider boundary, capability endpoint, explicit per-request consent checkbox, data-transfer disclosure, strict output schema, and disabled-by-default behavior are implemented. Raw message and URL inputs never enter the provider adapter. Live calls still require the operator to enable the feature and configure a server-side API key.
+The server-only provider boundary, capability endpoint, explicit per-request consent checkbox, data-transfer disclosure, strict output schema, and disabled-by-default behavior are implemented. Raw message and URL inputs never enter the explanation adapter. A separate **AI second opinion** (2026-12-18) is the one path that sends message text: it requires its own consent, runs only when the rules matched nothing, sends only a redacted, trimmed copy, returns closed-list codes plus a bounded summary, and never changes the risk result (see `AI_ENGINE_IMPLEMENTATION.md`). URLs and screenshots are never sent. Live calls still require the operator to enable the feature and configure a server-side API key.
 
 ## Acceptance criteria
 - API key is read only from backend environment and has no `NEXT_PUBLIC_` exposure.

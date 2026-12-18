@@ -4,6 +4,8 @@ export type EphemeralAnalysisResult = {
   analysis: AnalysisResponse;
   ocrStatus: OcrStatus | null;
   usedAiExplanation: boolean;
+  /** True when the user consented to sending a redacted copy for a second opinion. */
+  usedSecondOpinion?: boolean;
 };
 
 type Entry = { result: EphemeralAnalysisResult; expiresAt: number };

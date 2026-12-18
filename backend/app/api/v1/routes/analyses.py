@@ -11,7 +11,9 @@ from app.features.detector.image_ocr import (
 )
 from app.features.detector.service import analyze_message, analyze_url
 from app.features.explanations.groq import explain_signals
+from app.features.explanations.second_opinion import request_second_opinion
 from app.schemas.analysis import (
+    AiSecondOpinion,
     AnalysisCapabilities,
     AnalysisRequest,
     AnalysisResponse,
@@ -90,7 +92,13 @@ async def create_analysis(
         explanation = await _request_explanation(
             result, analysis_request.language_hint, app_request
         )
-    return result.model_copy(update={"explanation": explanation})
+    second_opinion = None
+    # Only when the rules found nothing: a second opinion never competes with matched rules.
+    if analysis_request.second_opinion_consent and not result.signals:
+        second_opinion = await _request_second_opinion(analysis_request, app_request)
+    return result.model_copy(
+        update={"explanation": explanation, "second_opinion": second_opinion}
+    )
 
 
 @router.post(
@@ -121,8 +129,37 @@ async def create_url_analysis(
 async def analysis_capabilities(request: Request, response: Response) -> AnalysisCapabilities:
     response.headers["Cache-Control"] = "no-store"
     settings = request.app.state.settings
+    available = bool(settings.llm_enabled and settings.groq_api_key)
     return AnalysisCapabilities(
-        llm_explanations_available=bool(settings.llm_enabled and settings.groq_api_key)
+        llm_explanations_available=available,
+        llm_second_opinion_available=available,
+    )
+
+
+async def _request_second_opinion(
+    analysis_request: AnalysisRequest, request: Request
+) -> AiSecondOpinion | None:
+    settings = request.app.state.settings
+    if not settings.llm_enabled or not settings.groq_api_key:
+        return None
+    client_host = request.client.host if request.client else "unknown"
+    try:
+        allowed, _retry_after = await allow_request(
+            settings=settings,
+            local_limiter=request.app.state.llm_limiter,
+            # Shares the explanation quota; the DB limiter only accepts listed scopes.
+            scope="analysis_llm",
+            identity=client_host,
+            limit=settings.groq_requests_per_minute,
+        )
+    except SharedRateLimitUnavailable:
+        return None
+    if not allowed:
+        return None
+    return await request_second_opinion(
+        text=analysis_request.text,
+        language=analysis_request.language_hint,
+        settings=settings,
     )
 
 

@@ -40,9 +40,39 @@ export type AnalysisResponse = {
     summary: string;
     signal_explanations: { code: SignalCode; explanation: string }[];
   } | null;
+  second_opinion?: AiSecondOpinion | null;
 };
 
-export type AnalysisCapabilities = { llm_explanations_available: boolean };
+export type SecondOpinionAssessment = "possible_scam_signs" | "no_clear_signs" | "unsure";
+export type SecondOpinionIndicator =
+  | "impersonation"
+  | "unexpected_prize_or_refund"
+  | "payment_or_fee_request"
+  | "personal_details_request"
+  | "urgency_or_threat"
+  | "too_good_to_be_true"
+  | "link_or_app_install"
+  | "move_to_private_chat"
+  | "emotional_pressure"
+  | "secrecy_request";
+/** Advisory model view, only for messages the rules did not match. It never sets `risk`. */
+export type AiSecondOpinion = {
+  assessment: SecondOpinionAssessment;
+  indicators: SecondOpinionIndicator[];
+  summary: string;
+};
+
+export type AnalysisCapabilities = {
+  llm_explanations_available: boolean;
+  llm_second_opinion_available: boolean;
+};
+
+const assessments: SecondOpinionAssessment[] = ["possible_scam_signs", "no_clear_signs", "unsure"];
+export const secondOpinionIndicators: SecondOpinionIndicator[] = [
+  "impersonation", "unexpected_prize_or_refund", "payment_or_fee_request", "personal_details_request",
+  "urgency_or_threat", "too_good_to_be_true", "link_or_app_install", "move_to_private_chat",
+  "emotional_pressure", "secrecy_request",
+];
 
 const risks: AnalysisRisk[] = ["high_risk", "suspicious", "low_risk", "inconclusive"];
 const signalCodes: SignalCode[] = [
@@ -63,10 +93,26 @@ function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value
   return typeof value === "string" && allowed.includes(value as T);
 }
 
+function isSecondOpinion(value: unknown): value is AiSecondOpinion | null | undefined {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== "object") return false;
+  const opinion = value as Record<string, unknown>;
+  return (
+    isOneOf(opinion.assessment, assessments) &&
+    Array.isArray(opinion.indicators) &&
+    opinion.indicators.length <= secondOpinionIndicators.length &&
+    opinion.indicators.every((code) => isOneOf(code, secondOpinionIndicators)) &&
+    typeof opinion.summary === "string" &&
+    opinion.summary.length > 0 &&
+    opinion.summary.length <= 400
+  );
+}
+
 function isAnalysisResponse(value: unknown): value is AnalysisResponse {
   if (!value || typeof value !== "object") return false;
   const result = value as Record<string, unknown>;
   return (
+    isSecondOpinion(result.second_opinion) &&
     isOneOf(result.risk, risks) &&
     Array.isArray(result.signals) &&
     result.signals.every(
@@ -129,9 +175,11 @@ export function analyzeMessage(
   text: string,
   language: "en" | "si" | "ta",
   explanationConsent: boolean,
+  secondOpinionConsent = false,
 ): Promise<AnalysisResponse> {
   return postAnalysis("/api/v1/analyses", {
     input_type: "message", text, language_hint: language, explanation_consent: explanationConsent,
+    second_opinion_consent: secondOpinionConsent,
   });
 }
 
@@ -187,18 +235,22 @@ export async function analyzeImage(
 }
 
 export async function getAnalysisCapabilities(): Promise<AnalysisCapabilities> {
+  const none = { llm_explanations_available: false, llm_second_opinion_available: false };
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (!baseUrl) return { llm_explanations_available: false };
+  if (!baseUrl) return none;
   try {
     const response = await fetch(baseUrl.replace(/\/+$/, "") + "/api/v1/analysis-capabilities", {
       cache: "no-store",
     });
-    if (!response.ok) return { llm_explanations_available: false };
+    if (!response.ok) return none;
     const result: unknown = await response.json();
-    if (!result || typeof result !== "object") return { llm_explanations_available: false };
-    const available = (result as Record<string, unknown>).llm_explanations_available;
-    return { llm_explanations_available: available === true };
+    if (!result || typeof result !== "object") return none;
+    const capabilities = result as Record<string, unknown>;
+    return {
+      llm_explanations_available: capabilities.llm_explanations_available === true,
+      llm_second_opinion_available: capabilities.llm_second_opinion_available === true,
+    };
   } catch {
-    return { llm_explanations_available: false };
+    return none;
   }
 }
