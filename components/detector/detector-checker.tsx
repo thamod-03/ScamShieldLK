@@ -13,6 +13,7 @@ import {
   type OcrStatus,
 } from "../../lib/api/analyses";
 import { cn } from "../../lib/cn";
+import { takeDetectorHandoff } from "../../lib/detector-handoff";
 import { detectorCopy } from "../../messages/detector";
 import { secondOpinionCopy } from "../../messages/detector-second-opinion";
 import { useLocale } from "../localization/locale-provider";
@@ -57,6 +58,17 @@ export function DetectorChecker({ variant = "home", className }: { variant?: "ho
       setSecondOpinionAvailable(capabilities.llm_second_opinion_available);
     });
     return () => { active = false; };
+  }, []);
+
+  // Text handed over from the assistant ("This looks like a message you received").
+  useEffect(() => {
+    const handedOver = takeDetectorHandoff();
+    if (!handedOver) return;
+    window.requestAnimationFrame(() => {
+      setMode("message");
+      setInput(handedOver);
+      document.getElementById(INPUT_ID)?.focus();
+    });
   }, []);
 
   useEffect(() => {

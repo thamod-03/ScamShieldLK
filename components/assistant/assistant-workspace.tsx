@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BadgeInfo,
@@ -27,6 +28,8 @@ import {
   type AssistantAvailability,
   type UrgentIntent,
 } from "../../lib/api/assistant";
+import { looksLikePastedMessage } from "../../lib/assistant/pasted-message";
+import { handOffToDetector } from "../../lib/detector-handoff";
 import { useLocale } from "../localization/locale-provider";
 import { TranslationNotice } from "../localization/translation-notice";
 import { Accordion, Badge, Button, Callout, Card, Checkbox, Field, LinkButton, PageHeader, StatusMessage, Textarea } from "../ui";
@@ -72,6 +75,7 @@ function isHttpsUrl(value: string): boolean {
  */
 export function AssistantWorkspace() {
   const { locale, t } = useLocale();
+  const router = useRouter();
   const text = assistantPageCopy[locale];
   const [availability, setAvailability] = useState<AssistantAvailability | null | undefined>(undefined);
   const [question, setQuestion] = useState("");
@@ -173,6 +177,16 @@ export function AssistantWorkspace() {
   const composerHint = availability === undefined ? text.checking : enabled ? undefined : text.composerOff;
   const suggestions = enabled ? text.suggestions : text.urgentSuggestions;
   const urgentText = assistantPageCopy[urgentLanguage];
+  // Live while typing, or after an abstained answer to a pasted message.
+  const pastedText = looksLikePastedMessage(question) ? question
+    : answerState === "abstained" && askedQuestion && looksLikePastedMessage(askedQuestion) ? askedQuestion
+    : null;
+
+  function openInDetector(value: string) {
+    handOffToDetector(value);
+    router.push("/detector");
+  }
+
   const canSubmit = availability !== undefined && question.trim().length >= MIN_QUESTION && (!askModel || consent) && !loading;
 
   return (
@@ -341,6 +355,22 @@ export function AssistantWorkspace() {
                 />
               )}
             </Field>
+
+            {pastedText && (
+              <Callout tone="info" title={text.pastedTitle} icon={<SearchCheck size={18} aria-hidden="true" />} className="mt-4">
+                <p className="m-0">{text.pastedBody}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  icon={<SearchCheck size={16} aria-hidden="true" />}
+                  trailingIcon={<ArrowRight size={16} aria-hidden="true" />}
+                  onClick={() => openInDetector(pastedText)}
+                >
+                  {text.pastedAction}
+                </Button>
+              </Callout>
+            )}
 
             {!enabled && availability !== undefined && (
               <p className="mt-4 mb-0 text-body-md text-on-surface-variant">{text.urgentPrivacy}</p>
