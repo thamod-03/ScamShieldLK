@@ -5,7 +5,8 @@ import { AcademyCatalogue } from "./academy/academy-catalogue";
 import { AcademyLesson } from "./academy/academy-lesson";
 import { AcademyQuizQuestion, AcademyQuizResult } from "./academy/academy-quiz";
 import { quizScreenCopy } from "../messages/academy-quiz";
-import { EmptyState, Button } from "./ui";
+import { preCheckCopy } from "../messages/academy-precheck";
+import { EmptyState, Button, Card, StatusMessage } from "./ui";
 import { lessonPractice, lessonScreenCopy } from "../messages/academy-practice";
 import { TranslationNotice } from "./localization/translation-notice";
 import { useLocale } from "./localization/locale-provider";
@@ -15,7 +16,7 @@ import { createClient } from "../lib/supabase/client";
 import { deleteAcademyProgress, loadAcademyProgress, saveAcademyCompletion, type AcademyLessonId } from "../lib/api/academy";
 import { clearLocalAcademyProgress, markLessonCompleted, markLessonOpened, useLocalAcademyProgress } from "../lib/academy/local-progress";
 
-type Screen = "catalog" | "lesson" | "quiz" | "result";
+type Screen = "catalog" | "lesson" | "precheck" | "quiz" | "result";
 
 export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen: Screen; lessonSlug?: string }) {
   const { locale } = useLocale();
@@ -26,6 +27,11 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
   const [category, setCategory] = useState("all");
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
+  // Optional pre-lesson checks (RW-18). Page memory only: never saved, gone on reload (D18).
+  const [preChecks, setPreChecks] = useState<Record<string, number[]>>({});
+  const [preCheckAnswers, setPreCheckAnswers] = useState<number[]>([]);
+  const [preCheckIndex, setPreCheckIndex] = useState(0);
+  const [preCheckSkipped, setPreCheckSkipped] = useState<Set<string>>(() => new Set());
   // Completion = markers saved on this device (D3) plus, when sync is on, markers loaded from the account.
   const localProgress = useLocalAcademyProgress();
   const [syncedCompleted, setSyncedCompleted] = useState<string[]>([]);
@@ -53,7 +59,7 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
       (document.getElementById("lesson-title") ?? document.getElementById("lesson-missing-title"))?.focus();
       return;
     }
-    const target = screen === "quiz" ? "quiz-title" : "quiz-result-title";
+    const target = screen === "quiz" ? "quiz-title" : screen === "precheck" ? "precheck-title" : "quiz-result-title";
     (document.getElementById(target) ?? document.getElementById("lesson-missing-title"))?.focus();
   }, [screen, selectedId]);
 
@@ -134,6 +140,27 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
     setQuizIndex(0);
     setQuizAnswers([]);
     navigateTo("quiz");
+  }
+
+  function beginPreCheck() {
+    setPreCheckIndex(0);
+    setPreCheckAnswers([]);
+    setScreen("precheck");
+  }
+
+  function skipPreCheck() {
+    if (selectedId) setPreCheckSkipped((current) => new Set(current).add(selectedId));
+    setScreen("lesson");
+  }
+
+  function advancePreCheck() {
+    if (preCheckAnswers[preCheckIndex] === undefined) return;
+    if (preCheckIndex < copy.quiz.length - 1) {
+      setPreCheckIndex((current) => current + 1);
+      return;
+    }
+    if (selectedId) setPreChecks((current) => ({ ...current, [selectedId]: preCheckAnswers }));
+    setScreen("lesson");
   }
 
   function chooseAnswer(index: number) {
@@ -261,6 +288,26 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
           />
         )}
 
+        {screen === "precheck" && lesson && (
+          <AcademyQuizQuestion
+            copy={copy}
+            lessonText={lessonText}
+            text={quizText}
+            lesson={lesson}
+            index={preCheckIndex}
+            answer={preCheckAnswers[preCheckIndex]}
+            busy={false}
+            onChoose={(choice) => setPreCheckAnswers((current) => {
+              const next = [...current];
+              next[preCheckIndex] = choice;
+              return next;
+            })}
+            onBack={() => setScreen("lesson")}
+            onNext={advancePreCheck}
+            preCheck={{ text: preCheckCopy[locale], onSkip: skipPreCheck }}
+          />
+        )}
+
         {screen === "lesson" && lesson && (
           <AcademyLesson
             key={lesson.id}
@@ -274,6 +321,18 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
             onBack={() => navigateTo("catalog", null)}
             onSkip={() => (nextLesson ? openLesson(nextLesson.id) : navigateTo("catalog", null))}
             onQuiz={beginQuiz}
+            intro={preChecks[lesson.id] ? (
+              <StatusMessage state="success">{preCheckCopy[locale].doneNote}</StatusMessage>
+            ) : preCheckSkipped.has(lesson.id) ? undefined : (
+              <Card as="section" aria-labelledby="precheck-prompt-heading" padding="lg" className="grid gap-3">
+                <h2 id="precheck-prompt-heading" className="m-0 text-title-lg text-on-surface">{preCheckCopy[locale].promptTitle}</h2>
+                <p className="m-0 text-body-md text-on-surface-variant">{preCheckCopy[locale].promptBody}</p>
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="outline" onClick={beginPreCheck}>{preCheckCopy[locale].start}</Button>
+                  <Button variant="text" onClick={skipPreCheck}>{preCheckCopy[locale].skip}</Button>
+                </div>
+              </Card>
+            )}
           />
         )}
 
@@ -306,6 +365,7 @@ export function AcademyWorkspace({ initialScreen, lessonSlug }: { initialScreen:
             onBack={() => navigateTo("catalog", null)}
             onRetry={() => { setQuizIndex(0); setQuizAnswers([]); setScreen("quiz"); }}
             onNext={openLesson}
+            before={preChecks[lesson.id] ? { answers: preChecks[lesson.id], text: preCheckCopy[locale] } : undefined}
           />
         )}
       </div>

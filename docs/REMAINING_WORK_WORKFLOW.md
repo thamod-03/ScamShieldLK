@@ -646,7 +646,7 @@ A slice is done when:
 | RW-15 | Assistant sources and enablement | D19, credentials | Code path checked locally (#47); real sources not started | Groq fixes and meaningful-word retrieval (migration 18); needs approved real sources, the D19 approver and fluent review of si/ta answers |
 | RW-16 | Multi-turn assistant | D17 | Not started | |
 | RW-17 | Academy content expansion | D19 | Not started | |
-| RW-18 | Knowledge checks and badges | D18 | Not started | |
+| RW-18 | Knowledge checks and badges | D18 (accepted) | Done (display only) | Optional pre-lesson check with the quiz questions, before/after comparison on the result, badge unchanged; nothing stored. More checks can follow RW-17 content |
 | RW-20 | ScamRadar on staging | Credentials | Not started | |
 | RW-21 | Moderation workspace gaps | Agent | Done (local stack; staging with RW-20) | Single-report approval, confirmed duplicate link, received-date filter, title-based name warning; migration 16 also fixes 503-instead-of-409 on stale decisions |
 | RW-22 | AI-assisted moderation hints | Provider review | Not started | |
