@@ -10,7 +10,7 @@ The default [corpus](../backend/evaluation/detector_v1.json) contains fictional 
 
 ## English baseline
 
-Corpus `detector-v1` and rules `text-rules-v4` / `url-rules-v2` (unchanged from `text-rules-v3`; v4 only normalizes Unicode before matching).
+Corpus `detector-v1` and rules `text-rules-v5` / `url-rules-v2`. The metrics are unchanged from `text-rules-v3`: v4 only normalizes Unicode before matching, and v5 adds delivery-fee phrases that no `detector-v1` case uses.
 
 | Cases | Flagged scams | Flagged legitimate examples | Inconclusive | Unexpected guidance |
 |---:|---:|---:|---:|---:|
@@ -29,7 +29,7 @@ Tesseract 5.4.0 with `tessdata_best` `eng`/`sin`/`tam` on Windows, using fiction
 | Tamil fee + urgency | Advance payment + urgency | Matched only after the fixes below |
 | Sinhala fee + urgency (19 px and 28 px text) | Urgency only | Tesseract read ත as න ("ගාස්තුව" → "ගාස්නුව"), so the fee phrase did not match |
 | English "do not share" line + OTP request | High risk, credential request | Checks that joining lines does not widen negation |
-| English redelivery fee + `http://` link | Plain-HTTP link + urgency | "Redelivery fee" is not a recognised fee phrase, typed or OCR (rule gap, RW-08) |
+| English redelivery fee + `http://` link | High risk: advance payment, plain-HTTP link, urgency | Was plain-HTTP link + urgency only; `text-rules-v5` recognises redelivery fees (RW-08) |
 | Blank | Unreadable, inconclusive | |
 
 Fixed in `text-rules-v4` / `local-ocr-v2`:
