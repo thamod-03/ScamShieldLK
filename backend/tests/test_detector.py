@@ -61,6 +61,38 @@ def test_negated_fee_is_not_flagged() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your parcel could not be delivered. Pay the redelivery fee at the link below.",
+        "We tried to deliver your item. A re-delivery charge of Rs. 150 is due.",
+        "Customs clearance fee required before your shipment can be released.",
+        "Courier notice: settle the unpaid delivery fee to avoid return.",
+        "Pay the small shipping fee to schedule your courier.",
+        "A release fee must be paid for your package.",
+    ],
+)
+def test_delivery_fee_requests_are_high_risk(text: str) -> None:
+    result = analyze(text)
+    assert SignalCode.ADVANCE_PAYMENT_REQUEST in {signal.code for signal in result.signals}
+    assert result.risk == RiskLevel.HIGH_RISK
+    assert NextStepCode.DO_NOT_PAY_UPFRONT in result.safe_next_steps
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Order delivered. Delivery fee: Rs. 250 paid by card.",
+        "Your receipt: shipping fee Rs. 300, total Rs. 2,450.",
+        "There is no redelivery fee. Book a new slot in the official app.",
+        "We will never ask you to pay a customs fee by text message.",
+        "Your parcel will arrive on Friday.",
+    ],
+)
+def test_ordinary_or_negated_delivery_fees_are_not_flagged(text: str) -> None:
+    assert SignalCode.ADVANCE_PAYMENT_REQUEST not in codes(text)
+
+
 def test_guaranteed_income_and_urgency_are_suspicious() -> None:
     result = analyze("Earn Rs. 5,000 per day. Act now, last chance!")
     found = {signal.code for signal in result.signals}

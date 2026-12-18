@@ -14,7 +14,7 @@ from app.schemas.analysis import (
     UrlAnalysisRequest,
 )
 
-RULES_VERSION = "text-rules-v4"
+RULES_VERSION = "text-rules-v5"
 
 # Invisible characters that carry no meaning for these rules but split phrases: Tamil OCR and
 # some keyboards put U+200C after a pulli. U+200D (ZWJ) is kept: Sinhala needs it (e.g. ක්‍රියා).
@@ -41,11 +41,20 @@ _CREDENTIAL_REQUESTS = (
 _SUSPICIOUS_PAYMENT = re.compile(
     r"\b(?:registration fee|processing fee|advance fee|security deposit|"
     r"pay to (?:claim|release|secure|receive)|fee to (?:claim|release|secure|receive)|"
-    r"pay (?:a |the )?fee|send a deposit)\b",
+    r"pay (?:a |the )?fee|send a deposit|"
+    # Delivery-fee scams (RW-08). Fees that a genuine courier rarely asks for by message
+    # match on their own; ordinary delivery or shipping fees match only when payment is
+    # requested, so receipts that merely mention a fee are not flagged.
+    r"re-?delivery (?:fees?|charges?)|customs (?:clearance |duty )?(?:fees?|charges?)|"
+    r"clearance (?:fees?|charges?)|release (?:fees?|charges?)|"
+    r"(?:unpaid|outstanding) (?:delivery|shipping|postage) (?:fees?|charges?)|"
+    r"pay (?:a |the |your |this )?(?:small )?(?:delivery|shipping|postage|handling) "
+    r"(?:fees?|charges?))\b",
     re.IGNORECASE,
 )
 _PAYMENT_CONTEXT = re.compile(
     r"\b(?:job|employment|prize|parcel|package|withdraw(?:al)?|"
+    r"re-?delivery|courier|shipment|customs|"
     r"(?:pay|fee) to (?:claim|release))\b",
     re.IGNORECASE,
 )

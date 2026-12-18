@@ -636,7 +636,7 @@ A slice is done when:
 | RW-05 | Auth and account data on staging | D11, credentials | In progress (`chore/staging-auth`) | |
 | RW-06 | Account-linked ScamRadar reports | D15 (accepted) | Done (local stack; staging with RW-05/RW-20) | Migration 19: optional `reporter_user_id` → `profiles` (`on delete set null`), consent time, reporter status RLS; `/reports/mine`; link checkbox, "My reports" on `/account`, `@username` for moderators; demo form kept |
 | RW-07 | URL checks consistency (FX-01) | Agent | Done | #34 |
-| RW-08 | Detector rule gaps (FX-02) | Agent, D19 | Mostly done; cross-language and Singlish open | #35 |
+| RW-08 | Detector rule gaps (FX-02) | Agent, D19 | Mostly done; cross-language and Singlish open | #35; `text-rules-v5` adds English delivery-fee phrases (redelivery, customs/clearance, release, unpaid delivery fees, "pay the delivery fee") |
 | RW-09 | Detector evaluation corpus | Agent, D19 | English baseline done; Sinhala/Tamil open | #36 |
 | RW-10 | OCR enablement | D11 | Local check done (#46); user enablement not started | Tamil/line-wrap fixes in `text-rules-v4`/`local-ocr-v2`; Sinhala accuracy and a reviewed screenshot set still needed |
 | RW-11 | URL reputation check | D16 | Not started | |
