@@ -1,7 +1,8 @@
-﻿from typing import Literal
+﻿import json
+from typing import Annotated, Literal
 
-from pydantic import AliasChoices, Field, SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -10,7 +11,8 @@ class Settings(BaseSettings):
         default="development",
         validation_alias=AliasChoices("SCAMSHIELD_ENV", "SCAMSHIELD_ENVIRONMENT", "environment"),
     )
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # Accepts a JSON list (["https://a", "https://b"]), a comma-separated list, or one URL.
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     groq_api_key: str | None = Field(default=None, validation_alias="GROQ_API_KEY")
     groq_model: str = Field(default="openai/gpt-oss-120b", validation_alias="GROQ_MODEL")
     llm_enabled: bool = Field(default=False, validation_alias="SCAMSHIELD_LLM_ENABLED")
@@ -107,6 +109,30 @@ class Settings(BaseSettings):
         validation_alias="OCR_REQUESTS_PER_MINUTE",
     )
     ocr_concurrency: int = Field(default=2, ge=1, le=8, validation_alias="OCR_CONCURRENCY")
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            text = value.strip()
+            if text.startswith("["):
+                try:
+                    value = json.loads(text)
+                except json.JSONDecodeError as error:
+                    raise ValueError(
+                        'SCAMSHIELD_CORS_ORIGINS must be a JSON list like ["https://example.com"] '
+                        "or comma-separated URLs"
+                    ) from error
+            else:
+                value = text.split(",")
+        if isinstance(value, list):
+            # Browsers send the Origin header without a trailing slash.
+            return [
+                origin.strip().strip("\"'").rstrip("/")
+                for origin in value
+                if isinstance(origin, str) and origin.strip().strip("\"'")
+            ]
+        return value
 
     @property
     def radar_intake_ready(self) -> bool:

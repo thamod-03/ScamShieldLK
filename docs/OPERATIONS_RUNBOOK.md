@@ -25,7 +25,7 @@ Do this for a staging pair first, then repeat for production with separate proje
 
 1. Create a Railway service from the GitHub repository and set its **root directory to `backend`**. Railway then uses `backend/railway.json`: it builds `backend/Dockerfile` (Python 3.11, locked dependencies, non-root user, `SCAMSHIELD_ENV=production`) and health-checks `GET /api/v1/health`.
 2. Set variables in Railway (never in the repository):
-   - `SCAMSHIELD_CORS_ORIGINS=["https://<your-domain>"]`: the exact Vercel production origin. Add a staging origin only on the staging service.
+   - `SCAMSHIELD_CORS_ORIGINS=["https://<your-domain>"]`: the exact Vercel production origin. A plain `https://<your-domain>` (or comma-separated URLs) also works; a trailing `/` is removed. Add a staging origin only on the staging service.
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (service-role key only here).
    - `SCAMSHIELD_RETENTION_JOB_TOKEN` (random, 32+ characters) before report intake.
    - Feature flags, all `false` until their gates in step 4 above pass: `SCAMSHIELD_RADAR_INTAKE_ENABLED`, `SCAMSHIELD_LLM_ENABLED`, `SCAMSHIELD_ASSISTANT_ENABLED`, `SCAMSHIELD_OCR_ENABLED`. Add `GROQ_API_KEY` only when the AI features are approved.
