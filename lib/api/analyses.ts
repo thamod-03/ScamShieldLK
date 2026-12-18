@@ -8,7 +8,11 @@ export type SignalCode =
   | "plain_http_url"
   | "punycode_host"
   | "ip_literal_host"
-  | "url_embedded_credentials";
+  | "url_embedded_credentials"
+  | "secrecy_request"
+  | "private_channel_request"
+  | "account_threat"
+  | "new_number_money_request";
 export type NextStepCode =
   | "do_not_share_credentials"
   | "do_not_pay_upfront"
@@ -78,6 +82,7 @@ const risks: AnalysisRisk[] = ["high_risk", "suspicious", "low_risk", "inconclus
 const signalCodes: SignalCode[] = [
   "credential_request", "advance_payment_request", "guaranteed_income", "urgency_pressure",
   "shortened_url", "plain_http_url", "punycode_host", "ip_literal_host", "url_embedded_credentials",
+  "secrecy_request", "private_channel_request", "account_threat", "new_number_money_request",
 ];
 const nextStepCodes: NextStepCode[] = [
   "do_not_share_credentials", "do_not_pay_upfront", "verify_independently",
@@ -130,7 +135,7 @@ function isAnalysisResponse(value: unknown): value is AnalysisResponse {
       typeof (result.explanation as Record<string, unknown>).summary === "string" &&
       ((result.explanation as Record<string, unknown>).summary as string).length <= 400 &&
       Array.isArray((result.explanation as Record<string, unknown>).signal_explanations) &&
-      ((result.explanation as Record<string, unknown>).signal_explanations as unknown[]).length <= 9 &&
+      ((result.explanation as Record<string, unknown>).signal_explanations as unknown[]).length <= signalCodes.length &&
       ((result.explanation as Record<string, unknown>).signal_explanations as unknown[]).every(
         (item) => !!item && typeof item === "object" &&
           isOneOf((item as Record<string, unknown>).code, signalCodes) &&

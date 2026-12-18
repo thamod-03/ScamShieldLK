@@ -10,15 +10,15 @@ The default [corpus](../backend/evaluation/detector_v1.json) contains fictional 
 
 ## English baseline
 
-Corpus `detector-v1` and rules `text-rules-v5` / `url-rules-v2`. The metrics are unchanged from `text-rules-v3`: v4 only normalizes Unicode before matching, and v5 adds delivery-fee phrases that no `detector-v1` case uses.
+Corpus `detector-v1` and rules `text-rules-v6` / `url-rules-v2`. v4 only normalizes Unicode before matching and v5 adds delivery-fee phrases that no `detector-v1` case uses; v6 adds the "new number asking for money" signal, which now flags the previously missed impersonation case (`other-01`, which is allowed the "do not pay upfront" step).
 
 | Cases | Flagged scams | Flagged legitimate examples | Inconclusive | Unexpected guidance |
 |---:|---:|---:|---:|---:|
-| 21 | 6 of 7 | 2 of 7 | 10 of 21 | 0 of 21 |
+| 21 | 7 of 7 | 2 of 7 | 9 of 21 | 0 of 21 |
 
-Precision was 75% and recall was approximately 86% on the labelled English fixtures. High-risk and suspicious results count as flags. Ambiguous cases count toward inconclusive and guidance rates. Precision, recall, and false-positive rate use the known scam and legitimate labels. The report groups cases by language hint, category, and their combination. Each fixture uses the same language hint as its written language.
+Precision is approximately 78% and recall 100% on the labelled English fixtures (v5: 75% and 86%). Seven scam cases are too few to read 100% as real-world recall. High-risk and suspicious results count as flags. Ambiguous cases count toward inconclusive and guidance rates. Precision, recall, and false-positive rate use the known scam and legitimate labels. The report groups cases by language hint, category, and their combination. Each fixture uses the same language hint as its written language.
 
-The missed case was an impersonation message requesting a transfer without a recognised fee or credential phrase. The legitimate cases flagged were a library deadline and an HTTP status URL using a literal IP address. Unexpected guidance counts cases with a next-step code outside that fixture's allowlist. Use this signal to direct human review of the advice and its wording.
+Before v6 the missed case was an impersonation message requesting a transfer without a recognised fee or credential phrase. The legitimate cases flagged were a library deadline and an HTTP status URL using a literal IP address. Unexpected guidance counts cases with a next-step code outside that fixture's allowlist. Use this signal to direct human review of the advice and its wording.
 
 ## Screenshot OCR local check (2026-12-17)
 

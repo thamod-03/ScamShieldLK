@@ -14,7 +14,7 @@ from app.schemas.analysis import (
     UrlAnalysisRequest,
 )
 
-RULES_VERSION = "text-rules-v5"
+RULES_VERSION = "text-rules-v6"
 
 # Invisible characters that carry no meaning for these rules but split phrases: Tamil OCR and
 # some keyboards put U+200C after a pulli. U+200D (ZWJ) is kept: Sinhala needs it (e.g. ක්‍රියා).
@@ -71,6 +71,44 @@ _URGENCY = re.compile(
     r"\b(?:act now|today only|immediately|within \d+ hours?|last chance|urgent action)\b",
     re.IGNORECASE,
 )
+# text-rules-v6 (RW-08): patterns the AI second opinion caught that v5 missed. Each one alone is
+# only "suspicious"; combinations that real courier, bank or family messages rarely use are high.
+_SECRECY = re.compile(
+    r"\b(?:keep (?:this|it) (?:a )?(?:secret|between us|private|confidential)|"
+    r"(?:don.t|do not|dont) (?:tell|inform|let) (?:anyone|anybody|your (?:family|parents|husband|"
+    r"wife|bank)|mum|mom|dad|amma|thaththa|the bank|the police)|"
+    r"tell no one|between you and me)\b",
+    re.IGNORECASE,
+)
+_MESSAGING_APP = r"(?:whats ?app|telegram|viber|signal|imo)"
+_PRIVATE_CHANNEL = re.compile(
+    r"\b(?:(?:chat|talk|speak) (?:with|to) (?:our|the|an?) (?:officer|agent|manager|representative|"
+    r"advisor|customer care|support)[^.!?\n]{0,30}\bon " + _MESSAGING_APP + r"|"
+    r"(?:continue|move|switch) (?:this |the |our )?(?:conversation |chat )?(?:to|on) "
+    + _MESSAGING_APP + r"|"
+    r"add (?:me|us|our (?:agent|officer)) on " + _MESSAGING_APP + r"|"
+    r"(?:our|the|an?) (?:agent|officer) will (?:contact|call|message) you on " + _MESSAGING_APP
+    + r")\b",
+    re.IGNORECASE,
+)
+_ACCOUNT_THREAT = re.compile(
+    r"\b(?:(?:bank |savings |your )?account|card|sim|number|wallet) (?:has been|have been|is|was|"
+    r"will be) (?:temporarily |permanently )?(?:frozen|blocked|suspended|locked|deactivated|"
+    r"disabled|closed|restricted)\b",
+    re.IGNORECASE,
+)
+_NEW_NUMBER = re.compile(
+    r"\b(?:(?:this is )?my new number|i (?:lost|broke|dropped) my phone|"
+    r"(?:using|on) (?:a |my )?friend.?s (?:phone|number)|changed my number|"
+    r"my (?:old )?phone (?:is|was) (?:broken|lost|stolen))\b",
+    re.IGNORECASE,
+)
+_MONEY_REQUEST = re.compile(
+    r"\b(?:(?:send|transfer|lend|deposit|give) (?:me |us )?(?:some |a little |the )?(?:money|cash|"
+    r"funds)|need (?:some )?(?:money|cash)|(?:send|transfer) (?:me )?(?:rs\.?|lkr) ?[\d,]+|"
+    r"(?:reload|top ?up) (?:card|for me))\b",
+    re.IGNORECASE,
+)
 _URL = re.compile(r"(?i)(?:https?://|www\.)[^\s<>]+")
 _NEGATION = re.compile(
     r"\b(?:never|do not|don.t|dont|no one should|without|not required|not needed)\b"
@@ -78,6 +116,8 @@ _NEGATION = re.compile(
     re.IGNORECASE,
 )
 _CLAUSE_BOUNDARY = re.compile(r"[.!?;\n]")
+# Finer boundary for short requests: "don't tell mum, send money" must not negate "send money".
+_PHRASE_BOUNDARY = re.compile(r"[.!?;,\n]")
 _SHORTENERS = {
     "bit.ly",
     "buff.ly",
@@ -106,11 +146,15 @@ _SI_URGENCY = ("අදම ක්‍රියා කරන්න", "වහාම 
 _TA_URGENCY = ("இன்றே செயல்படுங்கள்", "உடனே செயல்படுங்கள்", "கடைசி வாய்ப்பு")
 
 
-def _has_unnegated_match(patterns: tuple[re.Pattern[str], ...], text: str) -> bool:
+def _has_unnegated_match(
+    patterns: tuple[re.Pattern[str], ...],
+    text: str,
+    boundary_pattern: re.Pattern[str] = _CLAUSE_BOUNDARY,
+) -> bool:
     for pattern in patterns:
         for match in pattern.finditer(text):
             clause_start = 0
-            for boundary in _CLAUSE_BOUNDARY.finditer(text, 0, match.start()):
+            for boundary in boundary_pattern.finditer(text, 0, match.start()):
                 clause_start = boundary.end()
             if _NEGATION.search(text[clause_start : match.start()]) is None:
                 return True
@@ -154,13 +198,36 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
     elif request.language_hint == "ta" and any(term in folded for term in _TA_URGENCY):
         signals.add(SignalCode.URGENCY_PRESSURE)
 
+    # The secrecy phrases contain their own "don't", so they are matched without negation checks.
+    if _SECRECY.search(text):
+        signals.add(SignalCode.SECRECY_REQUEST)
+    if _has_unnegated_match((_PRIVATE_CHANNEL,), text):
+        signals.add(SignalCode.PRIVATE_CHANNEL_REQUEST)
+    if _has_unnegated_match((_ACCOUNT_THREAT,), text):
+        signals.add(SignalCode.ACCOUNT_THREAT)
+    if _NEW_NUMBER.search(text) and _has_unnegated_match(
+        (_MONEY_REQUEST,), text, _PHRASE_BOUNDARY
+    ):
+        signals.add(SignalCode.NEW_NUMBER_MONEY_REQUEST)
+
+    has_link = False
     for match in _URL.finditer(text):
+        has_link = True
         raw_url = match.group(0).rstrip(".,);!?'\"")
         signals.update(_url_signals(raw_url))
 
     has_credential_request = SignalCode.CREDENTIAL_REQUEST in signals
     has_contextual_fee = any(_PAYMENT_CONTEXT.search(clause) for clause in payment_clauses)
-    if has_credential_request or has_contextual_fee:
+    # A threat to an account plus a push to a link or a private chat is the classic
+    # "account frozen" lure; a "new number" money request plus secrecy or urgency is the
+    # family-emergency script.
+    account_lure = SignalCode.ACCOUNT_THREAT in signals and (
+        has_link or SignalCode.PRIVATE_CHANNEL_REQUEST in signals
+    )
+    family_script = SignalCode.NEW_NUMBER_MONEY_REQUEST in signals and bool(
+        signals & {SignalCode.SECRECY_REQUEST, SignalCode.URGENCY_PRESSURE}
+    )
+    if has_credential_request or has_contextual_fee or account_lure or family_script:
         risk = RiskLevel.HIGH_RISK
     elif signals:
         risk = RiskLevel.SUSPICIOUS
@@ -172,7 +239,7 @@ def analyze_message(request: AnalysisRequest) -> AnalysisResponse:
         next_steps.update(
             {NextStepCode.DO_NOT_SHARE_CREDENTIALS, NextStepCode.CONTACT_BANK_IF_SHARED}
         )
-    if SignalCode.ADVANCE_PAYMENT_REQUEST in signals:
+    if signals & {SignalCode.ADVANCE_PAYMENT_REQUEST, SignalCode.NEW_NUMBER_MONEY_REQUEST}:
         next_steps.add(NextStepCode.DO_NOT_PAY_UPFRONT)
     if not signals:
         next_steps.add(NextStepCode.TREAT_AS_INCONCLUSIVE)
