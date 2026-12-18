@@ -17,14 +17,22 @@ import { cn } from "../../lib/cn";
 import type { AcademyCopy, Lesson } from "../../messages/academy";
 import type { LessonScreenCopy } from "../../messages/academy-practice";
 import type { QuizScreenCopy } from "../../messages/academy-quiz";
+import type { PreCheckCopy } from "../../messages/academy-precheck";
 import { Badge, Button, Callout, Card, LinkButton, ProgressBar, ScoreRing, StatusMessage } from "../ui";
+
+function quizScore(copy: AcademyCopy, answers: number[]): number {
+  return copy.quiz.filter((question, index) => answers[index] === question.answer).length;
+}
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 }
 
-/** One quiz question. Answers live in AcademyWorkspace state only and are never stored. */
-export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, answer, busy, onChoose, onBack, onNext }: {
+/**
+ * One quiz question. Answers live in AcademyWorkspace state only and are never stored.
+ * With `preCheck`, it is the optional check before a lesson (RW-18): no explanations are shown.
+ */
+export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, answer, busy, onChoose, onBack, onNext, preCheck }: {
   copy: AcademyCopy;
   lessonText: LessonScreenCopy;
   text: QuizScreenCopy;
@@ -35,6 +43,7 @@ export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, ans
   onChoose: (choice: number) => void;
   onBack: () => void;
   onNext: () => void;
+  preCheck?: { text: PreCheckCopy; onSkip: () => void };
 }) {
   const question = copy.quiz[index];
   const total = copy.quiz.length;
@@ -57,7 +66,8 @@ export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, ans
           <ArrowLeft size={16} aria-hidden="true" />{copy.back}
         </button>
         <p className="mt-3 mb-0 font-label text-label-md text-on-surface-variant">{lesson.category} • {lesson.title}</p>
-        <h1 id="quiz-title" tabIndex={-1} className="mt-1 mb-0 text-headline-lg text-on-surface">{copy.quizTitle}</h1>
+        <h1 id={preCheck ? "precheck-title" : "quiz-title"} tabIndex={-1} className="mt-1 mb-0 text-headline-lg text-on-surface">{preCheck ? preCheck.text.title : copy.quizTitle}</h1>
+        {preCheck && <p className="mt-2 mb-0 text-body-lg text-on-surface-variant">{preCheck.text.intro}</p>}
         <ProgressBar
           id="quiz-progress"
           className="mt-5"
@@ -82,7 +92,7 @@ export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, ans
               >
                 <input
                   type="radio"
-                  name={`academy-quiz-${index}`}
+                  name={`academy-${preCheck ? "precheck" : "quiz"}-${index}`}
                   className="mt-0.5 size-5 shrink-0 accent-primary-container"
                   checked={answer === choiceIndex}
                   onChange={() => onChoose(choiceIndex)}
@@ -94,7 +104,7 @@ export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, ans
         </fieldset>
 
         <div className="mt-4 empty:hidden">
-          {answer !== undefined && <StatusMessage state="info">{question.explanation}</StatusMessage>}
+          {answer !== undefined && !preCheck && <StatusMessage state="info">{question.explanation}</StatusMessage>}
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -106,8 +116,9 @@ export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, ans
             trailingIcon={<ArrowRight size={18} aria-hidden="true" />}
             onClick={onNext}
           >
-            {index === total - 1 ? copy.finishQuiz : copy.nextQuestion}
+            {index === total - 1 ? (preCheck ? preCheck.text.finish : copy.finishQuiz) : copy.nextQuestion}
           </Button>
+          {preCheck && <Button variant="text" onClick={preCheck.onSkip}>{preCheck.text.skip}</Button>}
           {answer === undefined && <p id="quiz-choose-note" className="m-0 text-body-md text-on-surface-variant">{text.chooseOne}</p>}
         </div>
       </Card>
@@ -120,7 +131,7 @@ export function AcademyQuizQuestion({ copy, lessonText, text, lesson, index, ans
 }
 
 /** Quiz completion (Stitch "quiz_completion"). Score and answers are shown here only and never stored. */
-export function AcademyQuizResult({ copy, text, locale, lesson, answers, completedCount, nextLesson, syncMessage, syncError, onBack, onRetry, onNext }: {
+export function AcademyQuizResult({ copy, text, locale, lesson, answers, completedCount, nextLesson, syncMessage, syncError, onBack, onRetry, onNext, before }: {
   copy: AcademyCopy;
   text: QuizScreenCopy;
   locale: string;
@@ -134,6 +145,8 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
   onBack: () => void;
   onRetry: () => void;
   onNext: (id: string) => void;
+  /** Answers from the optional pre-lesson check in this visit (RW-18), if taken. */
+  before?: { answers: number[]; text: PreCheckCopy };
 }) {
   const total = copy.quiz.length;
   const results = copy.quiz.map((question, index) => ({ question, correct: answers[index] === question.answer }));
@@ -180,6 +193,8 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
           </div>
         </div>
       </Card>
+
+      {before && <BeforeAfter text={before.text} beforeScore={quizScore(copy, before.answers)} afterScore={score} total={total} />}
 
       <div className="grid gap-5 md:grid-cols-2">
         <Card as="section" aria-labelledby="quiz-correct-heading" tone="success">
@@ -257,5 +272,28 @@ export function AcademyQuizResult({ copy, text, locale, lesson, answers, complet
         <ShieldCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-tertiary" />{text.disclaimer}
       </p>
     </div>
+  );
+}
+
+/** Pre-lesson check compared with the quiz. Display only (D18); the change is described without judgement. */
+function BeforeAfter({ text, beforeScore, afterScore, total }: {
+  text: PreCheckCopy;
+  beforeScore: number;
+  afterScore: number;
+  total: number;
+}) {
+  const summary = afterScore > beforeScore ? text.improved : afterScore === beforeScore ? text.same : text.lower;
+  return (
+    <Card as="section" aria-labelledby="quiz-compare-heading" padding="lg">
+      <h2 id="quiz-compare-heading" className="m-0 text-title-lg text-on-surface">{text.compareTitle}</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <ProgressBar id="precheck-before" value={beforeScore} max={total} label={text.before} valueText={fill(text.scoreOf, { score: beforeScore, total })} />
+        <ProgressBar id="precheck-after" value={afterScore} max={total} label={text.after} valueText={fill(text.scoreOf, { score: afterScore, total })} />
+      </div>
+      <p className="mt-4 mb-0 text-body-lg text-on-surface">{summary}</p>
+      <p className="mt-2 mb-0 flex items-start gap-2 text-body-md text-on-surface-variant">
+        <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-secondary" />{text.compareNote}
+      </p>
+    </Card>
   );
 }

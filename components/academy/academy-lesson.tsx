@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -41,7 +41,7 @@ function buildOptions(lesson: Lesson, practice: LessonPractice): Option[] {
 }
 
 /** Lesson screen (Stitch "academy_lesson"). Answers stay in component state and are never stored. */
-export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, totalLessons, hasNext, onBack, onSkip, onQuiz }: {
+export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, totalLessons, hasNext, onBack, onSkip, onQuiz, intro }: {
   copy: AcademyCopy;
   text: LessonScreenCopy;
   practice: LessonPractice;
@@ -53,6 +53,8 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
   /** Next lesson, or the catalogue after the last lesson. Does not mark completion. */
   onSkip: () => void;
   onQuiz: () => void;
+  /** Shown under the lesson header, e.g. the optional pre-lesson check (RW-18). */
+  intro?: ReactNode;
 }) {
   const textSize = useLessonTextSize();
   const [selected, setSelected] = useState<string[]>([]);
@@ -119,6 +121,8 @@ export function AcademyLesson({ copy, text, practice, lesson, lessonNumber, tota
           label={fill(text.stepOf, { current: step, total: 3, step: text.steps[step - 1] })}
         />
       </Card>
+
+      {intro}
 
       <section aria-labelledby="lesson-practice-heading">
         <h2 id="lesson-practice-heading" className="sr-only">{text.practicePill}</h2>

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { academyCopy } from "../messages/academy";
 import { emailLink, expectNoSeriousA11y, seedPassword } from "./helpers";
 
 // Critical journeys on the local stack, in English. All data is fictional.
@@ -26,6 +27,39 @@ test("take a lesson and finish its quiz", async ({ page }) => {
     await page.getByRole("button", { name: question === 2 ? "See my result" : "Next question" }).click();
   }
   await expect(page.getByRole("heading", { level: 1, name: /you completed the quiz/ })).toBeVisible();
+  await expectNoSeriousA11y(page);
+});
+
+test("optional pre-lesson check is compared with the quiz and never saved", async ({ page }) => {
+  const quiz = academyCopy.en.quiz;
+  const wrongFirst = quiz.map(() => 0); // always the first choice: only one is correct
+  const before = wrongFirst.filter((choice, index) => choice === quiz[index].answer).length;
+
+  await page.goto("/academy/fake-job");
+  await page.getByRole("button", { name: "Take the quick check" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Quick check before the lesson" })).toBeVisible();
+  for (const [index, question] of quiz.entries()) {
+    await page.getByRole("radio", { name: question.choices[wrongFirst[index]] }).check();
+    await expect(page.getByText(question.explanation)).toHaveCount(0); // no answers shown yet
+    await page.getByRole("button", { name: index === quiz.length - 1 ? "Start the lesson" : "Next question" }).click();
+  }
+  await expect(page.getByText("Quick check done.")).toBeVisible();
+
+  await page.getByRole("group", { name: /Which warning signs do you spot/ }).getByRole("checkbox").first().check({ force: true });
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await page.getByRole("button", { name: "Take the 3-question quiz" }).click();
+  for (const [index, question] of quiz.entries()) {
+    await page.getByRole("radio", { name: question.choices[question.answer] }).check();
+    await page.getByRole("button", { name: index === quiz.length - 1 ? "See my result" : "Next question" }).click();
+  }
+
+  const compare = page.getByRole("region", { name: "Before and after the lesson" });
+  await expect(compare).toContainText(`${before} of 3 correct`);
+  await expect(compare).toContainText("3 of 3 correct");
+  await expect(compare).toContainText("You answered more questions correctly after the lesson.");
+  await expect(compare).toContainText("Nothing is saved");
+  const stored = await page.evaluate(() => JSON.stringify({ ...window.localStorage }) + JSON.stringify({ ...window.sessionStorage }));
+  expect(stored).not.toMatch(/precheck|quickCheck/i);
   await expectNoSeriousA11y(page);
 });
 
